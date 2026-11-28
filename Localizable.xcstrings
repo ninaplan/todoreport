@@ -4362,7 +4362,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Completion Rate"
+            "value" : "Completion"
           }
         }
       }
@@ -6240,16 +6240,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Average"
-          }
-        }
-      }
-    },
-    "평균 완료율" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Avg. Completion"
           }
         }
       }

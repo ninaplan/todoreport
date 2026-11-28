@@ -158,7 +158,7 @@ struct NotionSaveEditorView: View {
             HStack(spacing: 0) {
                 statItem(
                     value: completionRate.formatted(.percent.precision(.fractionLength(0))),
-                    label: String(localized: "평균 완료율"),
+                    label: String(localized: "완료율"),
                     color: AppTheme.shared.accent
                 )
                 Divider().frame(height: 40)

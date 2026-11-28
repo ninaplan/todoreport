@@ -284,7 +284,7 @@ private struct SummaryCard: View {
         HStack(spacing: 0) {
             summaryItem(
                 parts: completionParts,
-                label: String(localized: "평균 완료율"),
+                label: String(localized: "완료율"),
                 color: .primary
             )
             Divider().frame(height: 48)

@@ -115,7 +115,6 @@ final class ReportService {
         let today = calendar.startOfDay(for: .now)
         var dailyRates: [DailyRate] = []
         var dailyRatings: [DailyRatingPoint] = []
-        var elapsedCount = 0
 
         for i in 0..<7 {
             guard let dayStart = calendar.date(byAdding: .day, value: i, to: start),
@@ -132,11 +131,9 @@ final class ReportService {
             let report = reports.first { $0.date >= dayStart && $0.date < dayEnd }
             let ratingValue = ratingDouble(report?.dayRatingRaw)
             dailyRatings.append(DailyRatingPoint(weekday: weekdayLabel, rating: ratingValue))
-
-            if dayStart <= today { elapsedCount += 1 }
         }
 
-        let avgRate = elapsedCount == 0 ? 0 : dailyRates.prefix(elapsedCount).map(\.rate).reduce(0, +) / Double(elapsedCount)
+        let avgRate = elapsedCompletionRate(todos, today: today)
         let ratedDays = dailyRatings.filter { $0.rating > 0 }
         let avgRating = ratedDays.isEmpty ? 0 : ratedDays.map(\.rating).reduce(0, +) / Double(ratedDays.count)
         // 연속 달성은 요약 카드에서 「집중 시간」으로 교체됨 → 365일 스캔 생략 (필드는 호환용으로 0)
@@ -188,7 +185,6 @@ final class ReportService {
         var weeklyRatings: [WeeklyRatingPoint] = []
         var weekStart = start
         var weekIndex = 1
-        var elapsedWeekCount = 0
 
         while weekStart < end {
             guard let weekEnd = calendar.date(byAdding: .day, value: 7, to: weekStart) else { break }
@@ -209,13 +205,11 @@ final class ReportService {
                 : ratedReports.map { ratingDouble($0.dayRatingRaw) }.reduce(0, +) / Double(ratedReports.count)
             weeklyRatings.append(WeeklyRatingPoint(label: label, rating: avgRating))
 
-            if weekStart <= today { elapsedWeekCount += 1 }
-
             weekStart = weekEnd
             weekIndex += 1
         }
 
-        let avgRate = elapsedWeekCount == 0 ? 0 : weeklyRates.prefix(elapsedWeekCount).map(\.rate).reduce(0, +) / Double(elapsedWeekCount)
+        let avgRate = elapsedCompletionRate(todos, today: today)
         let ratedWeeks = weeklyRatings.filter { $0.rating > 0 }
         let avgRating = ratedWeeks.isEmpty ? 0 : ratedWeeks.map(\.rating).reduce(0, +) / Double(ratedWeeks.count)
         // 연속 달성은 요약 카드에서 「집중 시간」으로 교체됨 → 365일 스캔 생략 (필드는 호환용으로 0)
@@ -640,6 +634,19 @@ final class ReportService {
         let plannerId = PlannerService.shared.selectedPlanner?.id
         let reports = fetchReports(in: range, plannerId: plannerId)
         return reports.contains { !$0.notionPageId.isEmpty }
+    }
+
+    /// 기간 완료율 = 오늘까지 날짜의 할 일 중 끝낸 것 ÷ 전체.
+    /// 예전엔 날(주)마다 완료율의 평균이라 할 일 없는 날도 0%로 들어가 숫자가 낮아졌음.
+    /// 아직 안 온 날의 할 일은 빼서, 진행 중인 기간에 미리 잡아 둔 할 일이 완료율을 깎지 않게 함.
+    private func elapsedCompletionRate(_ todos: [TodoItem], today: Date) -> Double {
+        guard let tomorrow = calendar.date(byAdding: .day, value: 1, to: today) else { return 0 }
+        let elapsed = todos.filter { item in
+            guard let date = item.date else { return false }
+            return date < tomorrow
+        }
+        guard !elapsed.isEmpty else { return 0 }
+        return Double(elapsed.filter(\.isCompleted).count) / Double(elapsed.count)
     }
 
     private func fetchTodos(in range: Range<Date>, plannerId: String?) -> [TodoItem] {
