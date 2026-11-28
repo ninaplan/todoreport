@@ -6848,6 +6848,96 @@
           }
         }
       }
+    },
+    "요약" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Summary"
+          }
+        }
+      }
+    },
+    "주간 카드 편집" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Weekly Cards"
+          }
+        }
+      }
+    },
+    "월간 카드 편집" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Monthly Cards"
+          }
+        }
+      }
+    },
+    "끌어서 순서를 바꾸고, 스위치로 켜고 끌 수 있어" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag to reorder. Use the switches to show or hide cards."
+          }
+        }
+      }
+    },
+    "맨 위 고정" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pinned to top"
+          }
+        }
+      }
+    },
+    "맨 아래 고정" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pinned to bottom"
+          }
+        }
+      }
+    },
+    "기본 순서로 되돌리기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset to Default Order"
+          }
+        }
+      }
+    },
+    "위로 옮기기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move Up"
+          }
+        }
+      }
+    },
+    "아래로 옮기기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move Down"
+          }
+        }
+      }
     }
   },
   "version" : "1.2"

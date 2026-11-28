@@ -103,6 +103,13 @@ struct ReportView: View {
                     .presentationDetents([.large])
                     .presentationDragIndicator(.visible)
             }
+            .sheet(isPresented: $vm.showCardEditor, onDismiss: { viewModel.dismissCardEditor() }) {
+                ReportCardEditSheet(period: viewModel.selectedPeriod) {
+                    viewModel.dismissCardEditor()
+                }
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
+            }
             .sheet(isPresented: $vm.showSaveEditor) {
                 if let period = viewModel.pendingPeriod {
                     NotionSaveEditorView(
@@ -176,33 +183,44 @@ struct ReportView: View {
             return ds..<de
         }
 
-        SummaryCard(
-            completionRate: report.completionRate,
-            averageRating: report.averageRating,
-            focusMinutes: viewModel.timeUsage.completedMinutes,
-            isFocusLocked: isProContentLocked
-        )
-        ExpandableCompletionCard(
-            title: "완료율",
-            labels: report.dailyCompletionRates.map(\.weekday),
-            values: report.dailyCompletionRates.map(\.rate),
-            todos: report.todos,
-            barRanges: weekBarRanges
-        )
-        CategoryStatsCard(stats: report.categoryStats)
-        TimeUsageCard(summary: viewModel.timeUsage, layout: .weekTimetable, isLocked: isProContentLocked)
-        RatingLineChart(
-            ratingLabel: RatingLabel.current,
-            labels: report.dailyRatings.map(\.weekday),
-            values: report.dailyRatings.map(\.rating)
-        )
-        ReviewTimelineCard(entries: report.reviewTimeline)
-        NotionSaveButton(
-            isSavingToNotion: viewModel.isSavingToNotion,
-            isNotionConnected: viewModel.isNotionConnected,
-            isPro: isPro
-        ) {
-            viewModel.prepareSave()
+        ForEach(cardLayout.visibleCards(for: .weekly), id: \.self) { id in
+            weeklyCard(id, report: report, barRanges: weekBarRanges)
+        }
+        cardEditButton
+    }
+
+    @ViewBuilder
+    private func weeklyCard(_ id: ReportCardID, report: WeeklyReportData, barRanges: [Range<Date>]) -> some View {
+        switch id {
+        case .summary:
+            SummaryCard(
+                completionRate: report.completionRate,
+                averageRating: report.averageRating,
+                focusMinutes: viewModel.timeUsage.completedMinutes,
+                isFocusLocked: isProContentLocked
+            )
+        case .completion:
+            ExpandableCompletionCard(
+                title: "완료율",
+                labels: report.dailyCompletionRates.map(\.weekday),
+                values: report.dailyCompletionRates.map(\.rate),
+                todos: report.todos,
+                barRanges: barRanges
+            )
+        case .categoryStats:
+            CategoryStatsCard(stats: report.categoryStats)
+        case .timeUsage:
+            TimeUsageCard(summary: viewModel.timeUsage, layout: .weekTimetable, isLocked: isProContentLocked)
+        case .rating:
+            RatingLineChart(
+                ratingLabel: RatingLabel.current,
+                labels: report.dailyRatings.map(\.weekday),
+                values: report.dailyRatings.map(\.rating)
+            )
+        case .reviewTimeline:
+            ReviewTimelineCard(entries: report.reviewTimeline)
+        case .notionSave:
+            notionSaveButton
         }
     }
 
@@ -222,27 +240,52 @@ struct ReportView: View {
     private func monthlyContent(_ report: MonthlyReportData) -> some View {
         let monthBarRanges = monthlyBarRanges(for: report)
 
-        SummaryCard(
-            completionRate: report.completionRate,
-            averageRating: report.averageRating,
-            focusMinutes: viewModel.timeUsage.completedMinutes,
-            isFocusLocked: isProContentLocked
-        )
-        ExpandableCompletionCard(
-            title: "완료율",
-            labels: report.weeklyCompletionRates.map(\.label),
-            values: report.weeklyCompletionRates.map(\.rate),
-            todos: report.todos,
-            barRanges: monthBarRanges
-        )
-        CategoryStatsCard(stats: report.categoryStats)
-        TimeUsageCard(summary: viewModel.timeUsage, layout: .bars, isLocked: isProContentLocked, barRanges: monthBarRanges)
-        RatingLineChart(
-            ratingLabel: RatingLabel.current,
-            labels: report.dailyRatings.map(\.weekday),
-            values: report.dailyRatings.map(\.rating)
-        )
-        ReviewTimelineCard(entries: report.reviewTimeline)
+        ForEach(cardLayout.visibleCards(for: .monthly), id: \.self) { id in
+            monthlyCard(id, report: report, barRanges: monthBarRanges)
+        }
+        cardEditButton
+    }
+
+    @ViewBuilder
+    private func monthlyCard(_ id: ReportCardID, report: MonthlyReportData, barRanges: [Range<Date>]) -> some View {
+        switch id {
+        case .summary:
+            SummaryCard(
+                completionRate: report.completionRate,
+                averageRating: report.averageRating,
+                focusMinutes: viewModel.timeUsage.completedMinutes,
+                isFocusLocked: isProContentLocked
+            )
+        case .completion:
+            ExpandableCompletionCard(
+                title: "완료율",
+                labels: report.weeklyCompletionRates.map(\.label),
+                values: report.weeklyCompletionRates.map(\.rate),
+                todos: report.todos,
+                barRanges: barRanges
+            )
+        case .categoryStats:
+            CategoryStatsCard(stats: report.categoryStats)
+        case .timeUsage:
+            TimeUsageCard(summary: viewModel.timeUsage, layout: .bars, isLocked: isProContentLocked, barRanges: barRanges)
+        case .rating:
+            RatingLineChart(
+                ratingLabel: RatingLabel.current,
+                labels: report.dailyRatings.map(\.weekday),
+                values: report.dailyRatings.map(\.rating)
+            )
+        case .reviewTimeline:
+            ReviewTimelineCard(entries: report.reviewTimeline)
+        case .notionSave:
+            notionSaveButton
+        }
+    }
+
+    // MARK: - 공통
+
+    private var cardLayout: ReportCardLayoutStore { .shared }
+
+    private var notionSaveButton: some View {
         NotionSaveButton(
             isSavingToNotion: viewModel.isSavingToNotion,
             isNotionConnected: viewModel.isNotionConnected,
@@ -250,6 +293,15 @@ struct ReportView: View {
         ) {
             viewModel.prepareSave()
         }
+    }
+
+    /// 리포트 맨 아래 「편집」 (카드 순서 바꾸기·켜고 끄기)
+    private var cardEditButton: some View {
+        Button("편집") { viewModel.openCardEditor() }
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity)
+            .padding(.top, 4)
     }
 }
 

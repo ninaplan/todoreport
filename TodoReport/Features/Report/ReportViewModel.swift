@@ -29,6 +29,9 @@ final class ReportViewModel {
     var showPaywall: Bool = false
     private(set) var paywallMessage: String = ""
 
+    // 카드 편집 시트
+    var showCardEditor: Bool = false
+
     // 노션 연결 유도
     var showNotionConnectAlert: Bool = false
     var showMigrationSheet: Bool = false
@@ -147,6 +150,14 @@ final class ReportViewModel {
     func confirmNotionConnect() {
         showNotionConnectAlert = false
         showMigrationSheet = true
+    }
+
+    func openCardEditor() {
+        showCardEditor = true
+    }
+
+    func dismissCardEditor() {
+        showCardEditor = false
     }
 
     func dismissPaywall() {
