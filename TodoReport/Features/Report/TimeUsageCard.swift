@@ -380,9 +380,9 @@ private struct WeekTimetable: View {
                 .font(.system(size: 9, weight: .regular))
                 .foregroundStyle(Color(.secondaryLabel))  // 숫자와 같은 색, 크기·굵기로만 구분
         }
-        if hours == 0 { return number(rest) + unit("m") }
-        if rest == 0 { return number(hours) + unit("h") }
-        return number(hours) + unit("h") + number(rest) + unit("m")
+        if hours == 0 { return Text("\(number(rest))\(unit("m"))") }
+        if rest == 0 { return Text("\(number(hours))\(unit("h"))") }
+        return Text("\(number(hours))\(unit("h"))\(number(rest))\(unit("m"))")
     }
 
     /// 요일 아래 집중 시간 글자 기울기·칸 높이 (기울이면 높이가 늘어 겹치지 않게 칸을 키움)

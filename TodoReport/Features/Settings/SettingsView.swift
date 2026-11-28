@@ -158,14 +158,14 @@ struct SettingsView: View {
         do {
             try await subscriptionManager.restorePurchases()
             restoreAlertMessage = subscriptionManager.isPro
-                ? "구독이 복원되었습니다."
-                : "복원할 구독이 없습니다."
+                ? String(localized: "구독이 복원되었습니다.")
+                : String(localized: "복원할 구독이 없습니다.")
         } catch {
             AppLogger.shared.error("SettingsView", "restorePurchases 실패: \(error)")
             #if DEBUG
-            restoreAlertMessage = "복원 실패: \(error.localizedDescription)"
+            restoreAlertMessage = String(localized: "복원 실패: \(error.localizedDescription)")
             #else
-            restoreAlertMessage = "복원 중 오류가 발생했어요. 다시 시도해 주세요."
+            restoreAlertMessage = String(localized: "복원 중 오류가 발생했어요. 다시 시도해 주세요.")
             #endif
         }
     }

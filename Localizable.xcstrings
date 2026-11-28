@@ -112,7 +112,8 @@
             "value" : "%1$@ (%2$lld)"
           }
         }
-      }
+      },
+      "shouldTranslate" : false
     },
     "%@ %@" : {
       "shouldTranslate" : false
@@ -181,7 +182,8 @@
             "value" : "%1$@, %2$lld"
           }
         }
-      }
+      },
+      "shouldTranslate" : false
     },
     "%@, 알림 있음" : {
       "localizations" : {
@@ -193,8 +195,37 @@
         }
       }
     },
+    "%@%@" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@%2$@"
+          }
+        }
+      },
+      "shouldTranslate" : false
+    },
+    "%@%@%@%@" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@%2$@%3$@%4$@"
+          }
+        }
+      },
+      "shouldTranslate" : false
+    },
     "%@에 다시 보기" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back on %@"
+          }
+        }
+      }
     },
     "%lld" : {
       "localizations" : {
@@ -344,17 +375,6 @@
         }
       }
     },
-    "%lld일" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld days"
-          }
-        }
-      }
-    },
     "%lld일 보기" : {
       "localizations" : {
         "en" : {
@@ -411,26 +431,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "+%lld"
-          }
-        }
-      }
-    },
-    "막대로 보기" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show as Bars"
-          }
-        }
-      }
-    },
-    "원형으로 보기" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show as Rings"
           }
         }
       }
@@ -650,7 +650,7 @@
       }
     },
     "99+" : {
-
+      "shouldTranslate" : false
     },
     "Notion 데이터를 앱으로 가져왔어요" : {
       "localizations" : {
@@ -1056,6 +1056,16 @@
         }
       }
     },
+    "구독이 복원되었습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your subscription has been restored."
+          }
+        }
+      }
+    },
     "구독 시작하기" : {
       "localizations" : {
         "en" : {
@@ -1097,16 +1107,6 @@
         }
       }
     },
-    "그래파이트" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Graphite"
-          }
-        }
-      }
-    },
     "글자를 탭하면 이름을 바꿀 수 있습니다" : {
       "localizations" : {
         "en" : {
@@ -1143,6 +1143,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Keep Time"
+          }
+        }
+      }
+    },
+    "그래파이트" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Graphite"
           }
         }
       }
@@ -1215,39 +1225,12 @@
         }
       }
     },
-    "기본" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Default"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "기본"
-          }
-        }
-      }
-    },
     "기본 크기로" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Default Size"
-          }
-        }
-      }
-    },
-    "원래대로 되돌리기" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reset to Default"
           }
         }
       }
@@ -2264,22 +2247,22 @@
         }
       }
     },
-    "라이트 모드" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Light Mode"
-          }
-        }
-      }
-    },
     "라인" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Outline"
+          }
+        }
+      }
+    },
+    "라이트 모드" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light Mode"
           }
         }
       }
@@ -2410,6 +2393,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Report saved to Notion."
+          }
+        }
+      }
+    },
+    "막대로 보기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show as Bars"
           }
         }
       }
@@ -2946,16 +2939,6 @@
         }
       }
     },
-    "별점 이름" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rating Label"
-          }
-        }
-      }
-    },
     "별점 다시 탭하면 선택 취소 가능" : {
       "localizations" : {
         "en" : {
@@ -2972,6 +2955,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No rating data."
+          }
+        }
+      }
+    },
+    "별점 이름" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rating Label"
           }
         }
       }
@@ -3339,6 +3332,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New Features"
+          }
+        }
+      }
+    },
+    "색 고르기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose Color"
           }
         }
       }
@@ -4437,12 +4440,32 @@
         }
       }
     },
+    "원래대로 되돌리기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset to Default"
+          }
+        }
+      }
+    },
     "원하는 카테고리만 모아보기" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "See Only the Categories You Want"
+          }
+        }
+      }
+    },
+    "원형으로 보기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show as Rings"
           }
         }
       }
@@ -6822,16 +6845,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hobbies"
-          }
-        }
-      }
-    },
-    "색 고르기" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose Color"
           }
         }
       }

@@ -180,13 +180,13 @@ final class TimeBlockService {
 
     /// 지우기 전 블록 모습
     func blockSnapshot(id: String) -> TimeBlockSnapshot? {
-        fetchItem(id: id).map(TimeBlockSnapshot.init(item:))
+        fetchItem(id: id).map { TimeBlockSnapshot(item: $0) }
     }
 
     /// 이 할 일의 모든 날짜 블록 (할 일까지 삭제 전에 저장)
     func blockSnapshots(ofTodo todoId: String) -> [TimeBlockSnapshot] {
         let descriptor = FetchDescriptor<TimeBlockItem>(predicate: #Predicate { $0.todoId == todoId })
-        return ((try? context.fetch(descriptor)) ?? []).map(TimeBlockSnapshot.init(item:))
+        return ((try? context.fetch(descriptor)) ?? []).map { TimeBlockSnapshot(item: $0) }
     }
 
     /// 지운 블록 되살리기. 그 사이 같은 자리에 다른 블록이 생겼으면 그 블록은 건너뛴다.
