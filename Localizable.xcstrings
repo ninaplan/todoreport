@@ -6938,6 +6938,66 @@
           }
         }
       }
+    },
+    "이번 달 다짐" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This Month's Pledge"
+          }
+        }
+      }
+    },
+    "이달의 다짐" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pledge for the Month"
+          }
+        }
+      }
+    },
+    "이번 달 다짐을 써 볼래?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write a pledge for this month?"
+          }
+        }
+      }
+    },
+    "이 달 다짐을 남겨 볼래?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave a pledge for this month?"
+          }
+        }
+      }
+    },
+    "다짐 없이 지나간 달이야" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pledge this month"
+          }
+        }
+      }
+    },
+    "탭해서 고치기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap to edit"
+          }
+        }
+      }
     }
   },
   "version" : "1.2"

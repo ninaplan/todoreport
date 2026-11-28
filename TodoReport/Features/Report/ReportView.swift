@@ -62,6 +62,8 @@ struct ReportView: View {
                     await viewModel.fetchReportWithNotionSync()
                 }
             }
+            // 다짐 입력 중 빈 곳 탭 → 키보드 내림 = 저장 (투두 탭과 같은 방식)
+            .tapToDismissKeyboard()
             .edgeSwipeNavigation(
                 onPrev: { viewModel.goToPreviousPeriod() },
                 onNext: { viewModel.goToNextPeriod() }
@@ -221,6 +223,8 @@ struct ReportView: View {
             ReviewTimelineCard(entries: report.reviewTimeline)
         case .notionSave:
             notionSaveButton
+        case .pledge:
+            EmptyView()  // 월간 전용
         }
     }
 
@@ -249,6 +253,16 @@ struct ReportView: View {
     @ViewBuilder
     private func monthlyCard(_ id: ReportCardID, report: MonthlyReportData, barRanges: [Range<Date>]) -> some View {
         switch id {
+        case .pledge:
+            let planner = PlannerService.shared.selectedPlanner
+            MonthlyPledgeCard(
+                plannerId: planner?.id,
+                period: report.period,
+                isCurrentMonth: viewModel.periodOffset == 0,
+                isReadOnly: planner?.isReadOnly ?? false
+            )
+            // 플래너나 달이 바뀌면 새로 읽어 옴
+            .id("\(planner?.id ?? "none")-\(report.period.start.timeIntervalSince1970)")
         case .summary:
             SummaryCard(
                 completionRate: report.completionRate,

@@ -3,6 +3,7 @@ import Observation
 
 /// 리포트 탭 카드 이름표. 저장할 때 rawValue를 쓰므로 이름을 바꾸지 말 것 (바꾸면 저장된 순서가 끊김)
 enum ReportCardID: String, CaseIterable {
+    case pledge
     case summary
     case completion
     case categoryStats
@@ -14,6 +15,7 @@ enum ReportCardID: String, CaseIterable {
     /// 편집 시트에 보이는 카드 이름
     var title: String {
         switch self {
+        case .pledge: return String(localized: "이번 달 다짐")
         case .summary: return String(localized: "요약")
         case .completion: return String(localized: "완료율")
         case .categoryStats: return String(localized: "카테고리별 완료율")
@@ -40,10 +42,10 @@ struct ReportCardLayout {
                 fixedBottom: [.notionSave]
             )
         case .monthly:
-            // 임시: 월간 새 카드(다짐·○월 리포트 등)를 만들 때 바꾼다
+            // 임시: 맨 아래는 「○월 리포트」 카드를 만들 때 바꾸고, 요약·별점·하루 리뷰는 새 카드가 다 들어오면 뺀다
             return ReportCardLayout(
-                fixedTop: [.summary],
-                movableDefault: [.completion, .categoryStats, .timeUsage, .rating, .reviewTimeline],
+                fixedTop: [.pledge],
+                movableDefault: [.summary, .completion, .categoryStats, .timeUsage, .rating, .reviewTimeline],
                 fixedBottom: [.notionSave]
             )
         }
