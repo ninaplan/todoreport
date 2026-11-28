@@ -540,6 +540,12 @@ final class PlannerService {
         let queueDesc = FetchDescriptor<SyncQueueItem>(predicate: #Predicate { $0.plannerId == id })
         for item in (try? context.fetch(queueDesc)) ?? [] { context.delete(item) }
 
+        let pledgeDesc = FetchDescriptor<MonthlyPledgeItem>(predicate: #Predicate { $0.plannerId == id })
+        for item in (try? context.fetch(pledgeDesc)) ?? [] { context.delete(item) }
+
+        let snapshotDesc = FetchDescriptor<MonthlyInsightSnapshot>(predicate: #Predicate { $0.plannerId == id })
+        for item in (try? context.fetch(snapshotDesc)) ?? [] { context.delete(item) }
+
         let plannerDesc = FetchDescriptor<PlannerItem>(predicate: #Predicate { $0.id == id })
         guard let plannerItem = try context.fetch(plannerDesc).first else { return }
         context.delete(plannerItem)

@@ -21,4 +21,6 @@ struct RecurringSeriesBackup: Codable, Equatable {
     let isActive: Bool
     /// 되살린 뒤 지난 날짜의 할 일을 다시 만들지 않도록 함께 저장
     let lastMaterializedThrough: Date?
+    /// 「루틴으로 기록」 스위치(nil = 기본값). 예전 백업에는 없음 → nil로 읽힘
+    let routineFlag: Bool?
 }

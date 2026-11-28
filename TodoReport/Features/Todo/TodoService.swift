@@ -208,10 +208,12 @@ final class TodoService {
             default: return true
             }
         }()
+        let previousDate = item.date
         item.update(from: todo)
         item.localModifiedAt = .now
         if dateChanged {
             item.notionRelationLinked = false
+            trackPostpone(item, from: previousDate, to: todo.date)
         }
         try context.save()
         if let date = todo.date {
@@ -688,6 +690,26 @@ final class TodoService {
     }
 
     // MARK: - Private
+
+    /// 미룬 횟수 세기 (월간 리포트 「드디어 해냈어」). 반복 할 일·수집함 오가기는 세지 않음.
+    /// 뒤 날짜로 옮기면 +1, 바로 직전 미루기 전 날짜로 되돌리면(실행 취소 등) -1.
+    private func trackPostpone(_ item: TodoItem, from oldDate: Date?, to newDate: Date?) {
+        guard item.recurrenceId == nil, let oldDate, let newDate else { return }
+        let cal = Calendar.current
+        let oldDay = cal.startOfDay(for: oldDate)
+        let newDay = cal.startOfDay(for: newDate)
+        if item.firstScheduledDate == nil {
+            item.firstScheduledDate = oldDay
+        }
+        if newDay > oldDay {
+            item.postponeCount += 1
+            item.lastPostponedFrom = oldDay
+        } else if let last = item.lastPostponedFrom, cal.isDate(last, inSameDayAs: newDay) {
+            item.postponeCount = max(0, item.postponeCount - 1)
+            item.lastPostponedFrom = nil
+        }
+        print("[TodoService] ⏭️ postpone - id:\(item.id) count:\(item.postponeCount) first:\(String(describing: item.firstScheduledDate))")
+    }
 
     private func ensureDailyReport(for date: Date) {
         let startOfDay = Calendar.current.startOfDay(for: date)

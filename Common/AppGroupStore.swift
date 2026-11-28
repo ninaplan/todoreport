@@ -14,7 +14,9 @@ enum AppGroupStore {
             TimeBlockItem.self,
             DailyReportItem.self,
             CategoryItem.self,
-            SyncQueueItem.self
+            SyncQueueItem.self,
+            MonthlyPledgeItem.self,
+            MonthlyInsightSnapshot.self
         ])
     }
 

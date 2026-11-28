@@ -46,6 +46,7 @@ extension TodoItem {
         // plannerId: 생성 시 고정 — 플래너 이동 기능 구현 시 별도 메서드로 처리
         // snoozedUntil: 로컬 전용. 노션 payload에 넣지 않음
         // manualSortOrder: 여기서 덮어쓰지 않음 — `TodoService.setManualSortOrder`만 바꾼다
+        // postponeCount·firstScheduledDate·lastPostponedFrom: 여기서 덮어쓰지 않음 — `TodoService.updateTodo`(trackPostpone)만 바꾼다
     }
 
     static func from(_ todo: Todo) -> TodoItem {

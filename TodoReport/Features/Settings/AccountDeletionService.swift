@@ -45,6 +45,16 @@ final class AccountDeletionService {
             step: "5. CategoryItem"
         )
         try deleteAllEntities(
+            MonthlyPledgeItem.self,
+            context: context,
+            step: "5b. MonthlyPledgeItem"
+        )
+        try deleteAllEntities(
+            MonthlyInsightSnapshot.self,
+            context: context,
+            step: "5c. MonthlyInsightSnapshot"
+        )
+        try deleteAllEntities(
             PlannerItem.self,
             context: context,
             step: "6. PlannerItem"
