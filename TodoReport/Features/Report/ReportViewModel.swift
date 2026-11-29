@@ -21,6 +21,8 @@ final class ReportViewModel {
     private(set) var timeUsage: TimeBlockUsageSummary = .empty
     /// 루틴 기록 (주간 「이번 주 루틴」·월간 「나의 루틴」). 기간 리포트가 바뀔 때마다 다시 계산
     private(set) var routineStats: [RoutineStat] = []
+    /// 월간 「나의 패턴」 (월간일 때만)
+    private(set) var monthlyPattern: MonthlyPattern?
 
     // 현재 보여주는 기간의 오프셋 (0 = 이번 주/월)
     private(set) var periodOffset: Int = 0
@@ -168,6 +170,11 @@ final class ReportViewModel {
         showPaywall = true
     }
 
+    func openPatternPaywall() {
+        paywallMessage = String(localized: "집중 시간대 분석은 Pro 기능이에요")
+        showPaywall = true
+    }
+
     private func refreshRoutineStats() {
         let period: DateInterval?
         switch selectedPeriod {
@@ -175,8 +182,15 @@ final class ReportViewModel {
         case .monthly: period = monthlyReport?.period
         }
         // Pro 여부로 거르지 않음: 앱 시작 직후엔 구독 확인 전이라 isPro가 잠깐 false → 빈 목록이 남았음. 잠금은 화면이 판단
-        guard let period else { routineStats = []; return }
-        routineStats = RoutineStatsService.shared.stats(in: period, plannerId: PlannerService.shared.selectedPlanner?.id)
+        guard let period else { routineStats = []; monthlyPattern = nil; return }
+        let plannerId = PlannerService.shared.selectedPlanner?.id
+        routineStats = RoutineStatsService.shared.stats(in: period, plannerId: plannerId)
+        if selectedPeriod == .monthly {
+            let parts = Calendar.current.dateComponents([.year, .month], from: period.start)
+            monthlyPattern = MonthlyPatternService.shared.pattern(year: parts.year ?? 0, month: parts.month ?? 0, plannerId: plannerId)
+        } else {
+            monthlyPattern = nil
+        }
     }
 
     func dismissPaywall() {

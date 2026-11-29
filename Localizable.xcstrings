@@ -7628,6 +7628,146 @@
           }
         }
       }
+    },
+    "나의 패턴" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My Patterns"
+          }
+        }
+      }
+    },
+    "기록이 쌓이면 나의 패턴을 찾아 줄게" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep recording and I'll find your patterns"
+          }
+        }
+      }
+    },
+    "타임블록을 쓰면 집중이 잘 되는 시간대도 알려 줘" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use time blocks to see when you focus best"
+          }
+        }
+      }
+    },
+    "%lld개월째 %@이 1등이야 · 기록 %lld개월 기준" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ has been #1 for %1$lld months · based on %3$lld months"
+          }
+        }
+      }
+    },
+    "%@(진할수록 높음)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (darker = higher)"
+          }
+        }
+      }
+    },
+    "%@이 제일 잘 되는 날이야. %@은 쉬어 가는 날!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ is your best day. %2$@ is your easy day!"
+          }
+        }
+      }
+    },
+    "%@이 제일 잘 되는 날이야." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is your best day."
+          }
+        }
+      }
+    },
+    "%@ 높은 날" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "High %@ days"
+          }
+        }
+      }
+    },
+    "%@ 높은 날엔 이런 걸 자주 했어" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On high %@ days, you often did these"
+          }
+        }
+      }
+    },
+    "%@ 낮은 날엔 할 일을 평소보다 많이 잡았어 (%lld개 vs %lld개). 바쁜 날엔 조금 덜어 내 보자." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On low %1$@ days you planned more than usual (%2$lld vs %3$lld). Try lightening busy days."
+          }
+        }
+      }
+    },
+    "집중 시간대" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Focus Hours"
+          }
+        }
+      }
+    },
+    "%@~%@에 제일 잘 집중했어." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You focused best from %1$@ to %2$@."
+          }
+        }
+      }
+    },
+    "다음 달엔 어려운 일을 %@에 블록으로 잡아 보자!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next month, try blocking hard tasks at %@!"
+          }
+        }
+      }
+    },
+    "집중 시간대 분석은 Pro 기능이에요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Focus hour analysis is a Pro feature"
+          }
+        }
+      }
     }
   },
   "version" : "1.2"
