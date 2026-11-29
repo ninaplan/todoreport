@@ -8525,6 +8525,16 @@
           }
         }
       }
+    },
+    "%@ 지수" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@"
+          }
+        }
+      }
     }
   },
   "version" : "1.2"

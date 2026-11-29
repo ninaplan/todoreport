@@ -24,6 +24,14 @@ enum RatingLabel {
         custom ?? String(localized: "별점")
     }
 
+    /// 「높은 날 / 낮은 날」 앞에 붙일 이름: 「별점」 / 「기분 지수」 (이미 「○○지수」면 그대로).
+    /// 「불안 지수 높은 날」처럼 어떤 이름이든 높다·낮다가 사실로만 읽히게
+    static func indexTitle(_ custom: String?) -> String {
+        guard let custom else { return String(localized: "별점") }
+        if custom.hasSuffix("지수") { return custom }
+        return String(localized: "\(custom) 지수")
+    }
+
     /// 「별점 평균」 / 「기분 평균」
     static func averageTitle(_ custom: String?) -> String {
         guard let custom else { return String(localized: "별점 평균") }

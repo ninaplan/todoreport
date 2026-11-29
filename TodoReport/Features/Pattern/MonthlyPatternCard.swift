@@ -11,6 +11,8 @@ struct MonthlyPatternCard: View {
 
     private var accent: Color { AppTheme.shared.accent }
     private var ratingName: String { RatingLabel.title(RatingLabel.current) }
+    /// 「높은 날 / 낮은 날」 앞 이름: 「별점」 / 「기분 지수」
+    private var ratingIndexName: String { RatingLabel.indexTitle(RatingLabel.current) }
 
     private var sections: [AnyView] {
         guard let pattern else { return [] }
@@ -112,9 +114,9 @@ struct MonthlyPatternCard: View {
 
     private func moodSection(_ pattern: MonthlyPattern) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            sectionLabel(LocalizedStringKey("\(ratingName) 높은 날"))
+            sectionLabel(LocalizedStringKey("\(ratingIndexName) 높은 날"))
             if !pattern.highMoodTodos.isEmpty {
-                Text("\(ratingName) 높은 날엔 이런 걸 자주 했어")
+                Text("\(ratingIndexName) 높은 날엔 이런 걸 자주 했어")
                     .font(.subheadline.weight(.medium))
                 ChipFlow(spacing: 6) {
                     ForEach(pattern.highMoodTodos, id: \.self) { title in
@@ -128,7 +130,7 @@ struct MonthlyPatternCard: View {
                 }
             }
             if let load = pattern.lowMoodLoad {
-                Text("\(ratingName) 낮은 날엔 할 일을 평소보다 많이 잡았어 (\(load.low)개 vs \(load.usual)개). 바쁜 날엔 조금 덜어 내 보자.")
+                Text("\(ratingIndexName) 낮은 날엔 할 일을 평소보다 많이 잡았어 (\(load.low)개 vs \(load.usual)개). 바쁜 날엔 조금 덜어 내 보자.")
                     .font(.footnote)
                     .foregroundStyle(Color.primary.opacity(0.8))
                     .fixedSize(horizontal: false, vertical: true)
