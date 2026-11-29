@@ -61,6 +61,18 @@ final class TimeBlockNotificationManager {
         }
     }
 
+    /// 블록 알림(시작·종료)만 전부 취소. 계정 삭제용 — 할 일·리포트 알림은 건드리지 않는다
+    func cancelAll() {
+        let prefix = Self.identifierPrefix
+        Task {
+            let center = UNUserNotificationCenter.current()
+            let ids = await center.pendingNotificationRequests()
+                .map(\.identifier)
+                .filter { $0.hasPrefix(prefix) }
+            center.removePendingNotificationRequests(withIdentifiers: ids)
+        }
+    }
+
     func cancel(blockIds: [String]) {
         guard !blockIds.isEmpty else { return }
         let ids = blockIds.flatMap { [Self.identifier(for: $0), Self.endIdentifier(for: $0)] }

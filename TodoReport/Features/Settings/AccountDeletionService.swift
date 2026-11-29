@@ -55,6 +55,11 @@ final class AccountDeletionService {
             step: "5c. MonthlyInsightSnapshot"
         )
         try deleteAllEntities(
+            TimeBlockItem.self,
+            context: context,
+            step: "5d. TimeBlockItem"
+        )
+        try deleteAllEntities(
             PlannerItem.self,
             context: context,
             step: "6. PlannerItem"
@@ -108,6 +113,10 @@ final class AccountDeletionService {
 
         AppLogger.shared.info(logModule, "14. ReportNotificationManager.cancelAll()")
         ReportNotificationManager.shared.cancelAll()
+
+        // 13번이 이미 모든 예약 알림을 지우지만, 타임블록 모듈이 자기 알림을 직접 정리하도록 따로 부른다
+        AppLogger.shared.info(logModule, "14b. TimeBlockNotificationManager.cancelAll()")
+        TimeBlockNotificationManager.shared.cancelAll()
 
         AppLogger.shared.info(logModule, "15. app_logs.txt 삭제")
         deleteAppLogFile()
