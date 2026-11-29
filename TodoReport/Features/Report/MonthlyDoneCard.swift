@@ -3,10 +3,14 @@ import SwiftUI
 /// 월간 「이달에 해낸 것」: 끝낸 할 일 수 · 가장 빛난 날 · 드디어 해냈어!(2번 이상 미루다 끝낸 일)
 struct MonthlyDoneCard: View {
     let achievements: MonthAchievements
+    /// 이달에 끝낸 할 일 (「모아보기」 창)
+    let completedTodos: [ReportTodoEntry]
     let onOpenDay: (Date) -> Void
-    let onOpenTodo: (FinallyDoneEntry) -> Void
+    /// 할 일로 이동 (id, 날짜)
+    let onOpenTodo: (String, Date) -> Void
 
     @State private var showsAllFinally = false
+    @State private var showsCompletedList = false
 
     private static let finallyPreviewCount = 3
     private var ratingStyle: RatingStyle { .current }
@@ -30,6 +34,14 @@ struct MonthlyDoneCard: View {
         }
         .padding(16)
         .reportCard()
+        .sheet(isPresented: $showsCompletedList) {
+            CompletedTodosSheet(todos: completedTodos) { todo in
+                showsCompletedList = false
+                onOpenTodo(todo.id, todo.date)
+            }
+            .presentationDetents([.large])
+            .presentationDragIndicator(.visible)
+        }
     }
 
     // MARK: - 끝낸 수
@@ -43,8 +55,19 @@ struct MonthlyDoneCard: View {
                 Text("개 할 일을 끝냈어")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+                Spacer(minLength: 8)
+                Button {
+                    showsCompletedList = true
+                } label: {
+                    Text("모아보기 ›")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(accent)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("끝낸 할 일 모아보기"))
             }
-            .accessibilityElement(children: .combine)
         } else {
             Text("이번 달은 아직 끝낸 할 일이 없어")
                 .font(.subheadline)
@@ -147,7 +170,7 @@ struct MonthlyDoneCard: View {
 
     private func finallyRow(_ entry: FinallyDoneEntry) -> some View {
         Button {
-            onOpenTodo(entry)
+            onOpenTodo(entry.id, entry.date)
         } label: {
             HStack(spacing: 10) {
                 Image(systemName: "checkmark.circle.fill")
@@ -165,5 +188,60 @@ struct MonthlyDoneCard: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+    }
+}
+
+/// 「모아보기」: 이달에 끝낸 할 일을 날짜별로 (최근 날짜 먼저). 줄을 누르면 투두 탭 그 할 일로
+private struct CompletedTodosSheet: View {
+    let todos: [ReportTodoEntry]
+    let onSelect: (ReportTodoEntry) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+
+    private var sections: [(day: Date, items: [ReportTodoEntry])] {
+        let calendar = Calendar.current
+        let grouped = Dictionary(grouping: todos) { calendar.startOfDay(for: $0.date) }
+        return grouped
+            .map { (day: $0.key, items: $0.value) }
+            .sorted { $0.day > $1.day }
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                ForEach(sections, id: \.day) { section in
+                    Section {
+                        ForEach(section.items) { todo in
+                            Button {
+                                onSelect(todo)
+                            } label: {
+                                HStack(spacing: 10) {
+                                    Image(systemName: "checkmark.circle.fill")
+                                        .foregroundStyle(AppTheme.shared.accent.opacity(0.55))
+                                    Text(todo.title)
+                                        .foregroundStyle(.primary)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                }
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    } header: {
+                        HStack {
+                            Text(section.day, format: .dateTime.month().day().weekday(.abbreviated))
+                            Spacer()
+                            Text("\(section.items.count)개")
+                        }
+                    }
+                }
+            }
+            .navigationTitle(Text("끝낸 할 일 \(todos.count)개"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("완료") { dismiss() }
+                }
+            }
+        }
     }
 }

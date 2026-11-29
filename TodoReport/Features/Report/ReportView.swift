@@ -275,8 +275,9 @@ struct ReportView: View {
         case .monthlyDone:
             MonthlyDoneCard(
                 achievements: report.achievements,
+                completedTodos: report.todos.filter(\.isCompleted),
                 onOpenDay: { tabCoordinator.openTodo(on: $0) },
-                onOpenTodo: { tabCoordinator.openTodo(on: $0.date, highlightTodoId: $0.id) }
+                onOpenTodo: { id, date in tabCoordinator.openTodo(on: date, highlightTodoId: id) }
             )
             .id(report.period.start)
         case .summary:

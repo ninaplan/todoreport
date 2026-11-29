@@ -7178,6 +7178,46 @@
           }
         }
       }
+    },
+    "모아보기 ›" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See all ›"
+          }
+        }
+      }
+    },
+    "끝낸 할 일 모아보기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See all finished to-dos"
+          }
+        }
+      }
+    },
+    "끝낸 할 일 %lld개" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Finished"
+          }
+        }
+      }
+    },
+    "%lld개" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld"
+          }
+        }
+      }
     }
   },
   "version" : "1.2"
