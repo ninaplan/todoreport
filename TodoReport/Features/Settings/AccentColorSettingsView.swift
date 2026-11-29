@@ -16,7 +16,7 @@ struct AccentColorSettingsView: View {
                 }
                 .padding(.vertical, 12)
             } footer: {
-                Text("버튼, 체크 표시, 강조 색이 선택한 색으로 바뀝니다.")
+                Text("버튼, 체크 표시, 강조 색이 고른 색으로 바뀌어요.")
             }
 
             Section {
@@ -31,7 +31,7 @@ struct AccentColorSettingsView: View {
                     }
                 }
             } footer: {
-                Text("아주 밝은 색은 버튼 위 흰 글자가 잘 보이지 않을 수 있습니다.")
+                Text("아주 밝은 색은 버튼 위 흰 글자가 잘 안 보일 수 있어요.")
             }
 
             Section("미리보기") {

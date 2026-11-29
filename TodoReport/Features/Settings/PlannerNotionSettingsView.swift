@@ -161,7 +161,7 @@ struct PlannerNotionSettingsView: View {
             Text("데일리리포트 데이터베이스")
         } footer: {
             VStack(alignment: .leading, spacing: 6) {
-                Text("연결하지 않으면 리포트는 앱 내에서만 저장됩니다.")
+                Text("연결하지 않으면 리포트는 앱 안에만 저장돼요.")
                 Text(NotionDBPickerHint.missingDatabaseRefresh)
             }
         }

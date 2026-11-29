@@ -320,7 +320,7 @@ struct TodoEditFormView: View {
             }
         } footer: {
             if date != nil, scheduledTime != nil {
-                Text("알림은 이 기기에만 저장됩니다. 앱을 다시 설치하거나 기기를 바꾸면 다시 설정해 주세요.")
+                Text("알림은 이 기기에만 저장돼요. 앱을 다시 설치하거나 기기를 바꾸면 다시 설정해 주세요.")
             }
         }
 

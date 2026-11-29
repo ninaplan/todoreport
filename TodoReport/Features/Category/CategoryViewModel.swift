@@ -84,9 +84,9 @@ final class CategoryViewModel {
     }
 
     func deleteAlertMessage(for category: Category) -> String {
-        let base = "'\(category.name)' 카테고리를 삭제할까요?\n이 카테고리를 사용하는 투두는 카테고리 없음으로 변경됩니다."
+        let base = String(localized: "'\(category.name)' 카테고리를 삭제할까요?\n이 카테고리를 쓰는 투두는 카테고리 없음으로 바뀌어요.")
         if isNotionCategorySyncEnabled && category.isLinkedToNotion {
-            return "'\(category.name)' 카테고리를 삭제할까요?\n노션 플래너의 카테고리 옵션도 함께 삭제됩니다.\n이 카테고리를 사용하는 투두는 카테고리 없음으로 변경됩니다."
+            return String(localized: "'\(category.name)' 카테고리를 삭제할까요?\n노션 플래너의 카테고리 옵션도 함께 삭제돼요.\n이 카테고리를 쓰는 투두는 카테고리 없음으로 바뀌어요.")
         }
         return base
     }

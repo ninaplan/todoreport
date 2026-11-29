@@ -44,7 +44,7 @@ struct PlannerMigrationView: View {
                         mapTodoPropsView
                     case .selectReportDB:
                         NotionDBPickerView(
-                            subtitle: "데일리 리포트를 저장할 Notion DB를 선택하세요.\n연결하지 않으면 리포트는 앱 내에서만 저장됩니다.",
+                            subtitle: "데일리 리포트를 저장할 Notion DB를 선택해 주세요.\n연결하지 않으면 리포트는 앱 안에만 저장돼요.",
                             databases: viewModel.databases,
                             selectedId: viewModel.selectedReportDBId,
                             isLoading: viewModel.isLoadingDatabases,
@@ -167,7 +167,7 @@ struct PlannerMigrationView: View {
 
     private var mapTodoPropsView: some View {
         PropMappingList(
-            subtitle: "사용자의 노션 템플릿에 맞게 속성을 지정할 수 있습니다.",
+            subtitle: "사용하는 노션 템플릿에 맞게 속성을 지정할 수 있어요.",
             ctaTitle: "다음",
             ctaEnabled: viewModel.canProceedFromTodoProps,
             onCTA: { viewModel.proceedFromMapTodoProps() },
@@ -239,7 +239,7 @@ struct PlannerMigrationView: View {
 
     private var mapReportPropsView: some View {
         PropMappingList(
-            subtitle: "사용자의 노션 템플릿에 맞게 속성을 지정할 수 있습니다.",
+            subtitle: "사용하는 노션 템플릿에 맞게 속성을 지정할 수 있어요.",
             ctaTitle: "완료",
             ctaEnabled: viewModel.canProceedFromReportProps && !viewModel.isLoading,
             isLoading: viewModel.isLoading,
@@ -314,7 +314,7 @@ struct PlannerMigrationView: View {
                 .font(.headline)
 
             if viewModel.mode == .uploadToNotion {
-                Text("이전에 노션과 연동한 적 있는 플래너는 중복 데이터가 생길 수 있습니다.")
+                Text("예전에 노션과 연결한 적 있는 플래너는 데이터가 중복될 수 있어요.")
                     .font(.caption)
                     .foregroundStyle(.orange)
                     .multilineTextAlignment(.center)
@@ -367,7 +367,7 @@ struct PlannerMigrationView: View {
                     }
                 }
 
-            Text("연결이 완료됐습니다")
+            Text("연결이 끝났어요")
                 .font(.headline)
 
             Text(viewModel.completionMessage)

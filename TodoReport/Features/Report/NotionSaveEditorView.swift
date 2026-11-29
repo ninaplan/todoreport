@@ -58,8 +58,8 @@ struct NotionSaveEditorView: View {
 
     private var reviewPlaceholder: String {
         reportPeriod == .weekly
-            ? String(localized: "이번 주를 돌아보며 적어보세요")
-            : String(localized: "이번 달을 돌아보며 적어보세요")
+            ? String(localized: "이번 주를 돌아보며 적어 볼래?")
+            : String(localized: "이번 달을 돌아보며 적어 볼래?")
     }
 
     private var notificationEnabledBinding: Binding<Bool> {
@@ -135,7 +135,7 @@ struct NotionSaveEditorView: View {
                 }
                 Button("취소", role: .cancel) {}
             } message: {
-                Text("기기 설정에서 투두리포트 알림을 허용해야 저장 알림을 받을 수 있습니다.")
+                Text("기기 설정에서 투두리포트 알림을 허용해야 저장 알림을 받을 수 있어요.")
             }
         }
     }
@@ -286,7 +286,7 @@ struct NotionSaveEditorView: View {
             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
 
             VStack(alignment: .leading, spacing: 4) {
-                Text("기기 설정에서 투두리포트 알림이 허용되어 있어야 합니다.")
+                Text("기기 설정에서 투두리포트 알림을 허용해 주세요.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
 
@@ -306,14 +306,14 @@ struct NotionSaveEditorView: View {
     private var notificationFooterGuide: String {
         switch reportPeriod {
         case .weekly:
-            return String(localized: "매주 선택한 요일·시간에 지난 주 리포트 저장을 알려드립니다.")
+            return String(localized: "매주 선택한 요일·시간에 지난주 리포트 저장을 알려 드려요.")
         case .monthly:
             let timing = MonthlyReportNotificationTiming(rawValue: monthlyNotificationTimingRaw) ?? .firstDay
             switch timing {
             case .firstDay:
-                return String(localized: "매월 1일 선택한 시간에 지난 달 리포트 저장을 알려드립니다.")
+                return String(localized: "매월 1일 선택한 시간에 지난달 리포트 저장을 알려 드려요.")
             case .lastDay:
-                return String(localized: "매월 말일 선택한 시간에 이번 달 리포트 저장을 알려드립니다.")
+                return String(localized: "매월 말일 선택한 시간에 이번 달 리포트 저장을 알려 드려요.")
             }
         }
     }

@@ -135,7 +135,7 @@ private struct CategoryRingDetailPanel: View {
                     .foregroundStyle(.secondary)
             }
             if stat.todos.isEmpty {
-                Text("이 기간에 기록된 할일이 없습니다.")
+                Text("이 기간에 기록된 할 일이 없어요.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else {

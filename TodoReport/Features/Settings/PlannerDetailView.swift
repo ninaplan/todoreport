@@ -50,7 +50,7 @@ struct PlannerDetailView: View {
                 Section {
                     HStack {
                         Image(systemName: "lock.fill")
-                        Text("읽기 전용 플래너입니다. Pro 구독 시 다시 활성화됩니다.")
+                        Text("읽기 전용 플래너예요. Pro를 구독하면 다시 쓸 수 있어요.")
                             .font(.caption)
                     }
                     .foregroundStyle(.secondary)
@@ -89,7 +89,7 @@ struct PlannerDetailView: View {
             Button("버리고 시작하기", role: .destructive) { confirmDiscardLocal() }
             Button("취소", role: .cancel) { cancelMigrationMode() }
         } message: {
-            Text("노션에 연결하면 노션 데이터가 앱에 연결됩니다.")
+            Text("노션에 연결하면 노션 데이터가 앱에 연결돼요.")
         }
         .onChange(of: photoItem) { _, item in
             guard let item else { return }
@@ -106,7 +106,7 @@ struct PlannerDetailView: View {
                 Task { await PlannerService.shared.resetNotionConnection(for: currentPlanner); dismiss() }
             }
         } message: {
-            Text("노션 연결이 끊어지며, 이 플래너는 로컬 플래너로 전환됩니다. 투두·리포트 데이터는 그대로 유지돼요.")
+            Text("노션 연결이 끊어지고, 이 플래너는 로컬 플래너로 바뀌어요. 투두·리포트 데이터는 그대로 남아요.")
         }
         .alert("플래너 삭제", isPresented: $showPlannerDeleteAlert) {
             Button("취소", role: .cancel) { showPlannerDeleteAlert = false }

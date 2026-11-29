@@ -71,7 +71,7 @@ struct CategoryView: View {
             Button("바꾸기") { Task { await viewModel.confirmRecolor() } }
             Button("이 카테고리만", role: .cancel) { viewModel.cancelRecolor() }
         } message: {
-            Text("이전 세트 색을 쓰던 카테고리만 같은 자리 색으로 바뀌고, 직접 고른 색은 그대로입니다.")
+            Text("이전 세트 색을 쓰던 카테고리만 같은 자리 색으로 바뀌고, 직접 고른 색은 그대로예요.")
         }
     }
 

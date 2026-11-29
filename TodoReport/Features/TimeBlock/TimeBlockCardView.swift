@@ -270,7 +270,7 @@ struct TimeBlockCardView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("메모: \(memoText)"))
-            .accessibilityHint(Text("탭하면 메모를 고칠 수 있습니다."))
+            .accessibilityHint(Text("탭하면 메모를 고칠 수 있어요."))
         } else if isInteractive {
             Button(action: openMemo) {
                 Label("메모 추가", systemImage: "plus")

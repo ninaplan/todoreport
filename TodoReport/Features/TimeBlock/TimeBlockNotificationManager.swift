@@ -47,7 +47,7 @@ final class TimeBlockNotificationManager {
             add(
                 identifier: startId,
                 title: todo.title,
-                body: String(localized: "\(startText) – \(endText) 블록을 시작할 시간입니다."),
+                body: String(localized: "\(startText) – \(endText) 블록을 시작할 시간이에요."),
                 fireDate: startDate
             )
         }
@@ -55,7 +55,7 @@ final class TimeBlockNotificationManager {
             add(
                 identifier: endId,
                 title: todo.title,
-                body: String(localized: "\(startText) – \(endText) 블록이 끝날 시간입니다."),
+                body: String(localized: "\(startText) – \(endText) 블록이 끝날 시간이에요."),
                 fireDate: endDate
             )
         }

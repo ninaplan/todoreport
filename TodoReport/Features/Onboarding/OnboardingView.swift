@@ -92,7 +92,7 @@ struct OnboardingView: View {
             )
         case .selectReportDB:
             NotionDBPickerView(
-                subtitle: "데일리리포트를 저장할 노션 DB를 선택해주세요.\n연결하지 않으면 리포트는 앱 내에서만 저장됩니다.",
+                subtitle: "데일리 리포트를 저장할 노션 DB를 선택해 주세요.\n연결하지 않으면 리포트는 앱 안에만 저장돼요.",
                 databases: viewModel.databases,
                 selectedId: viewModel.selectedReportDBId,
                 isLoading: viewModel.isLoadingDatabases,
@@ -189,7 +189,7 @@ private struct MapTodoPropsStepView: View {
 
     var body: some View {
         PropMappingList(
-            subtitle: "사용자의 노션 템플릿에 맞게 속성을 지정할 수 있습니다.",
+            subtitle: "사용하는 노션 템플릿에 맞게 속성을 지정할 수 있어요.",
             ctaTitle: "다음",
             ctaEnabled: viewModel.canProceedFromTodoProps,
             onCTA: { viewModel.proceedFromMapTodoProps() },
@@ -265,7 +265,7 @@ private struct MapReportPropsStepView: View {
 
     var body: some View {
         PropMappingList(
-            subtitle: "사용자의 노션 템플릿에 맞게 속성을 지정할 수 있습니다.",
+            subtitle: "사용하는 노션 템플릿에 맞게 속성을 지정할 수 있어요.",
             ctaTitle: "완료",
             ctaEnabled: viewModel.canProceedFromReportProps,
             onCTA: { viewModel.proceedFromMapReportProps() },
@@ -317,9 +317,9 @@ private struct InitialFetchLoadingView: View {
                 VStack(spacing: 20) {
                     NotionConnectionGraphic(iconSize: 64, laneWidth: 66, spacing: 14)
                     VStack(spacing: 8) {
-                        Text("노션에서 자료를 가져오고 있습니다...")
+                        Text("노션에서 자료를 가져오고 있어요...")
                             .font(.headline)
-                        Text("최근 7일치 투두와 리포트를 불러옵니다")
+                        Text("최근 7일치 투두와 리포트를 불러와요")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                         Text("이전 데이터는 해당 날짜에서 아래로 당겨 새로고침하면 볼 수 있어요")

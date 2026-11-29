@@ -60,7 +60,7 @@ struct CategoryCard: View {
     @ViewBuilder
     private var completionView: some View {
         if stats.isEmpty {
-            emptyText("카테고리를 추가하면 완료율을 확인할 수 있습니다.")
+            emptyText("카테고리를 추가하면 완료율을 볼 수 있어요.")
         } else {
             CategoryRingGrid(stats: stats)
         }
@@ -78,15 +78,10 @@ struct CategoryCard: View {
                 }
                 .opacity(0.35)
                 .accessibilityHidden(true)
-                Button(action: onUpgrade) {
-                    Text("타임블록으로 쓴 시간 보기 · Pro ›")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(AppTheme.shared.accent)
-                }
-                .buttonStyle(.plain)
+                ProLockedHint(text: "타임블록으로 쓴 시간 보기", action: onUpgrade)
             }
         } else if timeUsage.categories.isEmpty {
-            emptyText("타임블록에서 시간 블록을 만들고 완료하면 여기에 모입니다.")
+            emptyText("타임블록에서 시간 블록을 만들고 완료하면 여기에 모여요.")
         } else {
             let maxMinutes = max(timeUsage.categories.map { max($0.completedMinutes, $0.plannedMinutes) }.max() ?? 1, 1)
             VStack(spacing: 14) {

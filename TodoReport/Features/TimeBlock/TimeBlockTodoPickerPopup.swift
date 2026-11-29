@@ -81,7 +81,7 @@ struct TimeBlockTodoPickerPopup: View {
     @ViewBuilder
     private var list: some View {
         if options.isEmpty {
-            Text("이 날짜에 할 일이 없습니다. 새 할 일을 추가해 주세요.")
+            Text("이 날짜에 할 일이 없어요. 새 할 일을 추가해 주세요.")
                 .font(.subheadline)
                 .foregroundStyle(Color(.secondaryLabel))
                 .frame(maxWidth: .infinity, alignment: .leading)

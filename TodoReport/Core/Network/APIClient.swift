@@ -140,8 +140,8 @@ enum APIError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .invalidURL:              return "잘못된 URL입니다."
-        case .invalidResponse:         return "응답을 처리할 수 없습니다."
+        case .invalidURL:              return String(localized: "잘못된 URL이에요.")
+        case .invalidResponse:         return String(localized: "응답을 처리할 수 없어요.")
         case .httpError(let code):     return "서버 오류 (\(code))"
         case .decodingFailed(let err): return "데이터 파싱 실패: \(err.localizedDescription)"
         }

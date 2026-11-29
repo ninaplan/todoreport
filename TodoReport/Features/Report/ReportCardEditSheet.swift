@@ -31,7 +31,7 @@ struct ReportCardEditSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("끌어서 순서를 바꾸고, 스위치로 켜고 끌 수 있어")
+                    Text("끌어서 순서를 바꾸고, 스위치로 켜고 끌 수 있어요")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 4)

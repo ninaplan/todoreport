@@ -136,11 +136,11 @@ struct ReportView: View {
                     .presentationDragIndicator(.visible)
                 }
             }
-            .alert("노션에 연결하시겠습니까?", isPresented: $vm.showNotionConnectAlert) {
+            .alert("노션에 연결할까요?", isPresented: $vm.showNotionConnectAlert) {
                 Button("취소", role: .cancel) { viewModel.cancelNotionConnect() }
                 Button("연결하기") { viewModel.confirmNotionConnect() }
             } message: {
-                Text("노션에 연결하면 리포트를 노션에 저장할 수 있습니다.")
+                Text("노션에 연결하면 리포트를 노션에 저장할 수 있어요.")
             }
             .sheet(isPresented: $vm.showMigrationSheet) {
                 if let planner = PlannerService.shared.selectedPlanner {
@@ -152,7 +152,7 @@ struct ReportView: View {
             .alert("노션 저장 완료", isPresented: $vm.notionSaveSuccess) {
                 Button("확인") { viewModel.dismissNotionSaveSuccess() }
             } message: {
-                Text("리포트를 노션에 저장했습니다.")
+                Text("리포트를 노션에 저장했어요.")
             }
             .alert("저장 실패", isPresented: Binding(
                 get: { viewModel.notionSaveError != nil },
@@ -226,7 +226,8 @@ struct ReportView: View {
             // 이전 카드 (기본 꺼짐, 편집에서 켤 수 있음)
             CategoryStatsCard(stats: report.categoryStats)
         case .timeUsage:
-            TimeUsageCard(summary: viewModel.timeUsage, layout: .weekTimetable, isLocked: isProContentLocked, showsCategoryList: false)
+            TimeUsageCard(summary: viewModel.timeUsage, layout: .weekTimetable, isLocked: isProContentLocked, showsCategoryList: false,
+                          onUpgrade: { viewModel.openFocusTimePaywall() })
         case .rating:
             RatingLineChart(
                 ratingLabel: RatingLabel.current,
@@ -315,7 +316,8 @@ struct ReportView: View {
             // 이전 카드 (기본 꺼짐, 편집에서 켤 수 있음)
             CategoryStatsCard(stats: report.categoryStats)
         case .timeUsage:
-            TimeUsageCard(summary: viewModel.timeUsage, layout: .bars, isLocked: isProContentLocked, barRanges: barRanges)
+            TimeUsageCard(summary: viewModel.timeUsage, layout: .bars, isLocked: isProContentLocked, barRanges: barRanges,
+                          onUpgrade: { viewModel.openFocusTimePaywall() })
         case .rating:
             RatingLineChart(
                 ratingLabel: RatingLabel.current,
@@ -369,20 +371,7 @@ struct ReportView: View {
                 .font(.body.weight(.semibold))
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity, minHeight: 50)
-                .background(
-                    EllipticalGradient(
-                        // 가운데 진한색 → 가장자리 살짝 연하게 (버튼 모양 따라 타원)
-                        stops: [
-                            .init(color: AppTheme.shared.accent, location: 0),
-                            .init(color: AppTheme.shared.accent, location: 0.4),
-                            .init(color: AppTheme.shared.accent.mix(with: .white, by: 0.2), location: 1),
-                        ],
-                        center: .center,
-                        startRadiusFraction: 0,
-                        endRadiusFraction: 0.6
-                    ),
-                    in: RoundedRectangle(cornerRadius: 14, style: .continuous)
-                )
+                .background(AppTheme.shared.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
         .buttonStyle(.plain)
     }
@@ -621,7 +610,7 @@ private struct ExpandableCompletionCard: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     if barTodos.isEmpty {
-                        Text("이 기간에 기록된 할일이 없습니다.")
+                        Text("이 기간에 기록된 할 일이 없어요.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     } else {
@@ -762,7 +751,7 @@ private struct CategoryStatsCard: View {
             }
 
             if stats.isEmpty {
-                Text("카테고리를 추가하면 완료율을 확인할 수 있습니다.")
+                Text("카테고리를 추가하면 완료율을 볼 수 있어요.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .center)
@@ -877,7 +866,7 @@ private struct CategoryStatRow: View {
             if isExpanded {
                 VStack(alignment: .leading, spacing: 10) {
                     if stat.todos.isEmpty {
-                        Text("이 기간에 기록된 할일이 없습니다.")
+                        Text("이 기간에 기록된 할 일이 없어요.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     } else {
@@ -979,7 +968,7 @@ private struct ReviewTimelineCard: View {
             }
 
             if entries.isEmpty {
-                Text("리뷰를 작성한 날이 없습니다.")
+                Text("리뷰를 쓴 날이 없어요.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .center)

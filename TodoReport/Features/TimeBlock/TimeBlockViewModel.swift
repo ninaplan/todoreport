@@ -707,7 +707,7 @@ final class TimeBlockViewModel {
     private func registerUndoForBlockDelete(_ snapshot: TimeBlockSnapshot, title: String) {
         AppUndoCenter.shared.register(
             confirmTitle: String(localized: "'\(title)' 블록 삭제를 되돌릴까요?"),
-            bannerMessage: String(localized: "블록을 삭제했습니다."),
+            bannerMessage: String(localized: "블록을 삭제했어요."),
             bannerScope: .timeBlock
         ) { [weak self] in
             do {
@@ -725,7 +725,7 @@ final class TimeBlockViewModel {
         let blocks = snapshot.todos.flatMap { service.blockSnapshots(ofTodo: $0.id) }
         AppUndoCenter.shared.register(
             confirmTitle: String(localized: "'\(title)' 이후 반복 삭제를 되돌릴까요?"),
-            bannerMessage: String(localized: "할 일을 삭제했습니다."),
+            bannerMessage: String(localized: "할 일을 삭제했어요."),
             bannerScope: .timeBlock
         ) { [weak self] in
             await TimeBlockService.shared.restoreSeriesDelete(snapshot, blocks: blocks)
@@ -736,7 +736,7 @@ final class TimeBlockViewModel {
     private func registerUndoForTodoDelete(_ todo: Todo, blocks: [TimeBlockSnapshot]) {
         AppUndoCenter.shared.register(
             confirmTitle: String(localized: "'\(todo.title)' 삭제를 되돌릴까요?"),
-            bannerMessage: String(localized: "할 일을 삭제했습니다."),
+            bannerMessage: String(localized: "할 일을 삭제했어요."),
             bannerScope: .timeBlock
         ) { [weak self] in
             do {
@@ -768,13 +768,13 @@ final class TimeBlockViewModel {
     private func presentError(_ error: Error) {
         switch error as? TimeBlockError {
         case .overlap?:
-            errorMessage = String(localized: "다른 블록과 시간이 겹칩니다.")
+            errorMessage = String(localized: "다른 블록과 시간이 겹쳐요.")
         case .invalidRange?:
-            errorMessage = String(localized: "끝나는 시각은 시작 시각보다 늦어야 합니다.")
+            errorMessage = String(localized: "끝나는 시각은 시작 시각보다 늦어야 해요.")
         case .readOnlyPlanner?:
-            errorMessage = String(localized: "읽기 전용 플래너에는 할 일을 추가할 수 없습니다.")
+            errorMessage = String(localized: "읽기 전용 플래너에는 할 일을 추가할 수 없어요.")
         case .saveFailed?, nil:
-            errorMessage = String(localized: "저장하지 못했습니다. 다시 시도해 주세요.")
+            errorMessage = String(localized: "저장하지 못했어요. 다시 시도해 주세요.")
         }
         showErrorAlert = true
     }

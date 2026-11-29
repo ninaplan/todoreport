@@ -12,29 +12,29 @@ let whatsNewReleases: [WhatsNewRelease] = [
         ],
         showsPopup: true,
         popupTitle: String(localized: "새로 추가된 기능"),
-        popupSubtitle: String(localized: "하루를 시간으로 계획하는 타임블록이 생겼습니다"),
+        popupSubtitle: String(localized: "하루를 시간으로 계획하는 타임블록이 생겼어요"),
         popupItems: [
             WhatsNewRelease.PopupItem(
                 symbolName: "clock",
                 title: String(localized: "타임블록"),
-                description: String(localized: "할 일을 시간 블록에 넣어 하루를 계획합니다. 블록이 시작하고 끝날 때 알림도 받을 수 있습니다."),
+                description: String(localized: "할 일을 시간 블록에 넣어 하루를 계획해요. 블록이 시작하고 끝날 때 알림도 받을 수 있어요."),
                 isPro: true
             ),
             WhatsNewRelease.PopupItem(
                 symbolName: "chart.bar",
                 title: String(localized: "집중한 시간 리포트"),
-                description: String(localized: "타임블록으로 완료한 시간이 주간·월간 리포트에 카테고리별로 쌓입니다."),
+                description: String(localized: "타임블록으로 완료한 시간이 주간·월간 리포트에 카테고리별로 쌓여요."),
                 isPro: true
             ),
             WhatsNewRelease.PopupItem(
                 symbolName: "tag",
                 title: String(localized: "카테고리 꾸미기"),
-                description: String(localized: "분야별 아이콘을 검색해서 고르고, 색 세트와 나만의 커스텀 색으로 카테고리를 꾸밀 수 있습니다.")
+                description: String(localized: "분야별 아이콘을 검색해서 고르고, 색 세트와 나만의 커스텀 색으로 카테고리를 꾸밀 수 있어요.")
             ),
             WhatsNewRelease.PopupItem(
                 symbolName: "paintpalette",
                 title: String(localized: "포인트 컬러 설정"),
-                description: String(localized: "설정에서 앱의 포인트 컬러를 원하는 색으로 바꿀 수 있습니다.")
+                description: String(localized: "설정에서 앱의 포인트 컬러를 원하는 색으로 바꿀 수 있어요.")
             )
         ],
         popupButtonTitle: String(localized: "시작하기")
@@ -49,25 +49,25 @@ let whatsNewReleases: [WhatsNewRelease] = [
         ],
         showsPopup: true,
         popupTitle: String(localized: "새로 추가된 기능"),
-        popupSubtitle: String(localized: "반복 할 일, 카테고리 필터가 새로 생겼습니다"),
+        popupSubtitle: String(localized: "반복 할 일, 카테고리 필터가 새로 생겼어요"),
         popupItems: [
             WhatsNewRelease.PopupItem(
                 symbolName: "repeat",
                 title: String(localized: "할 일 반복 설정"),
-                description: String(localized: "반복되는 할 일을 한 번만 설정하면 날짜에 맞춰 자동으로 생성됩니다."),
+                description: String(localized: "반복되는 할 일을 한 번만 설정하면 날짜에 맞춰 자동으로 만들어져요."),
                 previewImageName: "WhatsNewRecurringPreview",
                 isPro: true
             ),
             WhatsNewRelease.PopupItem(
                 symbolName: "line.3.horizontal.decrease.circle",
                 title: String(localized: "카테고리 필터"),
-                description: String(localized: "보고 싶은 카테고리의 할 일만 골라서 볼 수 있습니다."),
+                description: String(localized: "보고 싶은 카테고리의 할 일만 골라서 볼 수 있어요."),
                 isPro: true
             ),
             WhatsNewRelease.PopupItem(
                 symbolName: "tag",
                 title: String(localized: "카테고리를 아이콘으로 보기"),
-                description: String(localized: "할 일 목록의 카테고리를 이름 대신 아이콘으로 표시할 수 있습니다. 더보기(⋯) 메뉴에서 켜고 끌 수 있습니다."),
+                description: String(localized: "할 일 목록의 카테고리를 이름 대신 아이콘으로 보여 줄 수 있어요. 더보기(⋯) 메뉴에서 켜고 끌 수 있어요."),
                 previewImageName: "WhatsNewCategoryIconPreview"
             )
         ],
@@ -87,7 +87,7 @@ let whatsNewReleases: [WhatsNewRelease] = [
             WhatsNewRelease.PopupItem(
                 symbolName: "tray",
                 title: String(localized: "수집함이 생겼어요"),
-                description: String(localized: "떠오르는 생각은 바로 수집함에 모아두세요. 목록의 할 일을 수집함으로 보내거나 수집함의 항목을 오늘로 가져올 수도 있습니다."),
+                description: String(localized: "떠오르는 생각은 바로 수집함에 모아 두세요. 목록의 할 일을 수집함으로 보내거나 수집함의 항목을 오늘로 가져올 수도 있어요."),
                 previewImageName: "WhatsNewInboxPreview"
             ),
             WhatsNewRelease.PopupItem(

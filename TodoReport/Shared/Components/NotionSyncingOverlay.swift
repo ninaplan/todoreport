@@ -7,7 +7,7 @@ struct NotionSyncingOverlay: View {
                 .ignoresSafeArea()
             VStack(spacing: 16) {
                 NotionConnectionGraphic(iconSize: 48, laneWidth: 54, spacing: 10)
-                Text("노션에서 자료를 읽어오고 있습니다.")
+                Text("노션에서 자료를 읽어 오고 있어요.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)

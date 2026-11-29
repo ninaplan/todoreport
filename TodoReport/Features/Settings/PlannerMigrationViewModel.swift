@@ -485,7 +485,7 @@ final class PlannerMigrationViewModel {
 
         if !reportItems.isEmpty && reportFailCount == reportItems.count {
             await MainActor.run {
-                step = .failed(String(localized: "리포트 업로드에 실패했어요.\n인터넷 연결을 확인해주세요.\n투두는 연결 후 자동으로 업로드됩니다."))
+                step = .failed(String(localized: "리포트를 올리지 못했어요.\n인터넷 연결을 확인해 주세요.\n투두는 연결되면 자동으로 올라가요."))
             }
             return
         }

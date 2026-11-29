@@ -722,7 +722,7 @@ final class TodoViewModel {
         if let snapshot = RecurringTodoManager.shared.capSnapshot(seriesId: rid, from: fromDate) {
             AppUndoCenter.shared.register(
                 confirmTitle: String(localized: "'\(todo.title)' 이후 반복 삭제를 되돌릴까요?"),
-                bannerMessage: String(localized: "할 일을 삭제했습니다."),
+                bannerMessage: String(localized: "할 일을 삭제했어요."),
                 bannerScope: .todo
             ) { [weak self] in
                 await RecurringTodoManager.shared.restoreCap(snapshot)
@@ -920,7 +920,7 @@ final class TodoViewModel {
     private func registerUndoForDelete(_ snapshot: Todo, showsBanner: Bool) {
         AppUndoCenter.shared.register(
             confirmTitle: String(localized: "'\(snapshot.title)' 삭제를 되돌릴까요?"),
-            bannerMessage: showsBanner ? String(localized: "할 일을 삭제했습니다.") : nil,
+            bannerMessage: showsBanner ? String(localized: "할 일을 삭제했어요.") : nil,
             bannerScope: .todo
         ) { [weak self] in
             try? await TodoService.shared.restoreDeletedTodo(snapshot)

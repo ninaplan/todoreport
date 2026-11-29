@@ -46,7 +46,7 @@ struct TimeBlockDayRangePopup: View {
                 VStack(spacing: 12) {
                     pickerRow(title: "시작", selection: startBinding, options: Self.startOptions)
                     pickerRow(title: "종료", selection: $endMinute, options: endOptions)
-                    Text("자정을 넘기면 그날 화면 아래에 이어서 보입니다.")
+                    Text("자정을 넘기면 그날 화면 아래에 이어서 보여요.")
                         .font(.footnote)
                         .foregroundStyle(Color(.secondaryLabel))
                         .frame(maxWidth: .infinity, alignment: .leading)

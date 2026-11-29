@@ -170,7 +170,7 @@ private struct PlannerManagementRow: View {
                     }
                 }
                 if planner.isReadOnly {
-                    Text("Pro 구독 시 다시 활성화됩니다")
+                    Text("Pro를 구독하면 다시 쓸 수 있어요")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -201,7 +201,7 @@ struct PlannerRow: View {
                     .lineLimit(1)
                     .truncationMode(.tail)
                 if planner.isReadOnly {
-                    Text("Pro 구독 시 다시 활성화됩니다")
+                    Text("Pro를 구독하면 다시 쓸 수 있어요")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

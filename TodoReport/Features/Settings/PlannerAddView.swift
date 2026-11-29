@@ -35,7 +35,7 @@ struct PlannerAddView: View {
                     mapTodoPropsView
                 case .selectReportDB:
                     NotionDBPickerView(
-                        subtitle: "데일리 리포트를 저장할 Notion DB를 선택하세요.\n연결하지 않으면 리포트는 앱 내에서만 저장됩니다.",
+                        subtitle: "데일리 리포트를 저장할 Notion DB를 선택해 주세요.\n연결하지 않으면 리포트는 앱 안에만 저장돼요.",
                         databases: viewModel.databases,
                         selectedId: viewModel.selectedReportDBId,
                         isLoading: viewModel.isLoadingDatabases,
@@ -199,7 +199,7 @@ struct PlannerAddView: View {
             Text("데이터베이스 불러오는 중...")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
-            Text("처음 연결할 때는 시간이 걸릴 수 있습니다.")
+            Text("처음 연결할 때는 시간이 걸릴 수 있어요.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -213,7 +213,7 @@ struct PlannerAddView: View {
 
     private var mapTodoPropsView: some View {
         PropMappingList(
-            subtitle: "사용자의 노션 템플릿에 맞게 속성을 지정할 수 있습니다.",
+            subtitle: "사용하는 노션 템플릿에 맞게 속성을 지정할 수 있어요.",
             ctaTitle: "다음",
             ctaEnabled: viewModel.canProceedFromTodoProps,
             onCTA: { viewModel.proceedFromMapTodoProps() },
@@ -285,7 +285,7 @@ struct PlannerAddView: View {
 
     private var mapReportPropsView: some View {
         PropMappingList(
-            subtitle: "사용자의 노션 템플릿에 맞게 속성을 지정할 수 있습니다.",
+            subtitle: "사용하는 노션 템플릿에 맞게 속성을 지정할 수 있어요.",
             ctaTitle: "완료",
             ctaEnabled: viewModel.canProceedFromReportProps && !viewModel.isLoading,
             isLoading: viewModel.isLoading,

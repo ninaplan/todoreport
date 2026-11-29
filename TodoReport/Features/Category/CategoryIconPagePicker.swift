@@ -116,7 +116,7 @@ struct CategoryIconPagePicker: View {
         let results = SFSymbolCatalog.search(query)
         return Group {
             if results.isEmpty {
-                Text("검색 결과가 없습니다.")
+                Text("검색 결과가 없어요.")
                     .font(.footnote)
                     .foregroundStyle(Color(.secondaryLabel))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)

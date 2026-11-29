@@ -124,7 +124,7 @@ struct PaywallView: View {
         VStack(spacing: 0) {
             ProFeatureRow(
                 title: "타임블록",
-                description: "할 일을 시간 블록에 넣어 하루를 계획하고, 시작·종료 알림을 받습니다.",
+                description: "할 일을 시간 블록에 넣어 하루를 계획하고, 시작·종료 알림을 받아요.",
                 isComingSoon: false,
                 primaryText: primaryText,
                 secondaryText: secondaryText
@@ -154,7 +154,7 @@ struct PaywallView: View {
 
             ProFeatureRow(
                 title: "할 일 반복 설정",
-                description: "반복되는 할 일을 한 번만 설정하면 날짜에 맞춰 자동으로 생성됩니다.",
+                description: "반복되는 할 일을 한 번만 설정하면 날짜에 맞춰 자동으로 만들어져요.",
                 isComingSoon: false,
                 primaryText: primaryText,
                 secondaryText: secondaryText
@@ -164,7 +164,7 @@ struct PaywallView: View {
 
             ProFeatureRow(
                 title: "원하는 카테고리만 모아보기",
-                description: "카테고리 여러 개를 한 번에 선택해서 볼 수 있습니다.",
+                description: "카테고리 여러 개를 한 번에 골라서 볼 수 있어요.",
                 isComingSoon: false,
                 primaryText: primaryText,
                 secondaryText: secondaryText
@@ -174,7 +174,7 @@ struct PaywallView: View {
 
             ProFeatureRow(
                 title: "집중한 시간 리포트",
-                description: "타임블록으로 완료한 시간이 주간·월간 리포트에 카테고리별로 쌓입니다.",
+                description: "타임블록으로 완료한 시간이 주간·월간 리포트에 카테고리별로 쌓여요.",
                 isComingSoon: false,
                 primaryText: primaryText,
                 secondaryText: secondaryText
@@ -184,7 +184,7 @@ struct PaywallView: View {
 
             ProFeatureRow(
                 title: "집중 타이머",
-                description: "할 일을 하는 동안 시간을 재고 리포트에 기록합니다.",
+                description: "할 일을 하는 동안 시간을 재고 리포트에 기록해요.",
                 isComingSoon: true,
                 primaryText: primaryText,
                 secondaryText: secondaryText
@@ -194,7 +194,7 @@ struct PaywallView: View {
 
             ProFeatureRow(
                 title: "노션 프로젝트 DB 연동",
-                description: "앱의 카테고리를 노션 프로젝트·목표 DB와 연결합니다.",
+                description: "앱의 카테고리를 노션 프로젝트·목표 DB와 연결해요.",
                 isComingSoon: true,
                 primaryText: primaryText,
                 secondaryText: secondaryText

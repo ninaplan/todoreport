@@ -100,7 +100,7 @@ struct TimeBlockEditPopup: View {
                     timeRow(title: "시작", field: .start, selection: $start, alarm: $startAlarm)
                     timeRow(title: "종료", field: .end, selection: $end, alarm: $endAlarm)
                     if !isTimeValid {
-                        Text("끝나는 시각은 시작 시각보다 늦어야 합니다.")
+                        Text("끝나는 시각은 시작 시각보다 늦어야 해요.")
                             .font(.footnote)
                             .foregroundStyle(Color(.systemRed))
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -240,7 +240,7 @@ struct TimeBlockEditPopup: View {
             }
             Button("취소", role: .cancel) {}
         } message: {
-            Text("할 일을 삭제하면 투두 탭과 노션에서도 지워집니다.")
+            Text("할 일을 삭제하면 투두 탭과 노션에서도 지워져요.")
         }
     }
 

@@ -30,9 +30,9 @@ enum RatingLabel {
         return String(localized: "\(custom) 평균")
     }
 
-    /// 「별점 데이터가 없습니다.」 / 「기분 데이터가 없습니다.」
+    /// 「별점 데이터가 없어요.」 / 「기분 데이터가 없어요.」
     static func emptyText(_ custom: String?) -> String {
-        guard let custom else { return String(localized: "별점 데이터가 없습니다.") }
-        return String(localized: "\(custom) 데이터가 없습니다.")
+        guard let custom else { return String(localized: "별점 데이터가 없어요.") }
+        return String(localized: "\(custom) 데이터가 없어요.")
     }
 }

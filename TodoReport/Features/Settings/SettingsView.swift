@@ -90,7 +90,7 @@ struct SettingsView: View {
             Button("취소", role: .cancel) { settingsViewModel.cancelDeleteAccount() }
             Button("계속") { settingsViewModel.confirmDeleteAccountWarning() }
         } message: {
-            Text("앱의 모든 투두·리포트·플래너·노션 연결 정보가 삭제됩니다. 노션에 저장된 페이지는 삭제되지 않습니다.")
+            Text("앱의 모든 투두·리포트·플래너·노션 연결 정보가 삭제돼요. 노션에 저장된 페이지는 삭제되지 않아요.")
         }
         .alert("정말 삭제할까요?", isPresented: $vm.showDeleteAccountFinalAlert) {
             Button("취소", role: .cancel) { settingsViewModel.cancelDeleteAccount() }
@@ -98,7 +98,7 @@ struct SettingsView: View {
                 Task { await settingsViewModel.performDeleteAccount(context: modelContext) }
             }
         } message: {
-            Text("이 작업은 되돌릴 수 없습니다.")
+            Text("이 작업은 되돌릴 수 없어요.")
         }
         .alert("삭제 실패", isPresented: Binding(
             get: { vm.deleteAccountError != nil },
@@ -158,8 +158,8 @@ struct SettingsView: View {
         do {
             try await subscriptionManager.restorePurchases()
             restoreAlertMessage = subscriptionManager.isPro
-                ? String(localized: "구독이 복원되었습니다.")
-                : String(localized: "복원할 구독이 없습니다.")
+                ? String(localized: "구독을 복원했어요.")
+                : String(localized: "복원할 구독이 없어요.")
         } catch {
             AppLogger.shared.error("SettingsView", "restorePurchases 실패: \(error)")
             #if DEBUG
@@ -326,7 +326,7 @@ struct SettingsView: View {
                     .frame(maxWidth: .infinity, alignment: .center)
             }
         } footer: {
-            Text("투두, 리포트, 플래너, 노션 연결 정보가 모두 삭제됩니다. 노션에 저장된 페이지는 삭제되지 않으며 노션에서 직접 관리할 수 있습니다.")
+            Text("투두, 리포트, 플래너, 노션 연결 정보가 모두 삭제돼요. 노션에 저장된 페이지는 삭제되지 않고 노션에서 직접 관리할 수 있어요.")
         }
     }
 

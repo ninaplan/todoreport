@@ -51,7 +51,7 @@ final class PaywallViewModel {
                 PlannerService.shared.restoreAllPlanners()
                 purchaseSuccess = true
             } else {
-                errorMessage = String(localized: "복원할 구독이 없습니다.")
+                errorMessage = String(localized: "복원할 구독이 없어요.")
             }
         } catch {
             AppLogger.shared.error("PaywallViewModel", "restore 실패: \(error)")

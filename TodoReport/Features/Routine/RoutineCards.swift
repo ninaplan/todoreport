@@ -66,20 +66,15 @@ private struct RoutineCardNotice: View {
         switch state {
         case .locked:
             VStack(alignment: .leading, spacing: 10) {
-                // 흐린 예시 두 줄
-                VStack(spacing: 8) {
-                    exampleRow(name: String(localized: "운동"), pattern: [1, 1, 0, 1, 1, 1, 2])
-                    exampleRow(name: String(localized: "독서"), pattern: [1, 0, 1, 1, 2, 3, 3])
+                // 흐린 예시 두 줄 (실제 「이번 주 루틴」과 같은 배치: 요일 줄 · 이름 · 동그라미 · 지킨 날 수)
+                VStack(spacing: 10) {
+                    exampleHeader
+                    exampleRow(name: String(localized: "운동"), pattern: [1, 1, 2, 1, 1, 1, 0])
+                    exampleRow(name: String(localized: "독서"), pattern: [1, 2, 1, 1, 0, 3, 3])
                 }
                 .opacity(0.35)
                 .accessibilityHidden(true)
-                Button(action: onUpgrade) {
-                    Text("반복 할 일을 루틴으로 기록하면 여기서 볼 수 있어 · Pro ›")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(AppTheme.shared.accent)
-                        .multilineTextAlignment(.leading)
-                }
-                .buttonStyle(.plain)
+                ProLockedHint(text: "반복 할 일을 루틴으로 기록하면 여기서 볼 수 있어요", action: onUpgrade)
             }
         case .empty:
             // 다른 리포트 카드 빈 안내와 같은 모양 (subheadline · 가운데 · 위아래 8)
@@ -93,14 +88,52 @@ private struct RoutineCardNotice: View {
         }
     }
 
-    /// 0·1 지킴 / 2 못 지킴 / 3 할 날 아님 (예시 그림용)
-    private func exampleRow(name: String, pattern: [Int]) -> some View {
+    /// 한 주 시작 요일부터 (월 화 수 … 또는 일 월 화 …)
+    private var exampleWeekdays: [String] {
+        let calendar = AppCalendar.localized
+        let symbols = calendar.veryShortStandaloneWeekdaySymbols
+        let start = calendar.firstWeekday - 1
+        return Array(symbols[start...] + symbols[..<start])
+    }
+
+    private var exampleHeader: some View {
         HStack(spacing: 6) {
-            Text(name).font(.subheadline.weight(.semibold)).frame(width: 64, alignment: .leading)
-            ForEach(Array(pattern.enumerated()), id: \.offset) { _, value in
-                RoutineDayMark(status: value == 2 ? .missed : value == 3 ? .off : .kept, size: 20)
+            Color.clear.frame(width: WeeklyRoutineCard.nameWidth, height: 1)
+            ForEach(Array(exampleWeekdays.enumerated()), id: \.offset) { _, symbol in
+                Text(symbol)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity)
             }
+            Color.clear.frame(width: 36, height: 1)
+        }
+    }
+
+    /// 1 지킴 / 2 못 지킴 / 3 할 날 아님 / 0 오늘(아직) — 예시 그림용
+    private func exampleRow(name: String, pattern: [Int]) -> some View {
+        let marks: [RoutineDayStatus] = pattern.map { value in
+            switch value {
+            case 1: .kept
+            case 2: .missed
+            case 3: .off
+            default: .pending
+            }
+        }
+        let kept = marks.filter { $0 == .kept }.count
+        let counted = marks.filter { $0 == .kept || $0 == .missed }.count
+        return HStack(spacing: 6) {
+            Text(name)
+                .font(.subheadline)
+                .lineLimit(1)
+                .frame(width: WeeklyRoutineCard.nameWidth, alignment: .leading)
+            ForEach(Array(marks.enumerated()), id: \.offset) { _, mark in
+                RoutineDayMark(status: mark, size: WeeklyRoutineCard.markSize)
+                    .frame(maxWidth: .infinity)
+            }
+            Text(verbatim: "\(kept)/\(counted)")
+                .font(.caption.monospacedDigit())
+                .foregroundStyle(.secondary)
+                .frame(width: 36, alignment: .trailing)
         }
     }
 }
@@ -112,8 +145,8 @@ struct WeeklyRoutineCard: View {
     let state: RoutineCardState
     let onUpgrade: () -> Void
 
-    private static let nameWidth: CGFloat = 76
-    private static let markSize: CGFloat = 22
+    static let nameWidth: CGFloat = 76
+    static let markSize: CGFloat = 22
     private var today: Date { Calendar.current.startOfDay(for: .now) }
 
     var body: some View {

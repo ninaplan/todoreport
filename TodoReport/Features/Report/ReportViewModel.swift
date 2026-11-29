@@ -185,6 +185,11 @@ final class ReportViewModel {
         showPaywall = true
     }
 
+    func openFocusTimePaywall() {
+        paywallMessage = String(localized: "집중한 시간은 Pro 기능이에요")
+        showPaywall = true
+    }
+
     func openPatternPaywall() {
         paywallMessage = String(localized: "집중 시간대 분석은 Pro 기능이에요")
         showPaywall = true

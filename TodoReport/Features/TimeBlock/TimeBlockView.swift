@@ -40,7 +40,7 @@ struct TimeBlockView: View {
                     .presentationDragIndicator(.visible)
             }
             .sheet(isPresented: paywallBinding) {
-                PaywallView(message: String(localized: "타임블록은 Pro 기능입니다."))
+                PaywallView(message: String(localized: "타임블록은 Pro 기능이에요."))
                     .presentationDetents([.large])
                     .presentationDragIndicator(.visible)
             }
@@ -52,13 +52,13 @@ struct TimeBlockView: View {
                 Button("지금으로 바꾸기") { viewModel.confirmFinishEarly() }
                 Button("그대로 두기", role: .cancel) { viewModel.cancelFinishEarly() }
             } message: {
-                Text("블록이 지금까지로 줄어들고, 집중한 시간도 그만큼 계산됩니다.")
+                Text("블록이 지금까지로 줄어들고, 집중한 시간도 그만큼 계산돼요.")
             }
             // 미래 날짜 제안 블록 탭 (투두 탭 「예정」 안내와 같은 제목)
-            .alert("반복 할 일은 그날 만들어집니다.", isPresented: suggestionPreviewInfoBinding) {
+            .alert("반복 할 일은 그날 만들어져요.", isPresented: suggestionPreviewInfoBinding) {
                 Button("확인", role: .cancel) { viewModel.confirmSuggestionPreviewInfo() }
             } message: {
-                Text("그날이 되면 탭해서 블록으로 넣을 수 있습니다.")
+                Text("그날이 되면 탭해서 블록으로 넣을 수 있어요.")
             }
         }
         .overlay {
@@ -202,7 +202,7 @@ struct TimeBlockView: View {
             }
             .buttonStyle(.plain)
             .padding(.bottom, 12)
-            .accessibilityHint(Text("일과 시간을 바꿀 수 있습니다."))
+            .accessibilityHint(Text("일과 시간을 바꿀 수 있어요."))
         }
     }
 

@@ -10,7 +10,7 @@ struct TodoSearchView: View {
                 ContentUnavailableView(
                     "할일 검색",
                     systemImage: "magnifyingglass",
-                    description: Text("제목, 메모, 하루 리뷰에서 찾습니다.")
+                    description: Text("제목, 메모, 하루 리뷰에서 찾아요.")
                 )
             } else if vm.results.isEmpty {
                 ContentUnavailableView.search(text: vm.trimmedQuery)
@@ -37,7 +37,7 @@ struct TodoSearchView: View {
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $vm.query, prompt: Text("할일 검색"))
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            Text("노션에 연결된 할일은 이 기기에 동기화된 기간만 검색됩니다.")
+            Text("노션에 연결된 할 일은 이 기기에 동기화된 기간만 검색돼요.")
                 .font(.caption2)
                 .foregroundStyle(.tertiary)
                 .multilineTextAlignment(.center)

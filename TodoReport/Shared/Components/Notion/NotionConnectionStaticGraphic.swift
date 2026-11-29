@@ -18,7 +18,7 @@ struct NotionConnectionStaticGraphic: View {
         }
         .frame(width: outerSize, height: outerSize)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("투두리포트와 노션을 연결합니다")
+        .accessibilityLabel("투두리포트와 노션을 연결해요")
     }
 
     private func connectionIcon(named assetName: String) -> some View {

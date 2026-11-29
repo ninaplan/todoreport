@@ -68,10 +68,15 @@ struct DebugDeveloperOptionsSection: View {
                 Button("페이월 미리보기") {
                     showPaywallPreview = true
                 }
+
+                Toggle("무료로 보기", isOn: Binding(
+                    get: { SubscriptionManager.shared.debugForceFree },
+                    set: { SubscriptionManager.shared.setDebugForceFree($0) }
+                ))
             } header: {
                 Text("개발자 옵션")
             } footer: {
-                Text("URL을 변경한 뒤에는 앱을 완전히 종료한 후 다시 실행해야 적용됩니다. 업데이트 팝업은 앱을 백그라운드에 두었다가 다시 열면 표시됩니다. 안내 말풍선은 탭을 이동했다가 돌아오거나 앱을 다시 열면 표시됩니다.")
+                Text("URL을 변경한 뒤에는 앱을 완전히 종료한 후 다시 실행해야 적용됩니다. 업데이트 팝업은 앱을 백그라운드에 두었다가 다시 열면 표시됩니다. 「무료로 보기」를 켜면 구독 중이어도 무료처럼 동작하고, 플래너가 2개 이상이면 다음에 앱을 열 때 플래너 선택 창이 뜹니다. 끄면 다음에 앱을 열 때 원래대로 돌아옵니다. 안내 말풍선은 탭을 이동했다가 돌아오거나 앱을 다시 열면 표시됩니다.")
             }
         }
         .onAppear {

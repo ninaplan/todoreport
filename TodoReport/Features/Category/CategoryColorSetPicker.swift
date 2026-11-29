@@ -99,7 +99,7 @@ struct CategoryColorSetPicker: View {
     private var customHint: LocalizedStringKey? {
         if isEditingCustom { return "빼려는 색을 누르세요." }
         if customStore.colors.isEmpty { return "＋를 눌러 색을 모아 두세요." }
-        if customStore.colors.count >= CategoryCustomColorStore.maxCount { return "꽉 차면 가장 오래된 색이 빠집니다." }
+        if customStore.colors.count >= CategoryCustomColorStore.maxCount { return "꽉 차면 가장 오래된 색이 빠져요." }
         return nil
     }
 

@@ -56,7 +56,7 @@ struct RecurrenceSettingsSection: View {
                 Toggle(isOn: routineBinding(rule: rule)) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("루틴으로 기록")
-                        Text("리포트에서 지킨 날을 따로 모아 봐")
+                        Text("리포트에서 지킨 날을 따로 모아 볼 수 있어요")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }
@@ -119,7 +119,7 @@ struct RecurrenceSettingsSection: View {
             scrollToAnchor?(Self.endDatePickerAnchor)
         }
         .sheet(isPresented: $showPaywall) {
-            PaywallView(message: String(localized: "반복 할 일은 Pro 기능입니다."))
+            PaywallView(message: String(localized: "반복 할 일은 Pro 기능이에요."))
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
         }
@@ -175,11 +175,11 @@ struct RecurrenceSettingsSection: View {
         switch selectedKind {
         case .monthly:
             let day = cal.component(.day, from: date)
-            return String(localized: "매월 \(day)일에 반복됩니다.")
+            return String(localized: "매월 \(day)일에 반복돼요.")
         case .yearly:
             let month = cal.component(.month, from: date)
             let day = cal.component(.day, from: date)
-            return String(localized: "매년 \(month)월 \(day)일에 반복됩니다.")
+            return String(localized: "매년 \(month)월 \(day)일에 반복돼요.")
         default:
             return nil
         }

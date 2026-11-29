@@ -170,7 +170,7 @@ struct InboxView: View {
         .alert("읽기 전용 플래너", isPresented: $vm.showReadOnlyAlert) {
             Button("확인", role: .cancel) { viewModel.cancelReadOnlyAlert() }
         } message: {
-            Text("이 플래너는 읽기 전용입니다. Pro 구독 시 다시 활성화됩니다.")
+            Text("이 플래너는 읽기 전용이에요. Pro를 구독하면 다시 쓸 수 있어요.")
         }
         .sensoryFeedback(.impact, trigger: hapticImpactTrigger)
         .sensoryFeedback(.success, trigger: hapticSuccessTrigger)
@@ -223,9 +223,9 @@ struct InboxView: View {
         if isEmpty {
             Section {
                 inboxEmptyState(
-                    title: "수집함에 할 일이 없습니다",
+                    title: "수집함에 할 일이 없어요",
                     systemImage: "tray",
-                    description: "날짜 없이 저장한 할 일이 여기에 모입니다."
+                    description: "날짜 없이 저장한 할 일이 여기에 모여요."
                 )
             }
         } else {
@@ -298,9 +298,9 @@ struct InboxView: View {
         if viewModel.snoozedTodos.isEmpty {
             Section {
                 inboxEmptyState(
-                    title: "미뤄둔 할 일이 없습니다",
+                    title: "미뤄 둔 할 일이 없어요",
                     systemImage: "clock",
-                    description: "나중에 보기로 미룬 할 일이 여기에 표시됩니다."
+                    description: "나중에 보기로 미룬 할 일이 여기에 보여요."
                 )
             }
         } else {
@@ -315,9 +315,9 @@ struct InboxView: View {
         if viewModel.completedTodos.isEmpty {
             Section {
                 inboxEmptyState(
-                    title: "완료된 할 일이 없습니다",
+                    title: "완료한 할 일이 없어요",
                     systemImage: "checkmark.circle",
-                    description: "완료한 수집함 할 일이 여기에 표시됩니다."
+                    description: "완료한 수집함 할 일이 여기에 보여요."
                 )
             }
         } else {

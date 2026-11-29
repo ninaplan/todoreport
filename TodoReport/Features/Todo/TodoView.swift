@@ -379,13 +379,13 @@ struct TodoView: View {
                     )
                 }
             }
-            .alert("반복 할 일은 그날 만들어집니다.", isPresented: Binding(
+            .alert("반복 할 일은 그날 만들어져요.", isPresented: Binding(
                 get: { viewModel.showRecurringPreviewInfo },
                 set: { if !$0 { viewModel.cancelRecurringPreviewInfo() } }
             )) {
                 Button("확인", role: .cancel) { viewModel.confirmRecurringPreviewInfo() }
             } message: {
-                Text("미리 완료하거나 수정할 수 없습니다.")
+                Text("미리 완료하거나 수정할 수 없어요.")
             }
             .onChange(of: tabCoordinator.todoRootResetToken) { _, _ in
                 resetTodoNavigationToRoot()
@@ -901,7 +901,7 @@ private struct TodoViewSheetsModifier: ViewModifier {
             .sheet(isPresented: $viewModel.showCategoryFilterPaywall, onDismiss: {
                 viewModel.dismissCategoryFilterPaywall()
             }) {
-                PaywallView(message: String(localized: "여러 카테고리 보기는 Pro 기능입니다."))
+                PaywallView(message: String(localized: "여러 카테고리 보기는 Pro 기능이에요."))
                     .presentationDetents([.large])
                     .presentationDragIndicator(.visible)
             }
@@ -949,12 +949,12 @@ private struct TodoViewAlertsModifier: ViewModifier {
             .alert("읽기 전용 플래너", isPresented: $viewModel.showReadOnlyAlert) {
                 Button("확인", role: .cancel) { viewModel.cancelReadOnlyAlert() }
             } message: {
-                Text("이 플래너는 읽기 전용입니다. Pro 구독 시 다시 활성화됩니다.")
+                Text("이 플래너는 읽기 전용이에요. Pro를 구독하면 다시 쓸 수 있어요.")
             }
             .alert("저장 실패", isPresented: $viewModel.showTodoSaveFailedAlert) {
                 Button("확인", role: .cancel) { viewModel.cancelTodoSaveFailedAlert() }
             } message: {
-                Text("할 일 저장에 실패했습니다. 다시 시도해 주세요.")
+                Text("할 일을 저장하지 못했어요. 다시 시도해 주세요.")
             }
     }
 }
@@ -1831,14 +1831,8 @@ private struct FloatingCaptureButton: View {
                 // glassProminent가 둘레에 넣던 여백만큼 — 버튼 크기는 그대로
                 .padding(7)
                 .background {
-                    // 타임블록 진행 중 블록과 같은 그라데이션 (왼쪽 위 밝게 → 오른쪽 아래 원래 색)
-                    Circle().fill(
-                        LinearGradient(
-                            colors: [accent.mix(with: .white, by: 0.35), accent],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
+                    // 앱 버튼은 그라데이션 없이 단색 (2026-11-29)
+                    Circle().fill(accent)
                 }
                 .contentShape(Circle())
         }

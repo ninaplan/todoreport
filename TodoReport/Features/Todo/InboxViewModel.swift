@@ -639,7 +639,7 @@ final class InboxViewModel {
         deleteLocallyAndEnqueue(id: id)
         AppUndoCenter.shared.register(
             confirmTitle: String(localized: "'\(snapshot.title)' 삭제를 되돌릴까요?"),
-            bannerMessage: showsUndoBanner ? String(localized: "할 일을 삭제했습니다.") : nil,
+            bannerMessage: showsUndoBanner ? String(localized: "할 일을 삭제했어요.") : nil,
             bannerScope: .inbox
         ) { [weak self] in
             try? await TodoService.shared.restoreDeletedTodo(snapshot)

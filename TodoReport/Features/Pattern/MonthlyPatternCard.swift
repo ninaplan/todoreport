@@ -41,21 +41,7 @@ struct MonthlyPatternCard: View {
             }
 
             if showsFocusUpsell {
-                Button(action: onUpgrade) {
-                    HStack(spacing: 8) {
-                        Text("타임블록을 쓰면 집중이 잘 되는 시간대도 알려 줘")
-                            .font(.footnote)
-                            .foregroundStyle(Color.primary.opacity(0.8))
-                            .multilineTextAlignment(.leading)
-                        Spacer(minLength: 4)
-                        Text(verbatim: "Pro ›")
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(accent)
-                    }
-                    .padding(12)
-                    .background(Color(.tertiarySystemFill).opacity(0.5), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                }
-                .buttonStyle(.plain)
+                ProLockedHint(text: "타임블록을 쓰면 집중이 잘 되는 시간대도 알려 드려요", action: onUpgrade)
             }
         }
         .padding(16)

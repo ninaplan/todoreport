@@ -428,20 +428,7 @@ struct ReportExportSheet: View {
                             .font(.body.weight(.bold))
                             .foregroundStyle(.white)
                             .frame(maxWidth: .infinity, minHeight: 50)
-                            .background(
-                                EllipticalGradient(
-                        // 가운데 진한색 → 가장자리 살짝 연하게 (버튼 모양 따라 타원)
-                        stops: [
-                            .init(color: accent, location: 0),
-                            .init(color: accent, location: 0.4),
-                            .init(color: accent.mix(with: .white, by: 0.2), location: 1),
-                        ],
-                        center: .center,
-                        startRadiusFraction: 0,
-                        endRadiusFraction: 0.6
-                    ),
-                                in: RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            )
+                            .background(accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                             .opacity(stylesToExport.isEmpty ? 0.35 : 1)
                     }
                     .buttonStyle(.plain)
@@ -474,7 +461,7 @@ struct ReportExportSheet: View {
                     .buttonStyle(.plain)
                     .disabled(viewModel.isSavingToNotion)
 
-                    Text("인스타그램·스레드 피드 크기(4:5)로 저장돼. 한 줄 리뷰는 이미지에도, 노션 리뷰에도 들어가.")
+                    Text("인스타그램·스레드 피드 크기(4:5)로 저장돼요. 한 줄 리뷰는 이미지와 노션 리뷰에 함께 들어가요.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 4)
@@ -501,10 +488,10 @@ struct ReportExportSheet: View {
                     guard completed else { return }
                     if activity == .saveToCameraRoll {
                         showToast(item.images.count > 1
-                                  ? String(localized: "사진 \(item.images.count)장을 저장했어")
-                                  : String(localized: "사진에 저장했어"))
+                                  ? String(localized: "사진 \(item.images.count)장을 저장했어요")
+                                  : String(localized: "사진에 저장했어요"))
                     } else {
-                        showToast(String(localized: "공유했어"))
+                        showToast(String(localized: "공유했어요"))
                     }
                 }
                 .presentationDetents([.medium, .large])
@@ -525,16 +512,16 @@ struct ReportExportSheet: View {
                 PaywallView(message: viewModel.paywallMessage)
                     .presentationDetents([.large])
             }
-            .alert("노션에 연결하시겠습니까?", isPresented: $viewModel.showExportNotionAlert) {
+            .alert("노션에 연결할까요?", isPresented: $viewModel.showExportNotionAlert) {
                 Button("취소", role: .cancel) { viewModel.cancelExportNotionConnect() }
                 Button("연결하기") { viewModel.confirmExportNotionConnect() }
             } message: {
-                Text("노션에 연결하면 리포트를 노션에 저장할 수 있습니다.")
+                Text("노션에 연결하면 리포트를 노션에 저장할 수 있어요.")
             }
             .alert("노션 저장 완료", isPresented: $viewModel.exportNotionSaved) {
                 Button("확인") { viewModel.dismissExportNotionSaved() }
             } message: {
-                Text("리포트를 노션에 저장했습니다.")
+                Text("리포트를 노션에 저장했어요.")
             }
             .alert("저장 실패", isPresented: Binding(
                 get: { viewModel.exportNotionError != nil },

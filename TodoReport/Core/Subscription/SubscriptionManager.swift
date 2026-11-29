@@ -57,8 +57,21 @@ final class SubscriptionManager {
     // MARK: - isPro
 
     var isPro: Bool {
-        !purchasedProductIDs.isEmpty
+        #if DEBUG
+        if debugForceFree { return false }
+        #endif
+        return !purchasedProductIDs.isEmpty
     }
+
+    #if DEBUG
+    /// 개발용: 켜면 구독 중이어도 무료처럼 보이고 동작 (출시 빌드에는 없음). 앱을 다시 켜도 유지
+    private(set) var debugForceFree = UserDefaults.standard.bool(forKey: "debugForceFree")
+
+    func setDebugForceFree(_ on: Bool) {
+        debugForceFree = on
+        UserDefaults.standard.set(on, forKey: "debugForceFree")
+    }
+    #endif
 
     /// 화면에 Pro 화면/잠금 카드 중 무엇을 보일지.
     /// 앱 시작 직후엔 구독 기록을 읽는 동안 `isPro`가 잠깐 false라, Pro 사용자에게 잠금 카드가 깜빡였다.
@@ -71,6 +84,9 @@ final class SubscriptionManager {
     }
 
     var proDisplayState: ProDisplayState {
+        #if DEBUG
+        if debugForceFree { return .free }
+        #endif
         if hasCheckedEntitlements { return isPro ? .pro : .free }
         guard let lastKnownPro else { return .checking }
         return lastKnownPro ? .pro : .free

@@ -18,6 +18,8 @@ struct TimeUsageCard: View {
     var barRanges: [Range<Date>] = []
     /// 아래 카테고리별 시간 목록. 2026-11-29부터 카테고리 카드(완료율 | 시간)로 옮겨서 주간은 시간표만 (false)
     var showsCategoryList: Bool = true
+    /// 무료일 때 잠금 안내를 누르면
+    var onUpgrade: () -> Void = {}
 
     /// 월간 막대에서 탭한 주 (완료율 그래프처럼 다시 탭하거나 ✕로 닫기)
     @State private var selectedBarIndex: Int?
@@ -44,7 +46,7 @@ struct TimeUsageCard: View {
             if isLocked {
                 lockedMessage
             } else if !summary.hasBlocks {
-                Text("타임블록에서 시간 블록을 만들고 완료하면 여기에 모입니다.")
+                Text("타임블록에서 시간 블록을 만들고 완료하면 여기에 모여요.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .center)
@@ -73,14 +75,8 @@ struct TimeUsageCard: View {
     }
 
     private var lockedMessage: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "lock.fill")
-                .foregroundStyle(AppTheme.shared.accent)
-            Text("타임블록으로 계획하고 완료한 시간을 카테고리별로 돌아봅니다. Pro 기능입니다.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-        }
-        .padding(.vertical, 4)
+        ProLockedHint(text: "타임블록으로 계획하고 완료한 시간을 카테고리별로 돌아봐요", action: onUpgrade)
+            .padding(.vertical, 4)
     }
 
     // MARK: - 월간 막대 (완료율 그래프와 같은 모양: 검정 70%, 탭하면 포인트 컬러, 평균 점선)
@@ -159,7 +155,7 @@ struct TimeUsageCard: View {
             Text(rangeHeader(for: index) ?? bucket.label)
                 .font(.caption.bold())
             if rows.isEmpty {
-                Text("이 기간에 기록된 블록이 없습니다.")
+                Text("이 기간에 기록된 블록이 없어요.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else {

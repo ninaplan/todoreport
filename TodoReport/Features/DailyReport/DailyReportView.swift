@@ -244,7 +244,7 @@ struct DailyReportCard: View {
             button
         } else {
             button.popover(isPresented: $showRatingLabelHint, arrowEdge: .bottom) {
-                Text("글자를 탭하면 이름을 바꿀 수 있습니다")
+                Text("글자를 탭하면 이름을 바꿀 수 있어요")
                     .font(.subheadline)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 8)
@@ -281,11 +281,11 @@ struct DailyReportCard: View {
 
             // 측정용은 .focused 미연결 — 동일 폰트·lineLimit·텍스트로 높이만 맞춤
             if forMeasurement {
-                TextField("오늘 하루 어떠셨나요?", text: $viewModel.reviewText, axis: .vertical)
+                TextField("오늘 하루 어땠어?", text: $viewModel.reviewText, axis: .vertical)
                     .font(.subheadline)
                     .lineLimit(2...5)
             } else {
-                TextField("오늘 하루 어떠셨나요?", text: $viewModel.reviewText, axis: .vertical)
+                TextField("오늘 하루 어땠어?", text: $viewModel.reviewText, axis: .vertical)
                     .font(.subheadline)
                     .lineLimit(2...5)
                     .focused($isReviewFocused)
