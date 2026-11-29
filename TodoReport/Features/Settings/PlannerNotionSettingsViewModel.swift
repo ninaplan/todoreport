@@ -69,7 +69,7 @@ final class PlannerNotionSettingsViewModel {
             guard !Task.isCancelled else { return }
 
             guard let token = planner.resolvedNotionToken else {
-                alertMessage = "노션 인증 정보가 없어요. 다시 로그인해주세요."
+                alertMessage = String(localized: "노션 인증 정보가 없어요. 다시 로그인해 주세요.")
                 return
             }
             let outcome = await NotionDatabasesFetcher.fetch(
@@ -131,7 +131,7 @@ final class PlannerNotionSettingsViewModel {
                 categoryMode: &categoryMode
             )
         } catch {
-            alertMessage = "투두 속성을 불러오지 못했어요"
+            alertMessage = String(localized: "투두 속성을 불러오지 못했어요")
         }
     }
 
@@ -169,7 +169,7 @@ final class PlannerNotionSettingsViewModel {
                 if reportPropsMapping.rating != nil { ratingMode = .existing }
             }
         } catch {
-            alertMessage = "리포트 속성을 불러오지 못했어요"
+            alertMessage = String(localized: "리포트 속성을 불러오지 못했어요")
         }
     }
 
@@ -289,7 +289,7 @@ final class PlannerNotionSettingsViewModel {
             struct Response: Decodable { let propertyName: String }
             return try JSONDecoder().decode(Response.self, from: data).propertyName
         } catch {
-            alertMessage = "\(name) 속성 생성에 실패했어요"
+            alertMessage = String(localized: "\(name) 속성을 만들지 못했어요")
             return nil
         }
     }

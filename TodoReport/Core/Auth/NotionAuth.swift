@@ -151,7 +151,7 @@ final class NotionAuthManager: NSObject, ObservableObject, ASWebAuthenticationPr
             }
 
         } else if url.host == "auth" && url.path == "/error" {
-            let reason = params["reason"]?.removingPercentEncoding ?? params["reason"] ?? "알 수 없는 오류"
+            let reason = params["reason"]?.removingPercentEncoding ?? params["reason"] ?? String(localized: "알 수 없는 오류")
             errorMessage = reason
             isLoading = false
             print("[NotionAuth] ❌ 에러 콜백 - reason: \(reason)")

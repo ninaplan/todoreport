@@ -88,10 +88,6 @@ struct MonthAchievements {
             if a.completionRate != b.completionRate { return a.completionRate < b.completionRate }
             return a.date < b.date
         }
-        #if DEBUG
-        let fmt: (MonthDayRecord) -> String = { "\(Calendar.current.component(.day, from: $0.date))일(★\($0.rating) \($0.completed)/\($0.total))" }
-        print("[BestDay] 별점 매긴 날 \(ratedCount) · 기준 완료율 \(Int(threshold * 100))% · 후보 \(candidates.map(fmt)) → \(best.map(fmt) ?? "없음")")
-        #endif
         return best
     }
 }
@@ -332,10 +328,6 @@ final class ReportService {
             .sorted { $0.date < $1.date }
             .map { ReviewTimelineEntry(id: $0.id, date: $0.date, rating: ratingDouble($0.dayRatingRaw), review: $0.review) }
 
-        #if DEBUG
-        let postponed = todos.filter { $0.postponeCount > 0 }
-        print("[ReportPostpone] \(month)월 할 일 \(todos.count)개 중 미룬 기록 \(postponed.count)개: \(postponed.map { "\($0.title)(\($0.postponeCount)번, 완료 \($0.isCompleted))" })")
-        #endif
 
         return MonthlyReportData(
             period: DateInterval(start: start, end: end),

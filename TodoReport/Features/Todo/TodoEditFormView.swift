@@ -28,7 +28,16 @@ struct TodoEditFormView: View {
     @FocusState private var isCustomAlarmNumberFocused: Bool
 
     private static let datePickerAnchor = "todoEditDatePicker"
-    private static let unitNames = ["분", "시간", "일", "주", "개월"]
+    /// 알림 직접 입력 단위. 「시간」「일」은 다른 뜻(Time·Sun) 키와 겹쳐서 따로 키를 둔다
+    private static var unitNames: [String] {
+        [
+            String(localized: "alarm.unit.minute", defaultValue: "분"),
+            String(localized: "alarm.unit.hour", defaultValue: "시간"),
+            String(localized: "alarm.unit.day", defaultValue: "일"),
+            String(localized: "alarm.unit.week", defaultValue: "주"),
+            String(localized: "alarm.unit.month", defaultValue: "개월"),
+        ]
+    }
     private static let unitMultipliers = [1, 60, 1440, 10080, 43200]
     private static let alarmPresetOffsets = [0, 5, 10, 15, 30, 60, 120, 1440, 2880, 10080]
 
@@ -43,7 +52,7 @@ struct TodoEditFormView: View {
         Section {
             AutoFocusTextField(
                 text: $title,
-                placeholder: "할일",
+                placeholder: String(localized: "할 일"),
                 textStyle: .title3,
                 autoFocus: autoFocus,
                 axis: .vertical

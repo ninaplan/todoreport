@@ -46,7 +46,7 @@ final class SettingsViewModel {
             #if DEBUG
             deleteAccountError = error.localizedDescription
             #else
-            deleteAccountError = "삭제 중 오류가 발생했어요. 다시 시도해 주세요."
+            deleteAccountError = String(localized: "삭제 중 오류가 발생했어요. 다시 시도해 주세요.")
             #endif
         }
     }

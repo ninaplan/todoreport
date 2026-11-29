@@ -2,6 +2,43 @@ import Foundation
 
 let whatsNewReleases: [WhatsNewRelease] = [
     WhatsNewRelease(
+        id: "2.1.0",
+        symbolName: "chart.bar.doc.horizontal",
+        items: [
+            String(localized: "새로워진 리포트"),
+            String(localized: "리포트 내보내기"),
+            String(localized: "루틴 기록"),
+            String(localized: "실행 취소")
+        ],
+        showsPopup: true,
+        popupTitle: String(localized: "새로 추가된 기능"),
+        popupSubtitle: String(localized: "한 달을 돌아보는 리포트가 새로워졌어요"),
+        popupItems: [
+            WhatsNewRelease.PopupItem(
+                symbolName: "chart.bar.doc.horizontal",
+                title: String(localized: "새로워진 리포트"),
+                description: String(localized: "한 달 한눈에 보기, 끝낸 할 일, 나의 패턴, 이달의 다짐이 생겼어요. 「편집」에서 카드 순서를 바꾸고 켜고 끌 수 있어요.")
+            ),
+            WhatsNewRelease.PopupItem(
+                symbolName: "square.and.arrow.up",
+                title: String(localized: "리포트 내보내기"),
+                description: String(localized: "리포트를 인스타그램·스레드 크기 이미지로 저장하고 공유해요. 루틴·패턴까지 담은 요약 리포트는 Pro예요.")
+            ),
+            WhatsNewRelease.PopupItem(
+                symbolName: "checkmark.circle",
+                title: String(localized: "루틴 기록"),
+                description: String(localized: "반복 할 일을 루틴으로 기록하면 지킨 날을 리포트에서 한눈에 볼 수 있어요."),
+                isPro: true
+            ),
+            WhatsNewRelease.PopupItem(
+                symbolName: "arrow.uturn.backward",
+                title: String(localized: "실행 취소"),
+                description: String(localized: "할 일은 확인 창 없이 바로 삭제되고, 「실행 취소」나 기기를 흔들어 되돌릴 수 있어요. 할 일 순서도 바꿀 수 있어요.")
+            )
+        ],
+        popupButtonTitle: String(localized: "시작하기")
+    ),
+    WhatsNewRelease(
         id: "2.0.0",
         symbolName: "clock",
         items: [

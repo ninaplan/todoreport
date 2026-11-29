@@ -110,18 +110,18 @@ final class ReportNotificationManager {
 
     private func weeklyContent() -> UNMutableNotificationContent {
         let content = UNMutableNotificationContent()
-        content.title = "주간 리포트 저장 시간"
-        content.body = "지난 주를 정리하고 노션에 저장해보세요."
+        content.title = String(localized: "주간 리포트 저장 시간")
+        content.body = String(localized: "지난주를 정리하고 노션에 저장해 보세요.")
         content.sound = .default
         return content
     }
 
     private func monthlyContent() -> UNMutableNotificationContent {
         let content = UNMutableNotificationContent()
-        content.title = "월간 리포트 저장 시간"
+        content.title = String(localized: "월간 리포트 저장 시간")
         content.body = ReportNotificationSettings.monthlyTiming == .lastDay
-            ? "이번 달을 정리하고 노션에 저장해보세요."
-            : "지난 달을 정리하고 노션에 저장해보세요."
+            ? String(localized: "이번 달을 정리하고 노션에 저장해 보세요.")
+            : String(localized: "지난달을 정리하고 노션에 저장해 보세요.")
         content.sound = .default
         return content
     }

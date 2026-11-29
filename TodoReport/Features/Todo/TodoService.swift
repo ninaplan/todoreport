@@ -708,7 +708,6 @@ final class TodoService {
             item.postponeCount = max(0, item.postponeCount - 1)
             item.lastPostponedFrom = nil
         }
-        print("[TodoService] ⏭️ postpone - id:\(item.id) count:\(item.postponeCount) first:\(String(describing: item.firstScheduledDate))")
     }
 
     private func ensureDailyReport(for date: Date) {

@@ -1,6 +1,6 @@
 # 투두리포트 (TodoReport) — Claude Code 컨텍스트
 
-## 현재 상황 (2026-11-28 기준)
+## 현재 상황 (2026-11-29 기준)
 
 2026-09-27 기분 기능을 bca59ff 시점으로 되돌림. 작업은 mood-wip 브랜치에 보관. 같이 사라진 작업 목록은 프로젝트 문서 mood-rollback-list.md 참고.
 
@@ -20,8 +20,24 @@
 - v1.18 (빌드 34) 2026-11-24 제출 후 **취소** (출시 안 됨)
 - **v2.0.0 출시 완료 (2026-11-25 제출, 빌드 35, App Store 배포됨 · nock.kr 업데이트 내역·개인정보처리방침·이용약관·사용설명서 반영 2026-11-26).** 1.18 내용 + 타임블록 추가 작업(일과 시간·핀치 확대·블록 팝업 편집·일찍 끝내기·할 일까지 삭제) + 카테고리 꾸미기(아이콘 페이지·검색, 색 세트·커스텀) + 리포트 순서·「완료율」 통일. WhatsNew 2.0.0 팝업 4개(타임블록·집중한 시간·카테고리 꾸미기·포인트 컬러). 제출 문구·심사 메모: 프로젝트 문서 `claude/release-1.18-copy.md`(2.0.0 내용으로 갱신됨)
 - **v2.1.0 개발 중 (브랜치 `feature/undo` → 그 위에 `feature/timeblock-suggest`, 둘 다 main 미병합):** 실행 취소(빠른 삭제는 확인 창 없이 + 「실행 취소」 배너, 흔들어서 되돌리기) + 할 일 순서 바꾸기(⋯ 「순서 바꾸기」) + FAB 그라데이션 + 위젯 완료 원 연하게 + **타임블록 제안 블록·⋯ 메뉴 정리**(아래 전용 섹션). 2026-11-26 실기기 테스트 완료. 투두 탭·수집함 스와이프 삭제 확인 창이 없어진 건 릴리스 노트에 꼭 적기
-  - 그 위에 **`feature/rating-label`** (2026-11-27~28, main 미병합): 별점 이름 바꾸기 + 플래너 설정 정리 + 타임블록 잠금 카드 깜빡임 수정 + 리포트 탭 정리(아래 전용 섹션). 실기기 테스트 완료. **2.1.0 제출은 이 브랜치 기준**
+  - 그 위에 **`feature/report-revamp`** (2026-11-28~29, main 미병합): 월간·주간 리포트 개편 + 리포트 내보내기 + 루틴 + 말투 통일(아래 전용 섹션). **2.1.0 제출은 이 브랜치 기준.** 제출 문구: 프로젝트 문서 `claude/release-2.1.0-copy.md`, CHANGELOG [2.1.0] 초안
+  - 그 아래 **`feature/rating-label`** (2026-11-27~28, main 미병합): 별점 이름 바꾸기 + 플래너 설정 정리 + 타임블록 잠금 카드 깜빡임 수정 + 리포트 탭 정리(아래 전용 섹션). 실기기 테스트 완료
 - **버전 규칙 (2.0.0부터):** 세 자리. 버그만 고치면 2.0.1, 기능 추가면 2.1.0. WhatsNew `id`도 같은 문자열. 앱·위젯 두 타깃 마케팅 버전이 같아야 함 (2.0.0 때 위젯이 2.0.2로 잘못 들어갔던 적 있음). 마케팅 버전·빌드 번호는 Xcode에서만
+
+### 리포트 개편·내보내기·루틴 (2.1.0 예정, 2026-11-28~29, 브랜치 `feature/report-revamp`)
+
+백엔드 변경 없음 (iOS만). 기획: 프로젝트 문서 `claude/monthly-report-plan.md`, `claude/report-export-plan.md`, `claude/routine-plan.md`.
+
+- **카드 배치:** `ReportCardID` + `ReportCardLayout`(fixedTop / movableDefault / hiddenByDefault / fixedBottom) + `ReportCardLayoutStore`(UserDefaults `reportCardOrder.weekly|monthly`, `reportCardHiddenOverrides.*` — 새 카드는 기본 앞 카드 뒤에 끼움). 리포트 맨 아래 「편집」 시트(`ReportCardEditSheet`, ≡ 손잡이 끌기 + 스위치). 예전 카드(요약·완료율·카테고리별 완료율 막대·집중한 시간·별점·하루 리뷰)는 월간에서 **꺼진 채 목록에 남김**. 이번 달 다짐은 고정 아님
+- **월간 새 카드:** 이번 달 다짐(`Features/MonthlyPledge/`, 빈 곳 탭 저장 `.tapToDismissKeyboard()`) / 한 달 한눈에 보기(`MoodCalendarCard`, 완료율 고리가 첫 칸·기본, 별점 색은 accent를 흰/검 섞어 6단계, 스와이프 전환, 별점 이름 따라감) / 이달에 해낸 것(`MonthlyDoneCard`, 「모아보기 ›」 .large 시트, 가장 빛난 날 `pickBestDay`: 완료율 ≥80% 우선 → 할 일 3개 이상 → 별점 20일 이상 매긴 달만 별점 → 많이 끝낸 날, 드디어 해낸 일 = 2번 이상 미룬 뒤 완료) / 나의 패턴(`Features/Pattern/`, 요일·별점 높은/낮은 날 무료, 집중 시간대 Pro, 「○○ 지수 높은 날」 `RatingLabel.indexTitle`, 월별 요약 `MonthlyInsightSnapshot`) / 카테고리(`CategoryCard`, 완료율 | 시간 전환, 주간·월간 공통, 시간은 Pro)
+- **루틴 (Pro):** 반복 설정 「루틴으로 기록」(`RoutineFlagService`, `RecurringSeries.isRoutine`) → 주간 「이번 주 루틴」(이름×요일 표) / 월간 「나의 루틴」(줄 탭 → 바로 아래 달력, 스와이프, 칭찬·응원 문장 `RoutineNotePicker`). 계산 `RoutineStatsService`(kept/missed/rest/pending/upcoming/off)
+- **미룬 횟수:** `TodoItem.postponeCount`·`firstScheduledDate`·`lastPostponedFrom` — 날짜가 있는 할 일을 뒤로 옮길 때만 셈(수집함 기다린 시간은 안 셈)
+- **리포트 내보내기 (`Features/ReportExport/`):** 리포트 맨 아래 단색 오렌지 「리포트 내보내기」 → 시트. 4:5(360×450 × scale 3 = 1080×1350) 이미지. 옆으로 넘기는 3장(`TabView .page` + 검정 계열 점): ① 한 장 하이라이트(무료, 월간 고리 달력 / 주간 요일 고리 + 카테고리 막대) ② 요약 리포트(Pro, 무료는 흐리게 + 자물쇠) ③ 곧 추가돼요(Pro 예고). 카드 오른쪽 아래 파란 체크 원으로 여러 장 한꺼번에 저장. 헤더 = 로고·투두x리포트·MONTHLY/WEEKLY | 기간(주간 「2026년 11월 4주」, ISO식 4일 규칙) + 「○월 ○일 기준」. 요약 리포트는 `ViewThatFits`로 「다음 주·달엔」 → 항목 줄(뒤부터) 순으로 뺌, **루틴은 절대 안 뺌**(최대 5개 + 「외 N개 · 전체 k/n일」). 「다음 주·달엔」 제안은 할 일·기록·완료율이 낮으면 그것부터. 한 줄 리뷰는 이미지 + 노션 리뷰 둘 다(`savePeriodReviewLocally`), 노션 저장(Pro)도 이 시트에서. 사진 저장 권한 `NSPhotoLibraryAddUsageDescription`. 데이터 `ReportSummary`/`ReportSummaryBuilder`
+- **무료 화면:** 리포트 잠금 안내는 `ProLockedHint`(🔒 + 설명 + 「Pro ›」, 회색·검정) 하나로. 설정·메뉴의 「Pro 기능」 표시는 `ProBadge`(왕관) 그대로. 루틴·타임블록 흐린 예시는 실제 화면과 같은 배치(타임블록 예시도 `safeAreaBar` 주간 줄·레일·지금 점·노션 색). DEBUG 개발자 옵션 「무료로 보기」(`SubscriptionManager.debugForceFree`, 켜면 플래너 2개 이상일 때 다운그레이드 창이 뜸)
+- **말투 (확정):** 앱 안내 해요체 / 리포트가 하는 말 반말 (아래 「로컬라이제이션 > 문체」)
+- **버튼:** 앱 버튼 그라데이션 없음(FAB 포함 단색). 그라데이션은 타임블록 진행 중 블록·별점 아이콘에만
+- **버그:** 계정 삭제 시 `TimeBlockItem` 안 지우던 것 수정 + `TimeBlockNotificationManager.cancelAll()`
+- **안 하기로 / 다음 버전:** 다이어리 크기(A5/A4)·PDF·카드 골라 담기·디자인 고르기(예고만), 다짐 노션 저장(백엔드 필요, 제2원칙), 결과 알림 명사형(「저장 완료」) — 니나가 지금 문장 유지로 결정
 
 ### 별점 이름·리포트 정리 (2.1.0 예정, 2026-11-27~28, 브랜치 `feature/rating-label`)
 
@@ -59,7 +75,7 @@
 
 ### FAB·위젯 (2.1.0 예정, 2026-11-26)
 
-- **FAB:** `glassProminent` 단색 → 타임블록 진행 중 블록과 같은 그라데이션(accent.mix(white 0.35) → accent, 왼쪽 위→오른쪽 아래) 원 + `.glassEffect(.regular.interactive(), in: .circle)`. 크기 같게 padding 7
+- **FAB:** 단색 accent 원 + `.glassEffect(.regular.interactive(), in: .circle)`. 크기 같게 padding 7. (2.1.0 개발 중 그라데이션을 넣었다가 2026-11-29 앱 버튼 그라데이션 전부 제거)
 - **위젯 완료 원:** 앱과 같게 노크 오렌지 0.55 (Medium·Large). 리포트 그래프 탭 목록(`ReportTodoRow`) 완료 체크도 accent 0.55
 - **폐기:** 리포트 막대 그래프 그라데이션(시험 후 되돌림)
 
@@ -362,8 +378,9 @@
   - 조치: 가드 및 showDatePaywall/datePaywallMessage/dismissDatePaywall() 관련 코드 전체 제거
 
 ### 다음 할 일
-- **월간 리포트 개편** — 니나가 아직 고민 중, 확정되면 구현. 프로젝트 문서 `claude/monthly-report-plan.md`(지난달 대비 요약표, 날짜별 완료율 달력, 이달의 하이라이트, 집중한 시간 일별 막대, 별점 점수별 일수). 요약표 완료율을 「완료 ÷ 전체」로 통일(지금은 날/주 평균이라 할 일 없는 날도 0%로 들어감)
-- **리포트 내보내기 (PDF·이미지, Pro)** — 프로젝트 문서 `claude/report-export-plan.md`. 1단계 깔끔형 + SNS + A5(A4 인쇄 가능)
+- ~~월간 리포트 개편~~ — 2026-11-29 `feature/report-revamp`로 구현 (위 「리포트 개편·내보내기·루틴」)
+- **2.1.0 제출:** `feature/report-revamp` 실기기 최종 확인 → main 병합 → 마케팅 버전 2.1.0 → 제출 (`claude/release-2.1.0-copy.md` 체크리스트)
+- **리포트 내보내기 다음 단계:** 다이어리 크기(A5/A4)·PDF·카드 골라 담기·디자인 고르기·다짐 노션 저장 (`claude/report-export-plan.md`). 이미지 2종(하이라이트·요약)은 2.1.0에서 완료
 - 보류: **별점 아이콘·색 고르기**(SF 아이콘 + 아이콘별 기본색 + 그라데이션, 하루 리포트 카드·요약표 ⭐ 자리만), **플래너별 포인트 컬러**(설정 홈 = 앱 기본, 플래너에서 덮어쓰기). 정한 내용은 `claude/report-export-plan.md`
 - **다다음 작업쯤: 인터랙티브 위젯** — 위젯에서 바로 완료 체크, 완료하면 사라지고 아래 줄이 올라옴(TickTick 방식), 위젯은 완료 항목 항상 숨김 추천. 노션 동기화가 관건: A. `ForegroundContinuableIntent`로 앱 쪽에서 실행(시험 필요) / B. 위젯이 완료 + SyncQueue만 남기고 앱이 열릴 때 처리. 위젯 저장소를 쓰기 가능으로 바꿔야 함 (V2-IDEAS.md)
 - **2027년 4월 전 Xcode 27(iOS 27 SDK)로 빌드** — 2.0.0 업로드 때 App Store Connect 경고. 4월부터 iOS 26 SDK 빌드는 업로드 불가

@@ -20,7 +20,7 @@ enum SubscriptionError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .productNotFound:
-            return "상품 정보를 불러올 수 없어요. 잠시 후 다시 시도해 주세요."
+            return String(localized: "상품 정보를 불러올 수 없어요. 잠시 후 다시 시도해 주세요.")
         }
     }
 }
@@ -93,9 +93,9 @@ final class SubscriptionManager {
     }
 
     var activePlanDisplayName: String {
-        guard isPro else { return "무료" }
-        if purchasedProductIDs.contains(Self.yearlyProductId) { return "Pro (연간)" }
-        if purchasedProductIDs.contains(Self.monthlyProductId) { return "Pro (월간)" }
+        guard isPro else { return String(localized: "무료") }
+        if purchasedProductIDs.contains(Self.yearlyProductId) { return String(localized: "Pro (연간)") }
+        if purchasedProductIDs.contains(Self.monthlyProductId) { return String(localized: "Pro (월간)") }
         return "Pro"
     }
 
@@ -112,15 +112,18 @@ final class SubscriptionManager {
         guard offer.paymentMode == .freeTrial else { return nil }
         let unit = offer.period.unit
         let count = offer.period.value
-        let unitText: String
+        return Self.freeTrialText(count: count, unit: unit)
+    }
+
+    /// 「7일 무료」 (단위마다 따로 번역)
+    private static func freeTrialText(count: Int, unit: Product.SubscriptionPeriod.Unit) -> String {
         switch unit {
-        case .day: unitText = "일"
-        case .week: unitText = "주"
-        case .month: unitText = "개월"
-        case .year: unitText = "년"
-        @unknown default: unitText = ""
+        case .day: return String(localized: "\(count)일 무료")
+        case .week: return String(localized: "\(count)주 무료")
+        case .month: return String(localized: "\(count)개월 무료")
+        case .year: return String(localized: "\(count)년 무료")
+        @unknown default: return String(localized: "\(count)일 무료")
         }
-        return "\(count)\(unitText) 무료"
     }
 
     var monthlyIntroOfferText: String? {
@@ -128,15 +131,7 @@ final class SubscriptionManager {
         guard offer.paymentMode == .freeTrial else { return nil }
         let unit = offer.period.unit
         let count = offer.period.value
-        let unitText: String
-        switch unit {
-        case .day: unitText = "일"
-        case .week: unitText = "주"
-        case .month: unitText = "개월"
-        case .year: unitText = "년"
-        @unknown default: unitText = ""
-        }
-        return "\(count)\(unitText) 무료"
+        return Self.freeTrialText(count: count, unit: unit)
     }
 
     func product(for id: String) -> Product? {

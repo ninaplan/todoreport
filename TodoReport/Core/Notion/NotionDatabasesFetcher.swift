@@ -20,7 +20,7 @@ enum NotionDatabasesFetcher {
     ) async -> FetchOutcome {
         let trimmed = token.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
-            return .failure("노션 인증 정보가 없어요. 다시 로그인해주세요.")
+            return .failure(String(localized: "노션 인증 정보가 없어요. 다시 로그인해 주세요."))
         }
 
         var latest = await fetchOnce(token: trimmed)
@@ -43,7 +43,7 @@ enum NotionDatabasesFetcher {
 
     private static func fetchOnce(token: String) async -> FetchOutcome {
         guard let url = URL(string: "\(BackendBaseURL.resolved)/api/notion/databases") else {
-            return .failure("DB 목록을 불러오지 못했어요")
+            return .failure(String(localized: "DB 목록을 불러오지 못했어요"))
         }
         var request = URLRequest(url: url)
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
@@ -51,10 +51,10 @@ enum NotionDatabasesFetcher {
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
             guard let http = response as? HTTPURLResponse else {
-                return .failure("DB 목록을 불러오지 못했어요")
+                return .failure(String(localized: "DB 목록을 불러오지 못했어요"))
             }
             guard (200...299).contains(http.statusCode) else {
-                return .failure(parseErrorMessage(from: data) ?? "DB 목록을 불러오지 못했어요")
+                return .failure(parseErrorMessage(from: data) ?? String(localized: "DB 목록을 불러오지 못했어요"))
             }
             let decoded = try JSONDecoder().decode(DatabasesResponse.self, from: data)
             let databases = decoded.databases.map {
@@ -62,7 +62,7 @@ enum NotionDatabasesFetcher {
             }
             return .success(databases)
         } catch {
-            return .failure("DB 목록을 불러오지 못했어요")
+            return .failure(String(localized: "DB 목록을 불러오지 못했어요"))
         }
     }
 

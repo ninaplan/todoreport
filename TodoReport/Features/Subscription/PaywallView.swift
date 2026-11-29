@@ -133,6 +133,26 @@ struct PaywallView: View {
             proFeatureDivider
 
             ProFeatureRow(
+                title: "루틴 기록",
+                description: "반복 할 일을 루틴으로 기록하고, 지킨 날을 리포트에서 한눈에 봐요.",
+                isComingSoon: false,
+                primaryText: primaryText,
+                secondaryText: secondaryText
+            )
+
+            proFeatureDivider
+
+            ProFeatureRow(
+                title: "요약 리포트 내보내기",
+                description: "루틴·집중 시간·패턴까지 담은 리포트를 이미지로 저장하고 공유해요.",
+                isComingSoon: false,
+                primaryText: primaryText,
+                secondaryText: secondaryText
+            )
+
+            proFeatureDivider
+
+            ProFeatureRow(
                 title: "주간·월간 리포트 노션에 저장",
                 description: "리포트를 노션 DB에 저장해 나만의 기록 아카이브를 만드세요.",
                 isComingSoon: false,
@@ -175,6 +195,16 @@ struct PaywallView: View {
             ProFeatureRow(
                 title: "집중한 시간 리포트",
                 description: "타임블록으로 완료한 시간이 주간·월간 리포트에 카테고리별로 쌓여요.",
+                isComingSoon: false,
+                primaryText: primaryText,
+                secondaryText: secondaryText
+            )
+
+            proFeatureDivider
+
+            ProFeatureRow(
+                title: "집중이 잘 되는 시간대",
+                description: "타임블록 기록으로 집중이 잘 되는 시간대를 알려 드려요.",
                 isComingSoon: false,
                 primaryText: primaryText,
                 secondaryText: secondaryText
@@ -232,6 +262,12 @@ struct PaywallView: View {
                 FreeFeatureChip(label: "카테고리를 아이콘으로 보기", primaryText: primaryText, secondaryText: secondaryText)
                 FreeFeatureChip(label: "포인트 컬러 설정", primaryText: primaryText, secondaryText: secondaryText)
                 FreeFeatureChip(label: "별점 이름 바꾸기", primaryText: primaryText, secondaryText: secondaryText)
+                FreeFeatureChip(label: "리포트 하이라이트 내보내기", primaryText: primaryText, secondaryText: secondaryText)
+                FreeFeatureChip(label: "한 달 한눈에 보기", primaryText: primaryText, secondaryText: secondaryText)
+                FreeFeatureChip(label: "이달의 다짐", primaryText: primaryText, secondaryText: secondaryText)
+                FreeFeatureChip(label: "나의 패턴", primaryText: primaryText, secondaryText: secondaryText)
+                FreeFeatureChip(label: "실행 취소", primaryText: primaryText, secondaryText: secondaryText)
+                FreeFeatureChip(label: "할 일 순서 바꾸기", primaryText: primaryText, secondaryText: secondaryText)
             }
         }
         .padding(.top, 20)

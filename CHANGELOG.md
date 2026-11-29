@@ -1,5 +1,40 @@
 # Changelog
 
+## [2.1.0] - 제출 예정
+
+### 새 기능
+- 월간 리포트가 새로워졌습니다: 이번 달 다짐, 한 달 한눈에 보기(완료율 고리·별점 색 달력), 이달에 해낸 것(끝낸 할 일 모아보기·가장 빛난 날·드디어 해낸 일), 나의 패턴(잘 되는 요일·별점 높은/낮은 날)
+- 리포트 카드의 순서를 바꾸고 켜고 끌 수 있습니다 (리포트 맨 아래 「편집」)
+- 리포트를 인스타그램·스레드 크기(4:5) 이미지로 저장하고 공유할 수 있습니다. 한 장 하이라이트는 무료, 루틴·집중·패턴까지 담은 요약 리포트는 Pro입니다. 여러 장을 한 번에 저장할 수 있습니다
+- 반복 할 일을 「루틴」으로 기록하면 주간·월간 리포트에서 지킨 날을 볼 수 있습니다 (Pro)
+- 집중이 잘 되는 시간대를 나의 패턴에서 알려 줍니다 (Pro)
+- 실행 취소: 삭제 직후 「실행 취소」 배너를 누르거나 기기를 흔들어 되돌릴 수 있습니다
+- 할 일 순서를 바꿀 수 있습니다 (더보기 ⋯ → 순서 바꾸기)
+- 별점 이름을 기분·에너지처럼 바꾸고, 별점 아이콘과 색을 고를 수 있습니다
+- 타임블록에 시간이 정해진 반복 할 일이 흐린 「제안 블록」으로 보이고, 탭하면 블록으로 넣을 수 있습니다 (Pro)
+- Monthly reports have been redesigned: Pledge for the Month, Month at a Glance, Completed Tasks and My Patterns
+- Reorder report cards and turn them on or off (Edit at the bottom of Reports)
+- Save and share your report as a 4:5 image for Instagram and Threads. The Highlight is free; the Summary Report with routines, focus time and patterns is Pro
+- Track repeating tasks as routines and see the days you kept them in your reports (Pro)
+- Undo deletions from the banner or by shaking your device
+- Reorder tasks from the More (⋯) menu
+- Rename your rating (e.g. Mood, Energy) and choose its icon and color
+- Repeating tasks with a time now appear as suggested blocks in Time Blocks (Pro)
+
+### 변경
+- 투두 탭·수집함에서 스와이프·메뉴로 삭제할 때 확인 창이 뜨지 않고 바로 삭제됩니다. 「실행 취소」로 되돌릴 수 있습니다
+- 리포트의 완료율을 「끝낸 할 일 ÷ 전체 할 일」로 통일했습니다
+- 카테고리별 완료율과 카테고리별 시간을 「카테고리」 카드 하나로 합쳤습니다
+- 앱 안내 문구의 말투를 통일했습니다
+- Swipe and menu deletes in To-Do and Inbox no longer ask for confirmation. Use Undo to bring a task back
+- Completion rate in reports is now completed tasks ÷ all tasks
+
+### 버그 수정
+- 리포트 요일이 한 주 시작 요일과 언어 설정을 따르지 않던 문제를 수정했습니다
+- 앱을 켤 때 Pro 사용자에게 타임블록 잠금 화면이 잠깐 보이던 문제를 수정했습니다
+- 할 일 추가 화면의 카테고리 목록에 다른 플래너의 카테고리가 섞이던 문제를 수정했습니다
+- 계정을 삭제해도 타임블록 기록이 남던 문제를 수정했습니다
+
 ## [2.0.0] - 2026-11-25
 
 ### 새 기능

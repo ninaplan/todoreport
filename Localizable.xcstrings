@@ -8535,6 +8535,461 @@
           }
         }
       }
+    },
+    "루틴 기록" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Routine Tracking"
+          }
+        }
+      }
+    },
+    "반복 할 일을 루틴으로 기록하고, 지킨 날을 리포트에서 한눈에 봐요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track repeating tasks as routines and see the days you kept them in your reports."
+          }
+        }
+      }
+    },
+    "요약 리포트 내보내기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export Summary Report"
+          }
+        }
+      }
+    },
+    "루틴·집중 시간·패턴까지 담은 리포트를 이미지로 저장하고 공유해요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save and share a report image with your routines, focus time and patterns."
+          }
+        }
+      }
+    },
+    "집중이 잘 되는 시간대" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Best Focus Hours"
+          }
+        }
+      }
+    },
+    "타임블록 기록으로 집중이 잘 되는 시간대를 알려 드려요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See when you focus best, based on your Time Blocks."
+          }
+        }
+      }
+    },
+    "리포트 하이라이트 내보내기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export Report Highlight"
+          }
+        }
+      }
+    },
+    "할 일 순서 바꾸기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reorder Tasks"
+          }
+        }
+      }
+    },
+    "새로워진 리포트" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refreshed Reports"
+          }
+        }
+      }
+    },
+    "한 달을 돌아보는 리포트가 새로워졌어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your monthly report has a new look"
+          }
+        }
+      }
+    },
+    "한 달 한눈에 보기, 끝낸 할 일, 나의 패턴, 이달의 다짐이 생겼어요. 「편집」에서 카드 순서를 바꾸고 켜고 끌 수 있어요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Month at a Glance, Completed Tasks, My Patterns and Monthly Pledge cards. Tap Edit to reorder cards or turn them on and off."
+          }
+        }
+      }
+    },
+    "리포트를 인스타그램·스레드 크기 이미지로 저장하고 공유해요. 루틴·패턴까지 담은 요약 리포트는 Pro예요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save and share your report as an Instagram- and Threads-sized image. The Summary Report with routines and patterns is Pro."
+          }
+        }
+      }
+    },
+    "반복 할 일을 루틴으로 기록하면 지킨 날을 리포트에서 한눈에 볼 수 있어요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track repeating tasks as routines to see the days you kept them in your reports."
+          }
+        }
+      }
+    },
+    "할 일은 확인 창 없이 바로 삭제되고, 「실행 취소」나 기기를 흔들어 되돌릴 수 있어요. 할 일 순서도 바꿀 수 있어요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasks now delete right away without a confirmation. Tap Undo or shake to bring them back. You can also reorder tasks."
+          }
+        }
+      }
+    },
+    "노션 인증 정보가 없어요. 다시 로그인해 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notion sign-in info is missing. Please sign in again."
+          }
+        }
+      }
+    },
+    "DB 목록을 불러오지 못했어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't load databases"
+          }
+        }
+      }
+    },
+    "투두 속성을 불러오지 못했어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't load task properties"
+          }
+        }
+      }
+    },
+    "리포트 속성을 불러오지 못했어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't load report properties"
+          }
+        }
+      }
+    },
+    "%@ 속성을 만들지 못했어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't create the %@ property"
+          }
+        }
+      }
+    },
+    "속성을 불러오지 못했어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't load properties"
+          }
+        }
+      }
+    },
+    "플래너 이름을 입력해 주세요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please enter a planner name"
+          }
+        }
+      }
+    },
+    "삭제 중 오류가 발생했어요. 다시 시도해 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something went wrong while deleting. Please try again."
+          }
+        }
+      }
+    },
+    "알 수 없는 오류" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown error"
+          }
+        }
+      }
+    },
+    "상품 정보를 불러올 수 없어요. 잠시 후 다시 시도해 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't load products. Please try again later."
+          }
+        }
+      }
+    },
+    "무료" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free"
+          }
+        }
+      }
+    },
+    "Pro (연간)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro (Yearly)"
+          }
+        }
+      }
+    },
+    "Pro (월간)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro (Monthly)"
+          }
+        }
+      }
+    },
+    "%lld일 무료" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld-day free trial"
+          }
+        }
+      }
+    },
+    "%lld주 무료" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld-week free trial"
+          }
+        }
+      }
+    },
+    "%lld개월 무료" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld-month free trial"
+          }
+        }
+      }
+    },
+    "%lld년 무료" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld-year free trial"
+          }
+        }
+      }
+    },
+    "주간 리포트 저장 시간" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time to Save Your Weekly Report"
+          }
+        }
+      }
+    },
+    "지난주를 정리하고 노션에 저장해 보세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wrap up last week and save it to Notion."
+          }
+        }
+      }
+    },
+    "월간 리포트 저장 시간" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time to Save Your Monthly Report"
+          }
+        }
+      }
+    },
+    "이번 달을 정리하고 노션에 저장해 보세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wrap up this month and save it to Notion."
+          }
+        }
+      }
+    },
+    "지난달을 정리하고 노션에 저장해 보세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wrap up last month and save it to Notion."
+          }
+        }
+      }
+    },
+    "할 일" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Task"
+          }
+        }
+      }
+    },
+    "alarm.unit.minute" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "min"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "분"
+          }
+        }
+      }
+    },
+    "alarm.unit.hour" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hr"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시간"
+          }
+        }
+      }
+    },
+    "alarm.unit.day" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "days"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일"
+          }
+        }
+      }
+    },
+    "alarm.unit.week" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wk"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주"
+          }
+        }
+      }
+    },
+    "alarm.unit.month" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mo"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "개월"
+          }
+        }
+      }
     }
   },
   "version" : "1.2"

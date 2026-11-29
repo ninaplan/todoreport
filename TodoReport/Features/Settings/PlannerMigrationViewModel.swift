@@ -284,7 +284,7 @@ final class PlannerMigrationViewModel {
             autoMapTodoProps()
             step = .mapTodoProps
         } catch {
-            alertMessage = "속성을 불러오지 못했어요"
+            alertMessage = String(localized: "속성을 불러오지 못했어요")
         }
     }
 
@@ -305,7 +305,7 @@ final class PlannerMigrationViewModel {
             autoMapReportProps()
             step = .mapReportProps
         } catch {
-            alertMessage = "속성을 불러오지 못했어요"
+            alertMessage = String(localized: "속성을 불러오지 못했어요")
         }
     }
 
@@ -373,7 +373,7 @@ final class PlannerMigrationViewModel {
             struct Response: Decodable { let propertyName: String }
             return try JSONDecoder().decode(Response.self, from: data).propertyName
         } catch {
-            alertMessage = "\(name) 속성 생성에 실패했어요"
+            alertMessage = String(localized: "\(name) 속성을 만들지 못했어요")
             return nil
         }
     }
