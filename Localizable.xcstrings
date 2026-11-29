@@ -7238,6 +7238,146 @@
           }
         }
       }
+    },
+    "이번 주 루틴" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Routines This Week"
+          }
+        }
+      }
+    },
+    "지킨 날" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kept"
+          }
+        }
+      }
+    },
+    "못 지킨 날" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Missed"
+          }
+        }
+      }
+    },
+    "쉬는 날" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off day"
+          }
+        }
+      }
+    },
+    "할 날 아님" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not scheduled"
+          }
+        }
+      }
+    },
+    "독서" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading"
+          }
+        }
+      }
+    },
+    "반복 할 일을 루틴으로 기록하면 여기서 볼 수 있어 · Pro ›" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track repeating to-dos as routines to see them here · Pro ›"
+          }
+        }
+      }
+    },
+    "반복 할 일에서 「루틴으로 기록」을 켜면 여기에 모여" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on “Track as Routine” for a repeating to-do to see it here"
+          }
+        }
+      }
+    },
+    "%lld일 중 %lld일 지킴" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kept %2$lld of %1$lld days"
+          }
+        }
+      }
+    },
+    "「%@」 이번 주 다 지켰어!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You kept “%@” every day this week!"
+          }
+        }
+      }
+    },
+    "「%@」는 이번 주 %lld번 빠졌어. 다음 주엔 하루만 더 해 보자" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You missed “%1$@” %2$lld times this week. Try one more day next week."
+          }
+        }
+      }
+    },
+    "루틴 기록은 Pro 기능이에요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Routine tracking is a Pro feature"
+          }
+        }
+      }
+    },
+    "평일" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekdays"
+          }
+        }
+      }
+    },
+    "주말" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekends"
+          }
+        }
+      }
     }
   },
   "version" : "1.2"

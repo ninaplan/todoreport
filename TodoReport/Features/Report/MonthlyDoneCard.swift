@@ -20,7 +20,7 @@ struct MonthlyDoneCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("이달에 해낸 것")
-                .font(.headline)
+                .font(.subheadline.bold())  // 다른 리포트 카드 제목과 같게
 
             doneCount
 

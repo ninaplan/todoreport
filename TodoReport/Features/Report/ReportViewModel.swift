@@ -19,6 +19,8 @@ final class ReportViewModel {
     private(set) var monthlyReport: MonthlyReportData?
     /// 「집중 시간」·「시간 사용」 (타임라인 블록 집계). 기간 리포트가 바뀔 때마다 다시 계산
     private(set) var timeUsage: TimeBlockUsageSummary = .empty
+    /// 루틴 기록 (주간 「이번 주 루틴」·월간 「나의 루틴」). 기간 리포트가 바뀔 때마다 다시 계산
+    private(set) var routineStats: [RoutineStat] = []
 
     // 현재 보여주는 기간의 오프셋 (0 = 이번 주/월)
     private(set) var periodOffset: Int = 0
@@ -158,6 +160,23 @@ final class ReportViewModel {
 
     func dismissCardEditor() {
         showCardEditor = false
+    }
+
+    /// 루틴은 반복 할 일(Pro)에서 나오므로 무료 사용자는 예시만 → 「Pro ›」
+    func openRoutinePaywall() {
+        paywallMessage = String(localized: "루틴 기록은 Pro 기능이에요")
+        showPaywall = true
+    }
+
+    private func refreshRoutineStats() {
+        let period: DateInterval?
+        switch selectedPeriod {
+        case .weekly: period = weeklyReport?.period
+        case .monthly: period = monthlyReport?.period
+        }
+        // Pro 여부로 거르지 않음: 앱 시작 직후엔 구독 확인 전이라 isPro가 잠깐 false → 빈 목록이 남았음. 잠금은 화면이 판단
+        guard let period else { routineStats = []; return }
+        routineStats = RoutineStatsService.shared.stats(in: period, plannerId: PlannerService.shared.selectedPlanner?.id)
     }
 
     func dismissPaywall() {
@@ -314,6 +333,7 @@ final class ReportViewModel {
 
     /// 막대 구간은 완료율 그래프와 같게: 주간 = 하루씩, 월간 = 7일씩
     private func refreshTimeUsage() {
+        refreshRoutineStats()
         let calendar = Calendar.current
         switch selectedPeriod {
         case .weekly:

@@ -9,6 +9,7 @@ enum ReportCardID: String, CaseIterable {
     case summary
     case completion
     case categoryStats
+    case weeklyRoutine
     case timeUsage
     case rating
     case reviewTimeline
@@ -23,6 +24,7 @@ enum ReportCardID: String, CaseIterable {
         case .summary: return String(localized: "요약")
         case .completion: return String(localized: "완료율")
         case .categoryStats: return String(localized: "카테고리별 완료율")
+        case .weeklyRoutine: return String(localized: "이번 주 루틴")
         case .timeUsage: return String(localized: "집중한 시간")
         case .rating: return RatingLabel.title(RatingLabel.current)
         case .reviewTimeline: return String(localized: "하루 리뷰")
@@ -42,7 +44,7 @@ struct ReportCardLayout {
         case .weekly:
             return ReportCardLayout(
                 fixedTop: [.summary],
-                movableDefault: [.completion, .categoryStats, .timeUsage, .rating, .reviewTimeline],
+                movableDefault: [.completion, .categoryStats, .weeklyRoutine, .timeUsage, .rating, .reviewTimeline],
                 fixedBottom: [.notionSave]
             )
         case .monthly:

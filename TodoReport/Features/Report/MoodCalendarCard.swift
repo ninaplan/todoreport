@@ -88,7 +88,7 @@ struct MoodCalendarCard: View {
     private var header: some View {
         HStack {
             Text("한 달 한눈에 보기")
-                .font(.headline)
+                .font(.subheadline.bold())  // 다른 리포트 카드 제목과 같게
             Spacer()
             Picker("보기", selection: $mode) {
                 Text("완료율").tag(Mode.completion)

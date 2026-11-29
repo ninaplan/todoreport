@@ -223,6 +223,8 @@ struct ReportView: View {
             ReviewTimelineCard(entries: report.reviewTimeline)
         case .notionSave:
             notionSaveButton
+        case .weeklyRoutine:
+            WeeklyRoutineCard(state: routineCardState) { viewModel.openRoutinePaywall() }
         case .pledge, .moodCalendar, .monthlyDone:
             EmptyView()  // 월간 전용
         }
@@ -309,10 +311,21 @@ struct ReportView: View {
             ReviewTimelineCard(entries: report.reviewTimeline)
         case .notionSave:
             notionSaveButton
+        case .weeklyRoutine:
+            EmptyView()  // 주간 전용
         }
     }
 
     // MARK: - 공통
+
+    /// 무료 = 흐린 예시, 구독 확인 중·루틴 없음 = 안내, 그 외 = 기록
+    private var routineCardState: RoutineCardState {
+        switch SubscriptionManager.shared.proDisplayState {
+        case .free: return .locked
+        case .checking: return .empty
+        case .pro: return viewModel.routineStats.isEmpty ? .empty : .ready(viewModel.routineStats)
+        }
+    }
 
     private var cardLayout: ReportCardLayoutStore { .shared }
 
