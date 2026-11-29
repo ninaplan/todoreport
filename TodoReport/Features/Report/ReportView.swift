@@ -225,7 +225,7 @@ struct ReportView: View {
             notionSaveButton
         case .weeklyRoutine:
             WeeklyRoutineCard(state: routineCardState) { viewModel.openRoutinePaywall() }
-        case .pledge, .moodCalendar, .monthlyDone:
+        case .pledge, .moodCalendar, .monthlyDone, .monthlyRoutine:
             EmptyView()  // 월간 전용
         }
     }
@@ -311,6 +311,9 @@ struct ReportView: View {
             ReviewTimelineCard(entries: report.reviewTimeline)
         case .notionSave:
             notionSaveButton
+        case .monthlyRoutine:
+            MonthlyRoutineCard(state: routineCardState) { viewModel.openRoutinePaywall() }
+                .id(report.period.start)
         case .weeklyRoutine:
             EmptyView()  // 주간 전용
         }

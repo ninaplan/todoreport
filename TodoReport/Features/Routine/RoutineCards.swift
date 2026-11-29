@@ -176,18 +176,292 @@ struct WeeklyRoutineCard: View {
         }
     }
 
-    /// 한 줄 발견: 다 지킨 루틴 → 칭찬 / 2번 이상 빠진 루틴 → 다음 주 제안 / 없으면 숨김
+    /// 한 줄 발견: 다 지킨 루틴 → 칭찬 / 2번 이상 빠진 루틴 → 응원·제안 / 없으면 숨김 (문장은 여러 개 중 하나)
     static func note(for stats: [RoutineStat]) -> String? {
+        let weekSeed = stats.first?.days.first.map { "\(Int($0.date.timeIntervalSince1970))" } ?? ""
         if let perfect = stats.first(where: { $0.countedDays >= 3 && $0.keptCount == $0.countedDays }) {
-            return String(localized: "「\(perfect.title)」 이번 주 다 지켰어!")
+            return RoutineNotePicker.pick([
+                String(localized: "「\(perfect.title)」 이번 주 다 지켰어!"),
+                String(localized: "「\(perfect.title)」 한 번도 안 빠졌어. 대단해!"),
+                String(localized: "이번 주 「\(perfect.title)」 완벽! 이 리듬 그대로 가자."),
+            ], seed: perfect.id + weekSeed)
         }
         let missed = stats
             .map { ($0, $0.days.filter { $0.status == .missed }.count) }
             .filter { $0.1 >= 2 }
             .max { $0.1 < $1.1 }
         if let (stat, count) = missed {
-            return String(localized: "「\(stat.title)」는 이번 주 \(count)번 빠졌어. 다음 주엔 하루만 더 해 보자")
+            return RoutineNotePicker.pick([
+                String(localized: "「\(stat.title)」는 이번 주 \(count)번 빠졌어. 다음 주엔 하루만 더 해 보자"),
+                String(localized: "「\(stat.title)」 이번 주는 쉽지 않았지? 다음 주에 다시 시작하면 돼."),
+                String(localized: "「\(stat.title)」 \(count)번 놓쳤지만 괜찮아. 한 번 한 것도 쌓이고 있어."),
+            ], seed: stat.id + weekSeed)
         }
         return nil
+    }
+}
+
+// MARK: - 월간 「나의 루틴」
+
+/// 루틴마다 한 줄 요약(이름·규칙·지킨/할 날·점 한 달치·연속). 줄을 누르면 아래에 그 루틴 달력이 펼쳐짐
+struct MonthlyRoutineCard: View {
+    let state: RoutineCardState
+    let onUpgrade: () -> Void
+
+    @State private var selectedId: String?
+
+    private var today: Date { Calendar.current.startOfDay(for: .now) }
+    private var accent: Color { AppTheme.shared.accent }
+    /// 연속 기록은 이만큼부터 보여 줌
+    private static let minStreakToShow = 3
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("나의 루틴")
+                    .font(.subheadline.bold())
+                Spacer()
+                if case .ready = state {
+                    Text("누르면 달력이 펼쳐져")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            if case .ready(let stats) = state {
+                VStack(spacing: 4) {
+                    ForEach(Array(stats.enumerated()), id: \.element.id) { index, stat in
+                        row(stat)
+                        // 누른 줄 바로 아래에 달력 (루틴이 많아도 멀리 내려가지 않게)
+                        if selectedId == stat.id {
+                            expanded(stats, index: index)
+                                .padding(.horizontal, 4)
+                                .padding(.bottom, 8)
+                                .transition(.opacity.combined(with: .move(edge: .top)))
+                        }
+                    }
+                }
+                RoutineLegend()
+            } else {
+                RoutineCardNotice(state: state, onUpgrade: onUpgrade)
+            }
+        }
+        .padding(16)
+        .reportCard()
+        .sensoryFeedback(.selection, trigger: selectedId)
+    }
+
+    // MARK: 한 줄
+
+    private func row(_ stat: RoutineStat) -> some View {
+        let isSelected = selectedId == stat.id
+        return Button {
+            withAnimation(.snappy) { selectedId = isSelected ? nil : stat.id }
+        } label: {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    // 펼친 줄 = 이름 굵게 + 오른쪽 화살표가 위로 (바탕색은 점이 안 보여서 안 씀)
+                    Text(stat.title)
+                        .font(.subheadline.weight(isSelected ? .bold : .regular))
+                        .lineLimit(1)
+                    Text(stat.ruleText)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Spacer(minLength: 8)
+                    Text("\(stat.keptCount)/\(stat.countedDays)일")
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                    Image(systemName: "chevron.down")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                        .rotationEffect(.degrees(isSelected ? 180 : 0))
+                }
+                HStack(spacing: 2) {
+                    ForEach(stat.days) { day in
+                        FlexibleRoutineDot(status: day.status)
+                    }
+                }
+                if stat.currentStreak >= Self.minStreakToShow {
+                    Text("지금 \(stat.currentStreak)일 연속 중")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(accent)
+                }
+            }
+            .padding(10)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(stat.title))
+        .accessibilityValue(Text("\(stat.countedDays)일 중 \(stat.keptCount)일 지킴"))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    // MARK: 펼친 달력
+
+    private func expanded(_ stats: [RoutineStat], index: Int) -> some View {
+        let stat = stats[index]
+        let calendar = AppCalendar.localized
+        let symbols = calendar.veryShortStandaloneWeekdaySymbols
+        let start = calendar.firstWeekday - 1
+        let weekdays = Array(symbols[start...] + symbols[..<start])
+        let leading: Int = {
+            guard let first = stat.days.first?.date else { return 0 }
+            return (calendar.component(.weekday, from: first) - calendar.firstWeekday + 7) % 7
+        }()
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: 7)
+
+        return VStack(spacing: 10) {
+            HStack(spacing: 6) {
+                ForEach(Array(weekdays.enumerated()), id: \.offset) { _, symbol in
+                    Text(symbol).font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity)
+                }
+            }
+            .accessibilityHidden(true)
+
+            LazyVGrid(columns: columns, spacing: 6) {
+                ForEach(0..<leading, id: \.self) { _ in Color.clear.frame(height: 34) }
+                ForEach(stat.days) { day in
+                    calendarCell(day)
+                }
+            }
+
+            if let note = Self.note(for: stat) {
+                Text(note)
+                    .font(.footnote)
+                    .foregroundStyle(Color.primary.opacity(0.8))
+                    .padding(10)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color(.tertiarySystemFill).opacity(0.5), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            }
+        }
+        .id(stat.id)
+        .contentShape(Rectangle())
+        // 달력 위를 옆으로 쓸면 이전·다음 루틴 (세로 스크롤은 막지 않게 함께 인식, 확실히 옆으로 쓸 때만)
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 30)
+                .onEnded { value in
+                    let dx = value.translation.width
+                    guard abs(dx) > 60, abs(dx) > abs(value.translation.height) * 2 else { return }
+                    step(stats, from: index, by: dx < 0 ? 1 : -1)
+                }
+        )
+        .accessibilityAction(named: Text("이전 루틴")) { step(stats, from: index, by: -1) }
+        .accessibilityAction(named: Text("다음 루틴")) { step(stats, from: index, by: 1) }
+    }
+
+    private func calendarCell(_ day: RoutineDay) -> some View {
+        let number = Calendar.current.component(.day, from: day.date)
+        let shape = RoundedRectangle(cornerRadius: 9, style: .continuous)
+        return Text(verbatim: "\(number)")
+            .font(.footnote.weight(day.date == today ? .heavy : .semibold))
+            .foregroundStyle(cellNumberColor(day.status))
+            .frame(maxWidth: .infinity)
+            .frame(height: 34)
+            .background {
+                switch day.status {
+                case .kept: shape.fill(accent)
+                case .missed: shape.strokeBorder(Color(.systemGray3), lineWidth: 1.5)
+                case .rest: shape.fill(Color(.systemGray6))
+                case .pending, .upcoming: shape.strokeBorder(Color(.systemGray3), style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
+                case .off: Color.clear
+                }
+            }
+            .overlay(alignment: .bottom) {
+                if day.date == today {
+                    Circle().fill(Color.primary).frame(width: 4, height: 4).offset(y: 5)
+                }
+            }
+            .accessibilityHidden(true)
+    }
+
+    private func cellNumberColor(_ status: RoutineDayStatus) -> Color {
+        switch status {
+        case .kept: return .white
+        case .missed: return .primary
+        case .rest, .pending, .upcoming: return .secondary
+        case .off: return Color(.tertiaryLabel)
+        }
+    }
+
+    private func step(_ stats: [RoutineStat], from index: Int, by offset: Int) {
+        let next = (index + offset + stats.count) % stats.count
+        withAnimation(.snappy) { selectedId = stats[next].id }
+    }
+
+    /// 한 줄 발견 (문장은 여러 개 중 루틴·달마다 하나씩 골라 매번 같지 않게)
+    /// 거의 다 지킴 → 칭찬 / 절반도 못 지킴 → 응원 / 자주 빠진 요일 → 그 요일 / 그 밖 → 쌓인 날
+    static func note(for stat: RoutineStat) -> String? {
+        let seed = stat.id + (stat.days.first.map { "\(Int($0.date.timeIntervalSince1970))" } ?? "")
+        if stat.countedDays >= 5, stat.keptRate >= 0.9 {
+            return RoutineNotePicker.pick([
+                String(localized: "거의 다 지켰어! 이번 달 정말 꾸준했어."),
+                String(localized: "이 정도면 이미 습관이야. 멋지다!"),
+                String(localized: "한 달 내내 거의 빠짐없이! 스스로 칭찬해 줘."),
+                String(localized: "꾸준함이 눈에 보여. 이대로만 가자!"),
+            ], seed: seed)
+        }
+        if stat.countedDays >= 3, stat.keptRate < 0.5 {
+            return RoutineNotePicker.encouragement(seed: seed)
+        }
+        let calendar = Calendar.current
+        let missedByWeekday = Dictionary(grouping: stat.days.filter { $0.status == .missed }) {
+            calendar.component(.weekday, from: $0.date)
+        }
+        if let worst = missedByWeekday.max(by: { $0.value.count < $1.value.count }), worst.value.count >= 2,
+           let sample = worst.value.first?.date {
+            let weekday = sample.formatted(.dateTime.weekday(.wide))
+            return RoutineNotePicker.pick([
+                String(localized: "\(weekday)에 자주 빠졌어. 그날은 조금 가볍게 해 볼까?"),
+                String(localized: "\(weekday)만 되면 놓치기 쉬웠어. 그날은 시간을 미리 정해 두자."),
+                String(localized: "\(weekday)이 고비였어. 그날만 넘기면 훨씬 수월할 거야."),
+            ], seed: seed)
+        }
+        if stat.keptCount > 0 {
+            return RoutineNotePicker.pick([
+                String(localized: "지킨 날 \(stat.keptCount)일, 차곡차곡 쌓이고 있어."),
+                String(localized: "벌써 \(stat.keptCount)일이나 해냈어. 그 걸음들이 모여 습관이 돼."),
+                String(localized: "\(stat.keptCount)일 지켰어. 조금씩 리듬이 생기고 있어."),
+            ], seed: seed)
+        }
+        if stat.countedDays > 0 {
+            return RoutineNotePicker.encouragement(seed: seed)
+        }
+        return nil
+    }
+}
+
+/// 루틴 한 줄 문장 고르기. 같은 루틴·같은 기간이면 항상 같은 문장 (화면을 다시 그려도 안 바뀜),
+/// 루틴이나 기간이 바뀌면 다른 문장
+enum RoutineNotePicker {
+    static func pick(_ options: [String], seed: String) -> String {
+        guard !options.isEmpty else { return "" }
+        // Swift hashValue는 실행마다 달라져서 직접 셈
+        let value = seed.unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) & 0x7fffffff }
+        return options[value % options.count]
+    }
+
+    /// 잘 못 지켰을 때 응원
+    static func encouragement(seed: String) -> String {
+        pick([
+            String(localized: "쉽지 않았지? 다음엔 딱 하루만 더 해 보자."),
+            String(localized: "괜찮아, 다시 시작하면 돼. 오늘 한 번이면 충분해."),
+            String(localized: "바쁜 때였나 봐. 목표를 조금 작게 바꿔 보는 건 어때?"),
+            String(localized: "완벽하지 않아도 돼. 한 번 한 것도 분명 쌓이고 있어."),
+            String(localized: "멈춘 게 아니라 잠깐 쉰 거야. 천천히 다시 해 보자."),
+        ], seed: seed)
+    }
+}
+
+/// 줄 폭에 맞춰 크기가 정해지는 루틴 점 (월간 한 줄 30칸)
+private struct FlexibleRoutineDot: View {
+    let status: RoutineDayStatus
+
+    var body: some View {
+        GeometryReader { geo in
+            RoutineDayMark(status: status, size: min(geo.size.width, geo.size.height))
+                .frame(width: geo.size.width, height: geo.size.height)
+        }
+        .aspectRatio(1, contentMode: .fit)
+        .frame(maxWidth: .infinity)
     }
 }

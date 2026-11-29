@@ -7378,6 +7378,256 @@
           }
         }
       }
+    },
+    "나의 루틴" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My Routines"
+          }
+        }
+      }
+    },
+    "누르면 달력이 펼쳐져" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap to open the calendar"
+          }
+        }
+      }
+    },
+    "%lld/%lld일" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld/%lld days"
+          }
+        }
+      }
+    },
+    "지금 %lld일 연속 중" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld-day streak"
+          }
+        }
+      }
+    },
+    "이전 루틴" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous routine"
+          }
+        }
+      }
+    },
+    "다음 루틴" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next routine"
+          }
+        }
+      }
+    },
+    "거의 다 지켰어! 이번 달 정말 꾸준했어." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Almost every day! You were really consistent this month."
+          }
+        }
+      }
+    },
+    "%@에 자주 빠졌어. 그날은 조금 가볍게 해 볼까?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You often missed it on %@. Maybe go lighter that day?"
+          }
+        }
+      }
+    },
+    "지킨 날 %lld일, 차곡차곡 쌓이고 있어." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld days kept and counting."
+          }
+        }
+      }
+    },
+    "이 정도면 이미 습관이야. 멋지다!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is already a habit. Amazing!"
+          }
+        }
+      }
+    },
+    "한 달 내내 거의 빠짐없이! 스스로 칭찬해 줘." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Almost every day all month! Give yourself some credit."
+          }
+        }
+      }
+    },
+    "꾸준함이 눈에 보여. 이대로만 가자!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your consistency shows. Keep it going!"
+          }
+        }
+      }
+    },
+    "%@만 되면 놓치기 쉬웠어. 그날은 시간을 미리 정해 두자." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ was easy to miss. Try setting a time for it ahead."
+          }
+        }
+      }
+    },
+    "%@이 고비였어. 그날만 넘기면 훨씬 수월할 거야." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ was the tough one. Get past it and the rest gets easier."
+          }
+        }
+      }
+    },
+    "벌써 %lld일이나 해냈어. 그 걸음들이 모여 습관이 돼." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already %lld days. Those steps add up to a habit."
+          }
+        }
+      }
+    },
+    "%lld일 지켰어. 조금씩 리듬이 생기고 있어." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld days kept. You're finding your rhythm."
+          }
+        }
+      }
+    },
+    "쉽지 않았지? 다음엔 딱 하루만 더 해 보자." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not easy, right? Next time, just one more day."
+          }
+        }
+      }
+    },
+    "괜찮아, 다시 시작하면 돼. 오늘 한 번이면 충분해." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It's okay to start again. Once today is enough."
+          }
+        }
+      }
+    },
+    "바쁜 때였나 봐. 목표를 조금 작게 바꿔 보는 건 어때?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busy times? Try making the goal a little smaller."
+          }
+        }
+      }
+    },
+    "완벽하지 않아도 돼. 한 번 한 것도 분명 쌓이고 있어." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It doesn't have to be perfect. Every time counts."
+          }
+        }
+      }
+    },
+    "멈춘 게 아니라 잠깐 쉰 거야. 천천히 다시 해 보자." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You didn't stop, you just paused. Ease back in."
+          }
+        }
+      }
+    },
+    "「%@」 한 번도 안 빠졌어. 대단해!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not a single day missed on “%@”. Great job!"
+          }
+        }
+      }
+    },
+    "이번 주 「%@」 완벽! 이 리듬 그대로 가자." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” was perfect this week! Keep this rhythm."
+          }
+        }
+      }
+    },
+    "「%@」 이번 주는 쉽지 않았지? 다음 주에 다시 시작하면 돼." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” was tough this week? Start fresh next week."
+          }
+        }
+      }
+    },
+    "「%@」 %lld번 놓쳤지만 괜찮아. 한 번 한 것도 쌓이고 있어." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Missed “%1$@” %2$lld times, and that's okay. Every time counts."
+          }
+        }
+      }
     }
   },
   "version" : "1.2"

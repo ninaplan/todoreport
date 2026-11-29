@@ -6,6 +6,7 @@ enum ReportCardID: String, CaseIterable {
     case pledge
     case moodCalendar
     case monthlyDone
+    case monthlyRoutine
     case summary
     case completion
     case categoryStats
@@ -21,6 +22,7 @@ enum ReportCardID: String, CaseIterable {
         case .pledge: return String(localized: "이번 달 다짐")
         case .moodCalendar: return String(localized: "한 달 한눈에 보기")
         case .monthlyDone: return String(localized: "이달에 해낸 것")
+        case .monthlyRoutine: return String(localized: "나의 루틴")
         case .summary: return String(localized: "요약")
         case .completion: return String(localized: "완료율")
         case .categoryStats: return String(localized: "카테고리별 완료율")
@@ -51,7 +53,7 @@ struct ReportCardLayout {
             // 임시: 맨 아래는 「○월 리포트」 카드를 만들 때 바꾸고, 요약·별점·하루 리뷰는 새 카드가 다 들어오면 뺀다
             return ReportCardLayout(
                 fixedTop: [.pledge],
-                movableDefault: [.moodCalendar, .monthlyDone, .summary, .completion, .categoryStats, .timeUsage, .rating, .reviewTimeline],
+                movableDefault: [.moodCalendar, .monthlyDone, .monthlyRoutine, .summary, .completion, .categoryStats, .timeUsage, .rating, .reviewTimeline],
                 fixedBottom: [.notionSave]
             )
         }
