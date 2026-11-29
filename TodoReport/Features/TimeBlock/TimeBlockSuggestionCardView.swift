@@ -68,7 +68,8 @@ struct TimeBlockSuggestionCardView: View {
                     .monospacedDigit()
             }
             .padding(.horizontal, 12)
-            .padding(.vertical, isCompact ? 2 : 8)
+            // 블록 카드와 같게: 아주 낮으면(24pt 미만) 여백 없이 → 제목이 잘리지 않게
+            .padding(.vertical, isCompact ? (height >= 24 ? 2 : 0) : 8)
             .frame(maxHeight: isCompact ? .infinity : nil, alignment: .center)
         }
     }

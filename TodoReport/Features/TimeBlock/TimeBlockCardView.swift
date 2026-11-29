@@ -82,23 +82,42 @@ struct TimeBlockCardView: View {
     private var isCompact: Bool { height < 40 }
     /// 많이 줄여서 글자가 안 들어가면 색만 보여준다
     private var isTiny: Bool { height < 15 }
-    /// 체크 원 크기 (짧은 블록은 작게)
-    private var checkSide: CGFloat { isCompact ? 16 : 20 }
+    /// 체크 원 크기 (짧은 블록은 작게 — 「하루 한눈에 보기」처럼 줄였을 때 제목이 잘리지 않게)
+    private var checkSide: CGFloat { isCompact ? 14 : 20 }
+    /// 위아래 여백. 보통은 8, 두 줄이 빠듯한 높이(60pt 미만, 기본 크기에서 50분대)만 6 → 50분 블록도 두 줄이 들어간다.
+    /// 작은 모양이 아주 낮으면(24pt 미만) 여백 없이 → 약 16pt만 있어도 제목이 보인다
+    private var verticalPadding: CGFloat {
+        if isCompact { return height >= 24 ? 2 : 0 }
+        return height < 60 ? 6 : 8
+    }
     /// 둘째 줄을 제목 글자와 맞추는 들여쓰기 = 체크 원 칸(side + 8) - 왼쪽 당김(4) + 간격(6)
     private var titleLeadingInset: CGFloat { checkSide + 10 }
-    /// 기본 크기에서 50분 이상(약 54pt)이면 둘째 줄(길이·알림·진행 중) 표시
-    private var showsDetailRow: Bool { height >= 54 }
+    /// 둘째 줄(길이·진행 중)은 보통 모양에서만. 실제로 들어갈지는 `ViewThatFits`가 고른다
+    /// (숫자 기준만 쓰면 50분 블록처럼 기준은 넘는데 실제 높이가 모자라 잘렸다)
+    private var showsDetailRow: Bool { !isCompact }
 
     /// 메모 줄 수 (0이면 안 보임). 제목·길이 줄(약 62pt)을 먼저 채우고 남는 높이만큼 (1줄 ≈ 16pt, 최대 3줄)
     /// 기본 크기에서 1시간 20분부터 1줄
     private var memoLineLimit: Int {
         guard isInteractive || entry.memo != nil else { return 0 }
-        let spare = height - 62
-        guard spare >= 20 else { return 0 }
-        return min(Int(spare / 16), 3)
+        // 제목·길이 줄 + 위 여백(메모 블록은 12)·아래 여백 8 + 메모 앞 간격 8 ≈ 69pt, 메모 1줄 ≈ 18pt
+        let spare = height - 69
+        guard spare >= 18 else { return 0 }
+        return min(Int(spare / 18), 3)
     }
 
     private var showsMemo: Bool { memoLineLimit > 0 }
+
+    /// 위쪽 여백. 위쪽 정렬(메모 블록)일 때만 12로 넉넉하게. 가운데 정렬 블록은 위아래 같게 둬야 가운데가 맞는다
+    private var topPadding: CGFloat {
+        showsMemo ? 12 : verticalPadding
+    }
+
+    /// 메모 줄이 없는 블록은 세로 가운데 (위아래 균형).
+    /// 메모가 보이는 긴 블록은 위쪽 정렬 → 제목이 레일의 시작 점·시작 시각과 가까이 있다
+    private var contentAlignment: Alignment {
+        showsMemo ? .topLeading : .leading
+    }
 
     private var memoText: String? {
         guard let memo = entry.memo?.trimmingCharacters(in: .whitespacesAndNewlines), !memo.isEmpty else { return nil }
@@ -143,21 +162,31 @@ struct TimeBlockCardView: View {
     }
 
     private var card: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            if !isTiny {
+        Group {
+            if isTiny {
+                Color.clear
+            } else if showsDetailRow {
+                // 들어가는 것 중 첫 번째: 메모까지 → 둘째 줄까지 → 제목만 (글자 크기 설정이 커도 잘리지 않게)
+                ViewThatFits(in: .vertical) {
+                    detailContent(showsMemo: showsMemo)
+                    if showsMemo {
+                        detailContent(showsMemo: false)
+                    }
+                    headerRow
+                }
+            } else {
                 headerRow
-            }
-            if showsDetailRow {
-                secondRow
-                    .padding(.leading, titleLeadingInset)
             }
         }
         .padding(.horizontal, 10)
-        .padding(.vertical, isCompact ? 2 : 8)
+        .padding(.top, topPadding)
+        .padding(.bottom, verticalPadding)
         // minHeight 0: 내용이 카드보다 커도 카드(배경)가 블록 높이를 넘지 않게 → 위아래 틈을 덮지 않는다.
         // (최소값을 안 주면 내용 크기만큼 커져서 위아래로 삐져나왔다)
-        .frame(maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: isCompact ? .leading : .topLeading)
+        .frame(maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: contentAlignment)
         .clipped()
+        // 메모 줄이 생기거나 사라질 때(핀치 확대·축소) 가운데 ↔ 위쪽 정렬이 튀지 않고 부드럽게 옮겨 가게
+        .animation(.easeInOut(duration: 0.25), value: showsMemo)
         .background { cardBackground }
         .overlay(alignment: .bottomTrailing) {
             // 너무 작으면 손잡이 숨김
@@ -207,6 +236,14 @@ struct TimeBlockCardView: View {
         }
     }
 
+    private func detailContent(showsMemo: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            headerRow
+            secondRow(showsMemo: showsMemo)
+                .padding(.leading, titleLeadingInset)
+        }
+    }
+
     private var headerRow: some View {
         HStack(spacing: 6) {
             completionButton
@@ -229,8 +266,9 @@ struct TimeBlockCardView: View {
     /// ○ 앱 홍보                   오후 3:00
     ///   1시간
     ///   + 메모 추가
-    private var secondRow: some View {
-        VStack(alignment: .leading, spacing: 4) {
+    private func secondRow(showsMemo: Bool) -> some View {
+        // 길이 줄과 메모 줄 사이 8pt (4pt는 붙어 보였음)
+        VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
                 if let remainingText {
                     Text(remainingText)
@@ -305,6 +343,8 @@ struct TimeBlockCardView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        // 누르는 칸(side + 8)은 그대로, 줄 높이는 원 크기만큼만 → 짧은 블록에서 두 줄·제목이 잘리지 않게
+        .frame(height: side)
         .padding(.leading, -4)
         .accessibilityHidden(true)
     }
