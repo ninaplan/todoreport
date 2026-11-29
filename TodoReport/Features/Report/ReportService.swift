@@ -490,6 +490,22 @@ final class ReportService {
     // MARK: - 기간 리포트 리뷰 조회 (저장 시트용)
 
     /// 노션·로컬에 저장된 주간/월간 리뷰를 불러온다. 노션 연결 시 Notion을 우선 동기화한다.
+    /// 내보내기 창 「한 줄 리뷰」: 노션 없이 기기에만 저장 (노션 저장 창 리뷰와 같은 곳 — 기간 리포트 DailyReportItem)
+    /// 노션에 저장하면 savePeriodReport가 같은 줄을 갱신하고 노션으로 보냄
+    func savePeriodReviewLocally(period: DateInterval, review: String, completionRate: Double, avgRating: Double) {
+        guard let planner = PlannerService.shared.selectedPlanner else { return }
+        let start = calendar.startOfDay(for: period.start)
+        let existing = findPeriodReport(startDate: start, endDate: period.end, plannerId: planner.id)
+        guard existing?.review != review else { return }
+        if existing == nil, review.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return }
+        _ = saveLocalPeriodReport(
+            start: start, end: period.end,
+            comment: review, completionRate: completionRate,
+            rating: dayRatingFromAverage(avgRating), plannerId: planner.id,
+            existing: existing
+        )
+    }
+
     func fetchSavedPeriodReview(for period: DateInterval) async -> String {
         guard let planner = PlannerService.shared.selectedPlanner else { return "" }
         let plannerId = planner.id

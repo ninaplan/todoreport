@@ -17,6 +17,8 @@
 			</array>
 		</dict>
 	</array>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>리포트 이미지를 사진 앱에 저장합니다.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 </dict>

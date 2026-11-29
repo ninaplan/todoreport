@@ -105,6 +105,11 @@ struct ReportView: View {
                     .presentationDetents([.large])
                     .presentationDragIndicator(.visible)
             }
+            .sheet(isPresented: $vm.showExportSheet, onDismiss: { viewModel.dismissExportSheet() }) {
+                ReportExportSheet(viewModel: viewModel)
+                    .presentationDetents([.large])
+                    .presentationDragIndicator(.visible)
+            }
             .sheet(isPresented: $vm.showCardEditor, onDismiss: { viewModel.dismissCardEditor() }) {
                 ReportCardEditSheet(period: viewModel.selectedPeriod) {
                     viewModel.dismissCardEditor()
@@ -209,10 +214,19 @@ struct ReportView: View {
                 todos: report.todos,
                 barRanges: barRanges
             )
+        case .category:
+            // 주간도 월간과 같은 카테고리 카드 (2026-11-29)
+            CategoryCard(
+                stats: report.categoryStats,
+                timeUsage: viewModel.timeUsage,
+                isTimeLocked: SubscriptionManager.shared.proDisplayState == .free
+            ) { viewModel.openCategoryTimePaywall() }
+            .id(report.period.start)
         case .categoryStats:
+            // 이전 카드 (기본 꺼짐, 편집에서 켤 수 있음)
             CategoryStatsCard(stats: report.categoryStats)
         case .timeUsage:
-            TimeUsageCard(summary: viewModel.timeUsage, layout: .weekTimetable, isLocked: isProContentLocked)
+            TimeUsageCard(summary: viewModel.timeUsage, layout: .weekTimetable, isLocked: isProContentLocked, showsCategoryList: false)
         case .rating:
             RatingLineChart(
                 ratingLabel: RatingLabel.current,
@@ -298,6 +312,7 @@ struct ReportView: View {
                 barRanges: barRanges
             )
         case .categoryStats:
+            // 이전 카드 (기본 꺼짐, 편집에서 켤 수 있음)
             CategoryStatsCard(stats: report.categoryStats)
         case .timeUsage:
             TimeUsageCard(summary: viewModel.timeUsage, layout: .bars, isLocked: isProContentLocked, barRanges: barRanges)
@@ -320,6 +335,13 @@ struct ReportView: View {
                 showsFocus: SubscriptionManager.shared.proDisplayState == .pro,
                 showsFocusUpsell: SubscriptionManager.shared.proDisplayState == .free
             ) { viewModel.openPatternPaywall() }
+        case .category:
+            CategoryCard(
+                stats: report.categoryStats,
+                timeUsage: viewModel.timeUsage,
+                isTimeLocked: SubscriptionManager.shared.proDisplayState == .free
+            ) { viewModel.openCategoryTimePaywall() }
+            .id(report.period.start)
         case .weeklyRoutine:
             EmptyView()  // 주간 전용
         }
@@ -338,14 +360,31 @@ struct ReportView: View {
 
     private var cardLayout: ReportCardLayoutStore { .shared }
 
+    /// 맨 아래 고정: 「리포트 내보내기」 하나로 (요약 리포트 · 이미지 · 노션). 예전 「노션에 저장」 버튼은 이 창 안으로
     private var notionSaveButton: some View {
-        NotionSaveButton(
-            isSavingToNotion: viewModel.isSavingToNotion,
-            isNotionConnected: viewModel.isNotionConnected,
-            isPro: isPro
-        ) {
-            viewModel.prepareSave()
+        Button {
+            viewModel.openExportSheet()
+        } label: {
+            Label("리포트 내보내기", systemImage: "square.and.arrow.up")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity, minHeight: 50)
+                .background(
+                    EllipticalGradient(
+                        // 가운데 진한색 → 가장자리 살짝 연하게 (버튼 모양 따라 타원)
+                        stops: [
+                            .init(color: AppTheme.shared.accent, location: 0),
+                            .init(color: AppTheme.shared.accent, location: 0.4),
+                            .init(color: AppTheme.shared.accent.mix(with: .white, by: 0.2), location: 1),
+                        ],
+                        center: .center,
+                        startRadiusFraction: 0,
+                        endRadiusFraction: 0.6
+                    ),
+                    in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+                )
         }
+        .buttonStyle(.plain)
     }
 
     /// 리포트 맨 아래 「편집」 (카드 순서 바꾸기·켜고 끄기)

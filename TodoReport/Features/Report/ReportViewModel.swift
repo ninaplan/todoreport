@@ -36,6 +36,16 @@ final class ReportViewModel {
     // 카드 편집 시트
     var showCardEditor: Bool = false
 
+    // 리포트 내보내기 창 (요약 리포트 + 한 줄 리뷰 + 이미지 · 노션)
+    var showExportSheet: Bool = false
+    private(set) var exportSummary: ReportSummary?
+    /// 한 줄 리뷰 (기간 리포트 리뷰와 같은 곳에 저장 → 노션 리뷰)
+    var exportReview: String = ""
+    var showExportPaywall: Bool = false
+    var showExportNotionAlert: Bool = false
+    var exportNotionSaved: Bool = false
+    private(set) var exportNotionError: String?
+
     // 노션 연결 유도
     var showNotionConnectAlert: Bool = false
     var showMigrationSheet: Bool = false
@@ -170,6 +180,11 @@ final class ReportViewModel {
         showPaywall = true
     }
 
+    func openCategoryTimePaywall() {
+        paywallMessage = String(localized: "카테고리별 시간은 Pro 기능이에요")
+        showPaywall = true
+    }
+
     func openPatternPaywall() {
         paywallMessage = String(localized: "집중 시간대 분석은 Pro 기능이에요")
         showPaywall = true
@@ -198,6 +213,115 @@ final class ReportViewModel {
         paywallMessage = ""
     }
 
+    // MARK: - 리포트 내보내기
+
+    func openExportSheet() {
+        exportSummary = buildExportSummary()
+        exportReview = ""
+        exportNotionError = nil
+        showExportSheet = true
+        guard let period = currentPeriod else { return }
+        Task {
+            let saved = await service.fetchSavedPeriodReview(for: period)
+            // 기다리는 사이 사용자가 이미 쓰기 시작했으면 덮어쓰지 않음
+            if exportReview.isEmpty { exportReview = saved }
+        }
+    }
+
+    func dismissExportSheet() {
+        showExportSheet = false
+    }
+
+    /// 창을 닫거나 이미지로 저장할 때: 한 줄 리뷰를 기기에 저장 (노션은 「노션에 저장」을 눌렀을 때만)
+    func saveExportReviewLocally() {
+        guard let period = currentPeriod else { return }
+        let (rate, rating) = currentRateAndRating
+        service.savePeriodReviewLocally(period: period, review: exportReview.trimmingCharacters(in: .whitespacesAndNewlines),
+                                        completionRate: rate, avgRating: rating)
+    }
+
+    /// 「노션에 저장」: 입력 창 없이 한 줄 리뷰를 그대로 리뷰로
+    func saveExportToNotion() async {
+        guard isPro else {
+            paywallMessage = String(localized: "노션에 리포트 저장하기는 Pro 기능이에요")
+            showExportPaywall = true
+            return
+        }
+        guard isNotionConnected else {
+            showExportNotionAlert = true
+            return
+        }
+        guard preparePendingSave() != nil else { return }
+        await confirmSave(comment: exportReview.trimmingCharacters(in: .whitespacesAndNewlines))
+        // confirmSave는 리포트 화면용 알림 값을 씀 → 내보내기 창 안 알림으로 옮김
+        if notionSaveSuccess {
+            notionSaveSuccess = false
+            exportNotionSaved = true
+        }
+        if let error = notionSaveError {
+            notionSaveError = nil
+            exportNotionError = error
+        }
+    }
+
+    /// 내보내기는 Pro (니나 결정 2026-11-29 — 부실한 무료 이미지보다 Pro 기능으로)
+    func openExportPaywall() {
+        paywallMessage = String(localized: "요약 리포트 내보내기는 Pro 기능이에요")
+        showExportPaywall = true
+    }
+
+    func dismissExportPaywall() {
+        showExportPaywall = false
+        paywallMessage = ""
+    }
+
+    func cancelExportNotionConnect() {
+        showExportNotionAlert = false
+    }
+
+    /// 내보내기 창을 닫고 노션 연결(이주) 화면으로
+    func confirmExportNotionConnect() {
+        showExportNotionAlert = false
+        showExportSheet = false
+        Task {
+            try? await Task.sleep(for: .milliseconds(450))
+            showMigrationSheet = true
+        }
+    }
+
+    func dismissExportNotionSaved() {
+        exportNotionSaved = false
+    }
+
+    func dismissExportNotionError() {
+        exportNotionError = nil
+    }
+
+    private var currentPeriod: DateInterval? {
+        selectedPeriod == .weekly ? weeklyReport?.period : monthlyReport?.period
+    }
+
+    private var currentRateAndRating: (Double, Double) {
+        switch selectedPeriod {
+        case .weekly: return (weeklyReport?.completionRate ?? 0, weeklyReport?.averageRating ?? 0)
+        case .monthly: return (monthlyReport?.completionRate ?? 0, monthlyReport?.averageRating ?? 0)
+        }
+    }
+
+    private func buildExportSummary() -> ReportSummary? {
+        switch selectedPeriod {
+        case .weekly:
+            guard let report = weeklyReport else { return nil }
+            return ReportSummaryBuilder.weekly(report: report, routines: routineStats,
+                                               focusMinutes: timeUsage.completedMinutes)
+        case .monthly:
+            guard let report = monthlyReport else { return nil }
+            return ReportSummaryBuilder.monthly(report: report, periodText: periodTitle, routines: routineStats, pattern: monthlyPattern,
+                                                focusMinutes: timeUsage.completedMinutes,
+                                                plannerId: PlannerService.shared.selectedPlanner?.id)
+        }
+    }
+
     func prepareSave() {
         guard isPro else {
             paywallMessage = String(localized: "노션에 리포트 저장하기는 Pro 기능이에요")
@@ -208,14 +332,25 @@ final class ReportViewModel {
             showNotionConnectAlert = true
             return
         }
+        guard let period = preparePendingSave() else { return }
+        pendingInitialReview = ""
+        showSaveEditor = true
+        isPreparingSave = true
+        Task {
+            defer { isPreparingSave = false }
+            pendingInitialReview = await service.fetchSavedPeriodReview(for: period)
+        }
+    }
 
+    /// 노션 저장에 보낼 기간·제목·그래프 값 채우기 (예전 노션 저장 창과 내보내기 창이 같이 씀)
+    private func preparePendingSave() -> DateInterval? {
         let period: DateInterval
         let notionTitleText: String
         let chartData: PeriodReportChartData
 
         switch selectedPeriod {
         case .weekly:
-            guard let report = weeklyReport else { return }
+            guard let report = weeklyReport else { return nil }
             period = report.period
             pendingPeriodTitle = periodTitle
             notionTitleText = notionTitle(for: report.period, type: .weekly)
@@ -228,7 +363,7 @@ final class ReportViewModel {
                 reviews: reviewEntries(from: report.reviewTimeline)
             )
         case .monthly:
-            guard let report = monthlyReport else { return }
+            guard let report = monthlyReport else { return nil }
             period = report.period
             pendingPeriodTitle = periodTitle
             notionTitleText = notionTitle(for: report.period, type: .monthly)
@@ -245,13 +380,7 @@ final class ReportViewModel {
         pendingPeriod = period
         pendingNotionTitle = notionTitleText
         pendingChartData = chartData
-        pendingInitialReview = ""
-        showSaveEditor = true
-        isPreparingSave = true
-        Task {
-            defer { isPreparingSave = false }
-            pendingInitialReview = await service.fetchSavedPeriodReview(for: period)
-        }
+        return period
     }
 
     func confirmSave(comment: String) async {

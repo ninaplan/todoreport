@@ -16,6 +16,8 @@ struct TimeUsageCard: View {
     let isLocked: Bool
     /// 막대 구간 날짜 (월간 막대 탭 시 기간 표시). 완료율 그래프와 같은 구간
     var barRanges: [Range<Date>] = []
+    /// 아래 카테고리별 시간 목록. 2026-11-29부터 카테고리 카드(완료율 | 시간)로 옮겨서 주간은 시간표만 (false)
+    var showsCategoryList: Bool = true
 
     /// 월간 막대에서 탭한 주 (완료율 그래프처럼 다시 탭하거나 ✕로 닫기)
     @State private var selectedBarIndex: Int?
@@ -54,11 +56,12 @@ struct TimeUsageCard: View {
                 case .bars:
                     bars
                 }
-                Divider()
                 if let index = selectedBarIndex, index < summary.buckets.count {
+                    Divider()
                     selectedBucketList(summary.buckets[index], index: index)
                         .transition(.opacity)
-                } else {
+                } else if showsCategoryList {
+                    Divider()
                     categoryList
                 }
             }

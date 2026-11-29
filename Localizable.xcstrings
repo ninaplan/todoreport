@@ -4,6 +4,36 @@
     "" : {
       "shouldTranslate" : false
     },
+    " · %@~%@가 최고" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · best %1$@–%2$@"
+          }
+        }
+      }
+    },
+    " · %lld개월째" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · %lld months running"
+          }
+        }
+      }
+    },
+    " · 지금 %lld일 연속" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · %lld-day streak"
+          }
+        }
+      }
+    },
     "'%@' 날짜를 원래대로 되돌릴까요?" : {
       "localizations" : {
         "en" : {
@@ -64,6 +94,66 @@
         }
       }
     },
+    "「%@」 %lld번 놓쳤지만 괜찮아. 한 번 한 것도 쌓이고 있어." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Missed “%1$@” %2$lld times, and that's okay. Every time counts."
+          }
+        }
+      }
+    },
+    "「%@」 이번 주 다 지켰어!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You kept “%@” every day this week!"
+          }
+        }
+      }
+    },
+    "「%@」 이번 주는 쉽지 않았지? 다음 주에 다시 시작하면 돼." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” was tough this week? Start fresh next week."
+          }
+        }
+      }
+    },
+    "「%@」 하루만 더 해 보자" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try “%@” one more day"
+          }
+        }
+      }
+    },
+    "「%@」 한 번도 안 빠졌어. 대단해!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not a single day missed on “%@”. Great job!"
+          }
+        }
+      }
+    },
+    "「%@」는 이번 주 %lld번 빠졌어. 다음 주엔 하루만 더 해 보자" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You missed “%1$@” %2$lld times this week. Try one more day next week."
+          }
+        }
+      }
+    },
     "/년" : {
       "localizations" : {
         "en" : {
@@ -104,6 +194,26 @@
         }
       }
     },
+    "%@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "%@ · %lld번 미루다 끝냄" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · done after %2$lld delays"
+          }
+        }
+      }
+    },
     "%@ (%lld)" : {
       "localizations" : {
         "ko" : {
@@ -117,6 +227,66 @@
     },
     "%@ %@" : {
       "shouldTranslate" : false
+    },
+    "%@ %lld/%lld일" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$lld/%3$lld days"
+          }
+        }
+      }
+    },
+    "%@ %lld주" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · Week %lld"
+          }
+        }
+      }
+    },
+    "%@ 기준" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As of %@"
+          }
+        }
+      }
+    },
+    "%@ 낮은 날엔 할 일을 평소보다 많이 잡았어 (%lld개 vs %lld개). 바쁜 날엔 조금 덜어 내 보자." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On low %1$@ days you planned more than usual (%2$lld vs %3$lld). Try lightening busy days."
+          }
+        }
+      }
+    },
+    "%@ 높은 날" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "High %@ days"
+          }
+        }
+      }
+    },
+    "%@ 높은 날엔 이런 걸 자주 했어" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On high %@ days, you often did these"
+          }
+        }
+      }
     },
     "%@ 단위" : {
       "localizations" : {
@@ -150,6 +320,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 만료"
+          }
+        }
+      }
+    },
+    "%@ 없음" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No %@"
           }
         }
       }
@@ -195,6 +375,16 @@
         }
       }
     },
+    "%@(진할수록 높음)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (darker = higher)"
+          }
+        }
+      }
+    },
     "%@%@" : {
       "localizations" : {
         "ko" : {
@@ -217,12 +407,92 @@
       },
       "shouldTranslate" : false
     },
+    "%@~%@에 제일 잘 집중했어." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You focused best from %1$@ to %2$@."
+          }
+        }
+      }
+    },
+    "%@만 되면 놓치기 쉬웠어. 그날은 시간을 미리 정해 두자." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ was easy to miss. Try setting a time for it ahead."
+          }
+        }
+      }
+    },
     "%@에 다시 보기" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Back on %@"
+          }
+        }
+      }
+    },
+    "%@에 자주 빠졌어. 그날은 조금 가볍게 해 볼까?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You often missed it on %@. Maybe go lighter that day?"
+          }
+        }
+      }
+    },
+    "%@엔 할 일을 조금 가볍게 잡아 보자" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan a little lighter on %@"
+          }
+        }
+      }
+    },
+    "%@이 1등" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is #1"
+          }
+        }
+      }
+    },
+    "%@이 고비였어. 그날만 넘기면 훨씬 수월할 거야." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ was the tough one. Get past it and the rest gets easier."
+          }
+        }
+      }
+    },
+    "%@이 제일 잘 되는 날이야." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is your best day."
+          }
+        }
+      }
+    },
+    "%@이 제일 잘 되는 날이야. %@은 쉬어 가는 날!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ is your best day. %2$@ is your easy day!"
           }
         }
       }
@@ -295,6 +565,46 @@
         }
       }
     },
+    "%lld/%lld일" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld/%lld days"
+          }
+        }
+      }
+    },
+    "%lld개" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld"
+          }
+        }
+      }
+    },
+    "%lld개 끝냄" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld done"
+          }
+        }
+      }
+    },
+    "%lld개 더 보기 ›" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld more ›"
+          }
+        }
+      }
+    },
     "%lld개 선택됨" : {
       "localizations" : {
         "en" : {
@@ -315,6 +625,16 @@
         }
       }
     },
+    "%lld개를 끝낸 한 달.\n%@이 가장 빛났어!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld tasks done this month.\n%@ shone brightest!"
+          }
+        }
+      }
+    },
     "%lld개월 전" : {
       "localizations" : {
         "en" : {
@@ -325,12 +645,32 @@
         }
       }
     },
+    "%lld개월째 %@이 1등이야 · 기록 %lld개월 기준" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ has been #1 for %1$lld months · based on %3$lld months"
+          }
+        }
+      }
+    },
     "%lld번" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld times"
+          }
+        }
+      }
+    },
+    "%lld번 미루다 끝냄" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done after %lld delays"
           }
         }
       }
@@ -375,6 +715,16 @@
         }
       }
     },
+    "%lld일" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld days"
+          }
+        }
+      }
+    },
     "%lld일 보기" : {
       "localizations" : {
         "en" : {
@@ -391,6 +741,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld days before"
+          }
+        }
+      }
+    },
+    "%lld일 중 %lld일 지킴" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kept %2$lld of %1$lld days"
+          }
+        }
+      }
+    },
+    "%lld일 지켰어. 조금씩 리듬이 생기고 있어." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld days kept. You're finding your rhythm."
+          }
+        }
+      }
+    },
+    "%lld일을 기록했고, 지난달보다 %lld일 더 꾸준했어." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You logged %lld days, %lld more than last month."
+          }
+        }
+      }
+    },
+    "%lld일을 기록했어." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You logged %lld days."
           }
         }
       }
@@ -652,6 +1042,16 @@
     "99+" : {
       "shouldTranslate" : false
     },
+    "A5로 저장해 다이어리에 붙이거나 A4로 인쇄" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save as A5 for your diary or print on A4"
+          }
+        }
+      }
+    },
     "Notion 데이터를 앱으로 가져왔어요" : {
       "localizations" : {
         "en" : {
@@ -792,6 +1192,26 @@
         }
       }
     },
+    "가장 많이 한 카테고리는 「%@」, 완료율 %@였어." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top category: “%@”, %@ done."
+          }
+        }
+      }
+    },
+    "가장 빛난 날" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Best Day"
+          }
+        }
+      }
+    },
     "갈색" : {
       "localizations" : {
         "en" : {
@@ -822,6 +1242,16 @@
         }
       }
     },
+    "개 할 일을 끝냈어" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "to-dos done"
+          }
+        }
+      }
+    },
     "개인정보처리방침" : {
       "localizations" : {
         "en" : {
@@ -844,6 +1274,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Denied"
+          }
+        }
+      }
+    },
+    "거의 다 지켰어! 이번 달 정말 꾸준했어." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Almost every day! You were really consistent this month."
           }
         }
       }
@@ -920,6 +1360,16 @@
         }
       }
     },
+    "계획" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planned"
+          }
+        }
+      }
+    },
     "계획 %@" : {
       "localizations" : {
         "en" : {
@@ -952,6 +1402,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "고객지원"
+          }
+        }
+      }
+    },
+    "고리가 다 찬 날 = 할 일을 다 한 날" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full ring = every to-do done"
           }
         }
       }
@@ -1004,12 +1464,42 @@
         }
       }
     },
+    "곧 추가돼요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coming Soon"
+          }
+        }
+      }
+    },
     "공부" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Study"
+          }
+        }
+      }
+    },
+    "공유했어" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shared"
+          }
+        }
+      }
+    },
+    "괜찮아, 다시 시작하면 돼. 오늘 한 번이면 충분해." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It's okay to start again. Once today is enough."
           }
         }
       }
@@ -1056,16 +1546,6 @@
         }
       }
     },
-    "구독이 복원되었습니다." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your subscription has been restored."
-          }
-        }
-      }
-    },
     "구독 시작하기" : {
       "localizations" : {
         "en" : {
@@ -1076,13 +1556,12 @@
         }
       }
     },
-    "구매 실패: %@" : {
-      "extractionState" : "stale",
+    "구독이 복원되었습니다." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Purchase failed: %@"
+            "value" : "Your subscription has been restored."
           }
         }
       }
@@ -1103,6 +1582,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recommended"
+          }
+        }
+      }
+    },
+    "그날 할 일 보기 ›" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See that day’s to-dos ›"
+          }
+        }
+      }
+    },
+    "그래파이트" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Graphite"
           }
         }
       }
@@ -1143,16 +1642,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Keep Time"
-          }
-        }
-      }
-    },
-    "그래파이트" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Graphite"
           }
         }
       }
@@ -1225,6 +1714,36 @@
         }
       }
     },
+    "기록이 쌓이면 나의 패턴을 찾아 줄게" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep recording and I'll find your patterns"
+          }
+        }
+      }
+    },
+    "기록한 날" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Days Logged"
+          }
+        }
+      }
+    },
+    "기본 순서로 되돌리기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset to Default Order"
+          }
+        }
+      }
+    },
     "기본 크기로" : {
       "localizations" : {
         "en" : {
@@ -1265,6 +1784,26 @@
         }
       }
     },
+    "꾸준함이 눈에 보여. 이대로만 가자!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your consistency shows. Keep it going!"
+          }
+        }
+      }
+    },
+    "끌어서 순서를 바꾸고, 스위치로 켜고 끌 수 있어" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag to reorder. Use the switches to show or hide cards."
+          }
+        }
+      }
+    },
     "끝나는 시각은 시작 시각보다 늦어야 합니다." : {
       "localizations" : {
         "en" : {
@@ -1275,12 +1814,62 @@
         }
       }
     },
+    "끝낸 할 일" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        }
+      }
+    },
+    "끝낸 할 일 %lld개" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Finished"
+          }
+        }
+      }
+    },
+    "끝낸 할 일 모아보기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See all finished to-dos"
+          }
+        }
+      }
+    },
     "나만의 계획" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "My Own Plan"
+          }
+        }
+      }
+    },
+    "나의 루틴" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My Routines"
+          }
+        }
+      }
+    },
+    "나의 패턴" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My Patterns"
           }
         }
       }
@@ -1455,6 +2044,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "On Date"
+          }
+        }
+      }
+    },
+    "날짜를 누르면 그날 기록이 보여" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a day to see its record"
           }
         }
       }
@@ -1987,6 +2586,16 @@
         }
       }
     },
+    "누르면 달력이 펼쳐져" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap to open the calendar"
+          }
+        }
+      }
+    },
     "다른 블록과 시간이 겹칩니다." : {
       "localizations" : {
         "en" : {
@@ -2037,12 +2646,52 @@
         }
       }
     },
+    "다음 달엔" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next month"
+          }
+        }
+      }
+    },
+    "다음 달엔 어려운 일을 %@에 블록으로 잡아 보자!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next month, try blocking hard tasks at %@!"
+          }
+        }
+      }
+    },
+    "다음 루틴" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next routine"
+          }
+        }
+      }
+    },
     "다음 주" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Next Week"
+          }
+        }
+      }
+    },
+    "다음 주엔" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next week"
           }
         }
       }
@@ -2063,6 +2712,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Next Week"
+          }
+        }
+      }
+    },
+    "다이어리 크기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diary Size"
+          }
+        }
+      }
+    },
+    "다짐" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pledge"
+          }
+        }
+      }
+    },
+    "다짐 없이 지나간 달이야" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pledge this month"
           }
         }
       }
@@ -2207,6 +2886,16 @@
         }
       }
     },
+    "독서" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading"
+          }
+        }
+      }
+    },
     "돈" : {
       "localizations" : {
         "en" : {
@@ -2233,6 +2922,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Back"
+          }
+        }
+      }
+    },
+    "드디어" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finally"
+          }
+        }
+      }
+    },
+    "드디어 해냈어!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finally done!"
+          }
+        }
+      }
+    },
+    "디자인 고르기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a Design"
           }
         }
       }
@@ -2307,6 +3026,46 @@
         }
       }
     },
+    "루틴" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Routines"
+          }
+        }
+      }
+    },
+    "루틴 기록은 Pro 기능이에요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Routine tracking is a Pro feature"
+          }
+        }
+      }
+    },
+    "루틴·집중·패턴까지 한 장에" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Routines, focus and patterns on one page"
+          }
+        }
+      }
+    },
+    "루틴으로 기록" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track as Routine"
+          }
+        }
+      }
+    },
     "리뷰를 작성한 날이 없습니다." : {
       "localizations" : {
         "en" : {
@@ -2347,6 +3106,16 @@
         }
       }
     },
+    "리포트 내보내기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export Report"
+          }
+        }
+      }
+    },
     "리포트 속성 연결" : {
       "localizations" : {
         "en" : {
@@ -2377,6 +3146,16 @@
         }
       }
     },
+    "리포트 이미지 모양과 색을 골라서" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick the style and colors of your report image"
+          }
+        }
+      }
+    },
     "리포트를 노션 DB에 저장해 나만의 기록 아카이브를 만드세요." : {
       "localizations" : {
         "en" : {
@@ -2397,12 +3176,32 @@
         }
       }
     },
+    "리포트에서 지킨 날을 따로 모아 봐" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See the days you kept it in Reports"
+          }
+        }
+      }
+    },
     "막대로 보기" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show as Bars"
+          }
+        }
+      }
+    },
+    "많이 한 카테고리" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top Categories"
           }
         }
       }
@@ -2523,6 +3322,26 @@
         }
       }
     },
+    "맨 아래 고정" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pinned to bottom"
+          }
+        }
+      }
+    },
+    "맨 위 고정" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pinned to top"
+          }
+        }
+      }
+    },
     "멀티 플래너" : {
       "localizations" : {
         "en" : {
@@ -2539,6 +3358,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Multiple planners is a Pro feature"
+          }
+        }
+      }
+    },
+    "멈춘 게 아니라 잠깐 쉰 거야. 천천히 다시 해 보자." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You didn't stop, you just paused. Ease back in."
           }
         }
       }
@@ -2583,22 +3412,22 @@
         }
       }
     },
-    "목" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Thu"
-          }
-        }
-      }
-    },
     "모던" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modern"
+          }
+        }
+      }
+    },
+    "목" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thu"
           }
         }
       }
@@ -2619,6 +3448,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In 2 days %@"
+          }
+        }
+      }
+    },
+    "모아보기 ›" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See all ›"
           }
         }
       }
@@ -2649,6 +3488,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Goals & Time"
+          }
+        }
+      }
+    },
+    "못 지킨 날" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Missed"
           }
         }
       }
@@ -2779,6 +3628,16 @@
         }
       }
     },
+    "바쁜 때였나 봐. 목표를 조금 작게 바꿔 보는 건 어때?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busy times? Try making the goal a little smaller."
+          }
+        }
+      }
+    },
     "반려동물·자연" : {
       "localizations" : {
         "en" : {
@@ -2849,6 +3708,16 @@
         }
       }
     },
+    "반복 할 일에서 「루틴으로 기록」을 켜면 여기에 모여" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on “Track as Routine” for a repeating to-do to see it here"
+          }
+        }
+      }
+    },
     "반복 할 일은 Pro 기능입니다." : {
       "localizations" : {
         "en" : {
@@ -2865,6 +3734,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Repeating to-dos are created on their day."
+          }
+        }
+      }
+    },
+    "반복 할 일을 루틴으로 기록하면 여기서 볼 수 있어 · Pro ›" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track repeating to-dos as routines to see them here · Pro ›"
           }
         }
       }
@@ -2915,6 +3794,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buttons, checkmarks, and highlights use the color you choose."
+          }
+        }
+      }
+    },
+    "벌써 %lld일이나 해냈어. 그 걸음들이 모여 습관이 돼." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already %lld days. Those steps add up to a habit."
           }
         }
       }
@@ -2999,6 +3888,16 @@
         }
       }
     },
+    "보기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View"
+          }
+        }
+      }
+    },
     "보기 옵션" : {
       "localizations" : {
         "en" : {
@@ -3015,17 +3914,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Purple"
-          }
-        }
-      }
-    },
-    "복원 실패: %@" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Restore failed: %@"
           }
         }
       }
@@ -3222,6 +4110,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Photo"
+          }
+        }
+      }
+    },
+    "사진에 저장했어" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved to Photos"
           }
         }
       }
@@ -3586,12 +4484,52 @@
         }
       }
     },
+    "숨 고르는 달이었어.\n다음 달에 다시 해 보자!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A month to catch your breath.\nLet's go again next month!"
+          }
+        }
+      }
+    },
+    "숨 고르는 한 주였어.\n다음 주에 다시 해 보자!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A week to catch your breath.\nLet's go again next week!"
+          }
+        }
+      }
+    },
     "숨기기" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hide"
+          }
+        }
+      }
+    },
+    "쉬는 날" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off day"
+          }
+        }
+      }
+    },
+    "쉽지 않았지? 다음엔 딱 하루만 더 해 보자." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not easy, right? Next time, just one more day."
           }
         }
       }
@@ -3686,6 +4624,16 @@
         }
       }
     },
+    "아래로 옮기기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move Down"
+          }
+        }
+      }
+    },
     "아이콘" : {
       "localizations" : {
         "en" : {
@@ -3722,6 +4670,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Very light colors may make white text on buttons hard to read."
+          }
+        }
+      }
+    },
+    "아직 루틴이 없어 · 반복 할 일에서 켜 보자" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No routines yet · turn one on in a repeating task"
+          }
+        }
+      }
+    },
+    "아직 오지 않은 날" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not here yet"
           }
         }
       }
@@ -3882,6 +4850,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "How would you like to delete it?"
+          }
+        }
+      }
+    },
+    "어려운 일은 %@에 블록으로 잡아 보자" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Block hard tasks at %@"
           }
         }
       }
@@ -4370,6 +5348,26 @@
         }
       }
     },
+    "완료율 · 별점 · 리뷰" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completion · Rating · Review"
+          }
+        }
+      }
+    },
+    "완료율 %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completion %@"
+          }
+        }
+      }
+    },
     "완료율 그래프, 별점 흐름, 카테고리별 완료율로 패턴을 파악하고 노션에 리포트를 남겨요" : {
       "localizations" : {
         "en" : {
@@ -4400,12 +5398,72 @@
         }
       }
     },
+    "완벽하지 않아도 돼. 한 번 한 것도 분명 쌓이고 있어." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It doesn't have to be perfect. Every time counts."
+          }
+        }
+      }
+    },
+    "외 %lld개" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld more"
+          }
+        }
+      }
+    },
+    "외 %lld개 · 전체 %lld/%lld일" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld more · %lld/%lld days total"
+          }
+        }
+      }
+    },
     "외관" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Appearance"
+          }
+        }
+      }
+    },
+    "요약" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Summary"
+          }
+        }
+      }
+    },
+    "요약 리포트 내보내기는 Pro 기능이에요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporting the summary report is a Pro feature"
+          }
+        }
+      }
+    },
+    "요약 리포트는 Pro" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Summary Report is Pro"
           }
         }
       }
@@ -4510,6 +5568,16 @@
         }
       }
     },
+    "월간 카드 편집" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Monthly Cards"
+          }
+        }
+      }
+    },
     "월요일" : {
       "localizations" : {
         "en" : {
@@ -4526,6 +5594,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Move to Top"
+          }
+        }
+      }
+    },
+    "위로 옮기기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move Up"
           }
         }
       }
@@ -4630,6 +5708,26 @@
         }
       }
     },
+    "이 달 다짐을 남겨 볼래?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave a pledge for this month?"
+          }
+        }
+      }
+    },
+    "이 리듬 그대로 가 보자" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep this rhythm going"
+          }
+        }
+      }
+    },
     "이 변경사항을 어디까지 적용할까요?" : {
       "localizations" : {
         "en" : {
@@ -4656,6 +5754,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This action cannot be undone."
+          }
+        }
+      }
+    },
+    "이 정도면 이미 습관이야. 멋지다!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is already a habit. Amazing!"
           }
         }
       }
@@ -4770,6 +5878,36 @@
         }
       }
     },
+    "일" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sun"
+          }
+        }
+      }
+    },
+    "이달에 해낸 것" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done This Month"
+          }
+        }
+      }
+    },
+    "이달의 다짐" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pledge for the Month"
+          }
+        }
+      }
+    },
     "이동" : {
       "localizations" : {
         "en" : {
@@ -4790,12 +5928,62 @@
         }
       }
     },
+    "이미지 저장 · 공유" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save · Share Image"
+          }
+        }
+      }
+    },
+    "이번 달 다짐" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This Month's Pledge"
+          }
+        }
+      }
+    },
+    "이번 달 다짐을 써 볼래?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write a pledge for this month?"
+          }
+        }
+      }
+    },
+    "이번 달은 아직 끝낸 할 일이 없어" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing finished yet this month"
+          }
+        }
+      }
+    },
     "이번 달을 돌아보며 적어보세요" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Write about how your month went"
+          }
+        }
+      }
+    },
+    "이번 달을 한 줄로 남겨 볼래?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sum up this month in one line?"
           }
         }
       }
@@ -4810,12 +5998,62 @@
         }
       }
     },
+    "이번 주 「%@」 완벽! 이 리듬 그대로 가자." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” was perfect this week! Keep this rhythm."
+          }
+        }
+      }
+    },
+    "이번 주 루틴" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Routines This Week"
+          }
+        }
+      }
+    },
+    "이번 주 할 일 %@를 끝냈어." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You finished %@ of this week’s to-dos."
+          }
+        }
+      }
+    },
+    "이번 주 할 일 %@를 끝냈어.\n%@이 가장 빛났어!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ of this week's tasks done.\n%@ shone brightest!"
+          }
+        }
+      }
+    },
     "이번 주를 돌아보며 적어보세요" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Write about how your week went"
+          }
+        }
+      }
+    },
+    "이번 주를 한 줄로 남겨 볼래?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sum up this week in one line?"
           }
         }
       }
@@ -4836,6 +6074,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You can see older data by pulling down to refresh on that date"
+          }
+        }
+      }
+    },
+    "이전 루틴" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous routine"
           }
         }
       }
@@ -4940,6 +6188,16 @@
         }
       }
     },
+    "인스타그램·스레드 피드 크기(4:5)로 저장돼. 한 줄 리뷰는 이미지에도, 노션 리뷰에도 들어가." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved at Instagram/Threads feed size (4:5). Your one-line review goes into the image and your Notion review."
+          }
+        }
+      }
+    },
     "인증 세션을 시작할 수 없어요" : {
       "localizations" : {
         "en" : {
@@ -4976,16 +6234,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Internet Connection Required"
-          }
-        }
-      }
-    },
-    "일" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sun"
           }
         }
       }
@@ -5346,6 +6594,16 @@
         }
       }
     },
+    "주간 카드 편집" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Weekly Cards"
+          }
+        }
+      }
+    },
     "주간·월간 리포트 기기 저장" : {
       "localizations" : {
         "en" : {
@@ -5372,6 +6630,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weekly & monthly reviews"
+          }
+        }
+      }
+    },
+    "주말" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekends"
           }
         }
       }
@@ -5426,6 +6694,16 @@
         }
       }
     },
+    "지금 %lld일 연속 중" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld-day streak"
+          }
+        }
+      }
+    },
     "지금 보기로" : {
       "localizations" : {
         "en" : {
@@ -5456,12 +6734,42 @@
         }
       }
     },
+    "지난달보다 %lld일 더 기록했어.\n꾸준함이 자라고 있어!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld more days logged than last month.\nYour consistency is growing!"
+          }
+        }
+      }
+    },
     "지우기" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clear"
+          }
+        }
+      }
+    },
+    "지킨 날" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kept"
+          }
+        }
+      }
+    },
+    "지킨 날 %lld일, 차곡차곡 쌓이고 있어." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld days kept and counting."
           }
         }
       }
@@ -5516,12 +6824,52 @@
         }
       }
     },
+    "집중" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Focus"
+          }
+        }
+      }
+    },
+    "집중 %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Focus %@"
+          }
+        }
+      }
+    },
     "집중 시간" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Focus Time"
+          }
+        }
+      }
+    },
+    "집중 시간대" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Focus Hours"
+          }
+        }
+      }
+    },
+    "집중 시간대 분석은 Pro 기능이에요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Focus hour analysis is a Pro feature"
           }
         }
       }
@@ -5672,6 +7020,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancel"
+          }
+        }
+      }
+    },
+    "카드 골라 담기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick Your Cards"
           }
         }
       }
@@ -5856,6 +7214,16 @@
         }
       }
     },
+    "카테고리별 시간은 Pro 기능이에요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time by category is a Pro feature"
+          }
+        }
+      }
+    },
     "카테고리별 완료율" : {
       "localizations" : {
         "en" : {
@@ -5946,6 +7314,16 @@
         }
       }
     },
+    "타임블록으로 쓴 시간 보기 · Pro ›" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See time spent with time blocks · Pro ›"
+          }
+        }
+      }
+    },
     "타임블록으로 완료한 시간이 주간·월간 리포트에 카테고리별로 쌓입니다." : {
       "localizations" : {
         "en" : {
@@ -5962,6 +7340,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Time Blocks are a Pro feature."
+          }
+        }
+      }
+    },
+    "타임블록을 쓰면 집중이 잘 되는 시간대도 알려 줘" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use time blocks to see when you focus best"
           }
         }
       }
@@ -6002,6 +7390,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tap to reload this month's data from Notion"
+          }
+        }
+      }
+    },
+    "탭해서 고치기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap to edit"
           }
         }
       }
@@ -6136,6 +7534,16 @@
         }
       }
     },
+    "투두x리포트" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TodoReport"
+          }
+        }
+      }
+    },
     "투두x리포트 Pro" : {
       "localizations" : {
         "en" : {
@@ -6226,13 +7634,12 @@
         }
       }
     },
-    "페이월 미리보기" : {
-      "extractionState" : "stale",
+    "패턴" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Preview Paywall"
+            "value" : "Pattern"
           }
         }
       }
@@ -6263,6 +7670,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Average"
+          }
+        }
+      }
+    },
+    "평균 %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avg %@"
+          }
+        }
+      }
+    },
+    "평균 %@ · 4점 이상 %lld일" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avg %1$@ · %2$lld days at 4+"
+          }
+        }
+      }
+    },
+    "평일" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekdays"
           }
         }
       }
@@ -6467,6 +7904,66 @@
         }
       }
     },
+    "한 달 내내 거의 빠짐없이! 스스로 칭찬해 줘." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Almost every day all month! Give yourself some credit."
+          }
+        }
+      }
+    },
+    "한 달 달력·루틴·패턴 중 원하는 카드만 모아서" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose which cards to include, like the calendar, routines, or patterns"
+          }
+        }
+      }
+    },
+    "한 달 한눈에 보기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Month at a Glance"
+          }
+        }
+      }
+    },
+    "한 줄 리뷰" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One-Line Review"
+          }
+        }
+      }
+    },
+    "할 날 아님" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not scheduled"
+          }
+        }
+      }
+    },
+    "할 일 %lld개를 끝냈어.\n차곡차곡 쌓이는 중!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You finished %lld tasks.\nIt all adds up!"
+          }
+        }
+      }
+    },
     "할 일 1개 이상 완료" : {
       "localizations" : {
         "en" : {
@@ -6533,6 +8030,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recurring To-Do Settings"
+          }
+        }
+      }
+    },
+    "할 일 없음" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No to-dos"
           }
         }
       }
@@ -6849,922 +8356,122 @@
         }
       }
     },
-    "요약" : {
+    "리포트를 더 다양하게 남길 수 있어요" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Summary"
+            "value" : "More ways to keep your reports"
           }
         }
       }
     },
-    "주간 카드 편집" : {
+    "Pro 구독 중이라 나오면 바로 쓸 수 있어요" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Edit Weekly Cards"
+            "value" : "You're on Pro, so you'll get these right away"
           }
         }
       }
     },
-    "월간 카드 편집" : {
+    "Pro 구독에 함께 들어가요" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Edit Monthly Cards"
+            "value" : "Included with Pro"
           }
         }
       }
     },
-    "끌어서 순서를 바꾸고, 스위치로 켜고 끌 수 있어" : {
+    "이미지 %lld장 저장 · 공유" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drag to reorder. Use the switches to show or hide cards."
+            "value" : "Save · Share %lld Images"
           }
         }
       }
     },
-    "맨 위 고정" : {
+    "사진 %lld장을 저장했어" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pinned to top"
+            "value" : "Saved %lld photos"
           }
         }
       }
     },
-    "맨 아래 고정" : {
+    "요약 리포트" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pinned to bottom"
+            "value" : "Summary Report"
           }
         }
       }
     },
-    "기본 순서로 되돌리기" : {
+    "한 장 하이라이트" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reset to Default Order"
+            "value" : "Highlight"
           }
         }
       }
     },
-    "위로 옮기기" : {
+    "기록하는 날을 조금만 늘려 보자" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Move Up"
+            "value" : "Try logging a few more days"
           }
         }
       }
     },
-    "아래로 옮기기" : {
+    "할 일을 조금 줄이고 다 끝내 보자" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Move Down"
+            "value" : "Plan a little less and finish it all"
           }
         }
       }
     },
-    "이번 달 다짐" : {
+    "가장 빛난 날처럼 한 번 더 해 보자" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This Month's Pledge"
+            "value" : "Have another day like your best one"
           }
         }
       }
     },
-    "이달의 다짐" : {
+    "할 일 1개부터 가볍게 시작해 보자" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pledge for the Month"
+            "value" : "Start light with just one task"
           }
         }
       }
     },
-    "이번 달 다짐을 써 볼래?" : {
+    "%@처럼 하루 더 해 보자" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Write a pledge for this month?"
-          }
-        }
-      }
-    },
-    "이 달 다짐을 남겨 볼래?" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leave a pledge for this month?"
-          }
-        }
-      }
-    },
-    "다짐 없이 지나간 달이야" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No pledge this month"
-          }
-        }
-      }
-    },
-    "탭해서 고치기" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap to edit"
-          }
-        }
-      }
-    },
-    "보기" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "View"
-          }
-        }
-      }
-    },
-    "고리가 다 찬 날 = 할 일을 다 한 날" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Full ring = every to-do done"
-          }
-        }
-      }
-    },
-    "아직 오지 않은 날" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not here yet"
-          }
-        }
-      }
-    },
-    "날짜를 누르면 그날 기록이 보여" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap a day to see its record"
-          }
-        }
-      }
-    },
-    "그날 할 일 보기 ›" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "See that day’s to-dos ›"
-          }
-        }
-      }
-    },
-    "%@ 없음" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No %@"
-          }
-        }
-      }
-    },
-    "집중 %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Focus %@"
-          }
-        }
-      }
-    },
-    "할 일 없음" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No to-dos"
-          }
-        }
-      }
-    },
-    "완료율 %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Completion %@"
-          }
-        }
-      }
-    },
-    "한 달 한눈에 보기" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Month at a Glance"
-          }
-        }
-      }
-    },
-    "이달에 해낸 것" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Done This Month"
-          }
-        }
-      }
-    },
-    "개 할 일을 끝냈어" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "to-dos done"
-          }
-        }
-      }
-    },
-    "이번 달은 아직 끝낸 할 일이 없어" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nothing finished yet this month"
-          }
-        }
-      }
-    },
-    "가장 빛난 날" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your Best Day"
-          }
-        }
-      }
-    },
-    "%lld개 끝냄" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld done"
-          }
-        }
-      }
-    },
-    "드디어 해냈어!" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Finally done!"
-          }
-        }
-      }
-    },
-    "%lld번 미루다 끝냄" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Done after %lld delays"
-          }
-        }
-      }
-    },
-    "%lld개 더 보기 ›" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld more ›"
-          }
-        }
-      }
-    },
-    "모아보기 ›" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "See all ›"
-          }
-        }
-      }
-    },
-    "끝낸 할 일 모아보기" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "See all finished to-dos"
-          }
-        }
-      }
-    },
-    "끝낸 할 일 %lld개" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Finished"
-          }
-        }
-      }
-    },
-    "%lld개" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld"
-          }
-        }
-      }
-    },
-    "루틴으로 기록" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Track as Routine"
-          }
-        }
-      }
-    },
-    "리포트에서 지킨 날을 따로 모아 봐" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "See the days you kept it in Reports"
-          }
-        }
-      }
-    },
-    "이번 주 루틴" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Routines This Week"
-          }
-        }
-      }
-    },
-    "지킨 날" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kept"
-          }
-        }
-      }
-    },
-    "못 지킨 날" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Missed"
-          }
-        }
-      }
-    },
-    "쉬는 날" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Off day"
-          }
-        }
-      }
-    },
-    "할 날 아님" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not scheduled"
-          }
-        }
-      }
-    },
-    "독서" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reading"
-          }
-        }
-      }
-    },
-    "반복 할 일을 루틴으로 기록하면 여기서 볼 수 있어 · Pro ›" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Track repeating to-dos as routines to see them here · Pro ›"
-          }
-        }
-      }
-    },
-    "반복 할 일에서 「루틴으로 기록」을 켜면 여기에 모여" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Turn on “Track as Routine” for a repeating to-do to see it here"
-          }
-        }
-      }
-    },
-    "%lld일 중 %lld일 지킴" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kept %2$lld of %1$lld days"
-          }
-        }
-      }
-    },
-    "「%@」 이번 주 다 지켰어!" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You kept “%@” every day this week!"
-          }
-        }
-      }
-    },
-    "「%@」는 이번 주 %lld번 빠졌어. 다음 주엔 하루만 더 해 보자" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You missed “%1$@” %2$lld times this week. Try one more day next week."
-          }
-        }
-      }
-    },
-    "루틴 기록은 Pro 기능이에요" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Routine tracking is a Pro feature"
-          }
-        }
-      }
-    },
-    "평일" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Weekdays"
-          }
-        }
-      }
-    },
-    "주말" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Weekends"
-          }
-        }
-      }
-    },
-    "나의 루틴" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "My Routines"
-          }
-        }
-      }
-    },
-    "누르면 달력이 펼쳐져" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap to open the calendar"
-          }
-        }
-      }
-    },
-    "%lld/%lld일" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld/%lld days"
-          }
-        }
-      }
-    },
-    "지금 %lld일 연속 중" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld-day streak"
-          }
-        }
-      }
-    },
-    "이전 루틴" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Previous routine"
-          }
-        }
-      }
-    },
-    "다음 루틴" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Next routine"
-          }
-        }
-      }
-    },
-    "거의 다 지켰어! 이번 달 정말 꾸준했어." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Almost every day! You were really consistent this month."
-          }
-        }
-      }
-    },
-    "%@에 자주 빠졌어. 그날은 조금 가볍게 해 볼까?" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You often missed it on %@. Maybe go lighter that day?"
-          }
-        }
-      }
-    },
-    "지킨 날 %lld일, 차곡차곡 쌓이고 있어." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld days kept and counting."
-          }
-        }
-      }
-    },
-    "이 정도면 이미 습관이야. 멋지다!" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This is already a habit. Amazing!"
-          }
-        }
-      }
-    },
-    "한 달 내내 거의 빠짐없이! 스스로 칭찬해 줘." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Almost every day all month! Give yourself some credit."
-          }
-        }
-      }
-    },
-    "꾸준함이 눈에 보여. 이대로만 가자!" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your consistency shows. Keep it going!"
-          }
-        }
-      }
-    },
-    "%@만 되면 놓치기 쉬웠어. 그날은 시간을 미리 정해 두자." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ was easy to miss. Try setting a time for it ahead."
-          }
-        }
-      }
-    },
-    "%@이 고비였어. 그날만 넘기면 훨씬 수월할 거야." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ was the tough one. Get past it and the rest gets easier."
-          }
-        }
-      }
-    },
-    "벌써 %lld일이나 해냈어. 그 걸음들이 모여 습관이 돼." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Already %lld days. Those steps add up to a habit."
-          }
-        }
-      }
-    },
-    "%lld일 지켰어. 조금씩 리듬이 생기고 있어." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld days kept. You're finding your rhythm."
-          }
-        }
-      }
-    },
-    "쉽지 않았지? 다음엔 딱 하루만 더 해 보자." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not easy, right? Next time, just one more day."
-          }
-        }
-      }
-    },
-    "괜찮아, 다시 시작하면 돼. 오늘 한 번이면 충분해." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "It's okay to start again. Once today is enough."
-          }
-        }
-      }
-    },
-    "바쁜 때였나 봐. 목표를 조금 작게 바꿔 보는 건 어때?" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Busy times? Try making the goal a little smaller."
-          }
-        }
-      }
-    },
-    "완벽하지 않아도 돼. 한 번 한 것도 분명 쌓이고 있어." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "It doesn't have to be perfect. Every time counts."
-          }
-        }
-      }
-    },
-    "멈춘 게 아니라 잠깐 쉰 거야. 천천히 다시 해 보자." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You didn't stop, you just paused. Ease back in."
-          }
-        }
-      }
-    },
-    "「%@」 한 번도 안 빠졌어. 대단해!" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not a single day missed on “%@”. Great job!"
-          }
-        }
-      }
-    },
-    "이번 주 「%@」 완벽! 이 리듬 그대로 가자." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” was perfect this week! Keep this rhythm."
-          }
-        }
-      }
-    },
-    "「%@」 이번 주는 쉽지 않았지? 다음 주에 다시 시작하면 돼." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” was tough this week? Start fresh next week."
-          }
-        }
-      }
-    },
-    "「%@」 %lld번 놓쳤지만 괜찮아. 한 번 한 것도 쌓이고 있어." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Missed “%1$@” %2$lld times, and that's okay. Every time counts."
-          }
-        }
-      }
-    },
-    "나의 패턴" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "My Patterns"
-          }
-        }
-      }
-    },
-    "기록이 쌓이면 나의 패턴을 찾아 줄게" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keep recording and I'll find your patterns"
-          }
-        }
-      }
-    },
-    "타임블록을 쓰면 집중이 잘 되는 시간대도 알려 줘" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Use time blocks to see when you focus best"
-          }
-        }
-      }
-    },
-    "%lld개월째 %@이 1등이야 · 기록 %lld개월 기준" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%2$@ has been #1 for %1$lld months · based on %3$lld months"
-          }
-        }
-      }
-    },
-    "%@(진할수록 높음)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ (darker = higher)"
-          }
-        }
-      }
-    },
-    "%@이 제일 잘 되는 날이야. %@은 쉬어 가는 날!" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ is your best day. %2$@ is your easy day!"
-          }
-        }
-      }
-    },
-    "%@이 제일 잘 되는 날이야." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ is your best day."
-          }
-        }
-      }
-    },
-    "%@ 높은 날" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "High %@ days"
-          }
-        }
-      }
-    },
-    "%@ 높은 날엔 이런 걸 자주 했어" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On high %@ days, you often did these"
-          }
-        }
-      }
-    },
-    "%@ 낮은 날엔 할 일을 평소보다 많이 잡았어 (%lld개 vs %lld개). 바쁜 날엔 조금 덜어 내 보자." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On low %1$@ days you planned more than usual (%2$lld vs %3$lld). Try lightening busy days."
-          }
-        }
-      }
-    },
-    "집중 시간대" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Focus Hours"
-          }
-        }
-      }
-    },
-    "%@~%@에 제일 잘 집중했어." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You focused best from %1$@ to %2$@."
-          }
-        }
-      }
-    },
-    "다음 달엔 어려운 일을 %@에 블록으로 잡아 보자!" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Next month, try blocking hard tasks at %@!"
-          }
-        }
-      }
-    },
-    "집중 시간대 분석은 Pro 기능이에요" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Focus hour analysis is a Pro feature"
+            "value" : "One more day like %@"
           }
         }
       }
