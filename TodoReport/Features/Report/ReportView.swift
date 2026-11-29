@@ -223,7 +223,7 @@ struct ReportView: View {
             ReviewTimelineCard(entries: report.reviewTimeline)
         case .notionSave:
             notionSaveButton
-        case .pledge, .moodCalendar:
+        case .pledge, .moodCalendar, .monthlyDone:
             EmptyView()  // 월간 전용
         }
     }
@@ -271,6 +271,13 @@ struct ReportView: View {
                 tabCoordinator.openTodo(on: day)
             }
             // 달이 바뀌면 선택·보기 방식 처음으로
+            .id(report.period.start)
+        case .monthlyDone:
+            MonthlyDoneCard(
+                achievements: report.achievements,
+                onOpenDay: { tabCoordinator.openTodo(on: $0) },
+                onOpenTodo: { tabCoordinator.openTodo(on: $0.date, highlightTodoId: $0.id) }
+            )
             .id(report.period.start)
         case .summary:
             SummaryCard(

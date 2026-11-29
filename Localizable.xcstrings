@@ -7098,6 +7098,86 @@
           }
         }
       }
+    },
+    "이달에 해낸 것" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done This Month"
+          }
+        }
+      }
+    },
+    "개 할 일을 끝냈어" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "to-dos done"
+          }
+        }
+      }
+    },
+    "이번 달은 아직 끝낸 할 일이 없어" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing finished yet this month"
+          }
+        }
+      }
+    },
+    "가장 빛난 날" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Best Day"
+          }
+        }
+      }
+    },
+    "%lld개 끝냄" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld done"
+          }
+        }
+      }
+    },
+    "드디어 해냈어!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finally done!"
+          }
+        }
+      }
+    },
+    "%lld번 미루다 끝냄" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done after %lld delays"
+          }
+        }
+      }
+    },
+    "%lld개 더 보기 ›" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld more ›"
+          }
+        }
+      }
     }
   },
   "version" : "1.2"

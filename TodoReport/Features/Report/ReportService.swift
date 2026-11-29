@@ -40,6 +40,67 @@ struct MonthlyReportData {
     let reviewTimeline: [ReviewTimelineEntry]
     /// 기분 달력용 날짜별 기록 (1일부터 말일까지)
     let days: [MonthDayRecord]
+    /// 「이달에 해낸 것」
+    let achievements: MonthAchievements
+}
+
+/// 월간 「이달에 해낸 것」 카드 데이터
+struct MonthAchievements {
+    let doneCount: Int
+    /// 가장 빛난 날 (기록이 없으면 nil)
+    let bestDay: MonthDayRecord?
+    /// 2번 이상 미루다 끝낸 일 (많이 미룬 순)
+    let finallyDone: [FinallyDoneEntry]
+
+    static let empty = MonthAchievements(doneCount: 0, bestDay: nil, finallyDone: [])
+
+    /// 별점을 이만큼 이상 매긴 달만 별점으로 고른다 (가끔 매긴 별점이 결과를 좌우하지 않게)
+    static let minRatedDaysForRating = 20
+    /// 가장 빛난 날 후보 완료율
+    static let bestDayRateThreshold = 0.8
+    /// 가장 빛난 날은 할 일이 이만큼 이상인 날을 먼저 본다 (1개 끝낸 100% 날이 1등이 되지 않게)
+    static let minTodosForBestDay = 3
+    /// 「드디어 해냈어!」 기준 미룬 횟수
+    static let finallyMinPostpones = 2
+
+    /// 가장 빛난 날 (니나 결정 2026-11-29, 순서 수정)
+    /// ① 완료율로 먼저 거름: 80% 이상 (없으면 그달 가장 높은 완료율). 할 일 3개 이상인 날이 있으면 그 날들만
+    /// ② 별점을 20번 이상 매긴 달이면 남은 날 중 가장 높은 별점인 날
+    /// ③ 가장 많이 끝낸 날 → 완료율 높은 날 → 나중 날짜
+    /// (처음엔 별점을 먼저 걸러서 「별점 5 · 완료율 14% · 1개」가 뽑혔음 → 완료율을 먼저)
+    static func pickBestDay(from days: [MonthDayRecord], today: Date) -> MonthDayRecord? {
+        var candidates = days.filter { $0.date <= today && $0.total > 0 && $0.completed > 0 }
+        guard !candidates.isEmpty else { return nil }
+
+        let busyDays = candidates.filter { $0.total >= minTodosForBestDay }
+        if !busyDays.isEmpty { candidates = busyDays }
+
+        let threshold = min(bestDayRateThreshold, candidates.map(\.completionRate).max() ?? 0)
+        candidates = candidates.filter { $0.completionRate >= threshold }
+
+        let ratedCount = days.filter { $0.date <= today && $0.rating > 0 }.count
+        if ratedCount >= minRatedDaysForRating, let topRating = candidates.map(\.rating).max(), topRating > 0 {
+            candidates = candidates.filter { $0.rating == topRating }
+        }
+
+        let best = candidates.max { a, b in
+            if a.completed != b.completed { return a.completed < b.completed }
+            if a.completionRate != b.completionRate { return a.completionRate < b.completionRate }
+            return a.date < b.date
+        }
+        #if DEBUG
+        let fmt: (MonthDayRecord) -> String = { "\(Calendar.current.component(.day, from: $0.date))일(★\($0.rating) \($0.completed)/\($0.total))" }
+        print("[BestDay] 별점 매긴 날 \(ratedCount) · 기준 완료율 \(Int(threshold * 100))% · 후보 \(candidates.map(fmt)) → \(best.map(fmt) ?? "없음")")
+        #endif
+        return best
+    }
+}
+
+struct FinallyDoneEntry: Identifiable {
+    let id: String
+    let title: String
+    let date: Date
+    let postponeCount: Int
 }
 
 /// 월간 기분 달력 한 칸
@@ -271,6 +332,11 @@ final class ReportService {
             .sorted { $0.date < $1.date }
             .map { ReviewTimelineEntry(id: $0.id, date: $0.date, rating: ratingDouble($0.dayRatingRaw), review: $0.review) }
 
+        #if DEBUG
+        let postponed = todos.filter { $0.postponeCount > 0 }
+        print("[ReportPostpone] \(month)월 할 일 \(todos.count)개 중 미룬 기록 \(postponed.count)개: \(postponed.map { "\($0.title)(\($0.postponeCount)번, 완료 \($0.isCompleted))" })")
+        #endif
+
         return MonthlyReportData(
             period: DateInterval(start: start, end: end),
             completionRate: avgRate,
@@ -282,7 +348,18 @@ final class ReportService {
             categoryStats: buildCategoryStats(todos: todos, categories: categories),
             todos: todoEntries,
             reviewTimeline: reviewTimeline,
-            days: days
+            days: days,
+            achievements: MonthAchievements(
+                doneCount: todos.filter(\.isCompleted).count,
+                bestDay: MonthAchievements.pickBestDay(from: days, today: today),
+                finallyDone: todos
+                    .filter { $0.isCompleted && $0.postponeCount >= MonthAchievements.finallyMinPostpones }
+                    .compactMap { item -> FinallyDoneEntry? in
+                        guard let date = item.date else { return nil }
+                        return FinallyDoneEntry(id: item.id, title: item.title, date: date, postponeCount: item.postponeCount)
+                    }
+                    .sorted { ($0.postponeCount, $0.date) > ($1.postponeCount, $1.date) }
+            )
         )
     }
 
@@ -835,7 +912,8 @@ final class ReportService {
             period: DateInterval(start: start, end: start),
             completionRate: 0, averageRating: 0, streakDays: 0,
             weeklyCompletionRates: [], weeklyRatings: [], dailyRatings: [], categoryStats: [], todos: [], reviewTimeline: [],
-            days: []
+            days: [],
+            achievements: .empty
         )
     }
 }
