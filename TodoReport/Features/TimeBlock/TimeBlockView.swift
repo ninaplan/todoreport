@@ -11,6 +11,9 @@ struct TimeBlockView: View {
     /// 지금 스크롤 위치·보이는 높이 (핀치 기준점, 「하루 한눈에 보기」용)
     @State private var scrollOffsetY: CGFloat = 0
     @State private var viewportHeight: CGFloat = 0
+    /// 「하루 한눈에 보기」 확인용 (DEBUG 로그) — 스크롤 영역 전체 높이·위·아래 가림
+    @State private var scrollContainerHeight: CGFloat = 0
+    @State private var bottomInset: CGFloat = 0
     /// 위 날짜 바(safeAreaBar)만큼 가려진 높이
     @State private var topInset: CGFloat = 0
     /// 핀치 시작 때 값 (scale, 손가락 사이 지점의 분, 그 지점의 화면 y)
@@ -151,17 +154,21 @@ struct TimeBlockView: View {
         .scrollEdgeEffectStyle(.hard, for: .top)
         // safeAreaBar·scrollEdgeEffectStyle은 ScrollView에 바로 붙어야 날짜행 뒤 블러가 생긴다.
         // 다른 modifier는 반드시 그 뒤에 둘 것.
-        // 묶어 받기: x = 위 가림 높이, y = 보이는 영역 맨 위의 내용 y, height = 가림을 뺀 보이는 높이
+        // 묶어 받기: x = 위 가림 높이, y = 보이는 영역 맨 위의 내용 y, width = 아래 가림 높이(탭 바), height = 가림을 뺀 보이는 높이
         .onScrollGeometryChange(for: CGRect.self) { geometry in
             CGRect(
                 x: geometry.contentInsets.top,
                 y: geometry.contentOffset.y + geometry.contentInsets.top,
-                width: 0,
-                height: geometry.containerSize.height - geometry.contentInsets.top - geometry.contentInsets.bottom
+                width: geometry.contentInsets.bottom,
+                height: geometry.containerSize.height
             )
         } action: { _, value in
             topInset = value.minX
             scrollOffsetY = value.minY
+            bottomInset = value.width
+            scrollContainerHeight = value.height
+            // containerSize는 이미 위(날짜 바)·아래(탭 바) 가림을 뺀 높이 → 그대로가 보이는 높이.
+            // (예전엔 가림을 한 번 더 빼서 530pt가 207pt로 계산 → 「하루 한눈에 보기」가 최솟값에 막혔다. 2026-11-30 실기기 로그로 확인)
             viewportHeight = value.height
         }
         .scrollDisabled(viewModel.isDraggingBlock || isPinching)
@@ -299,9 +306,15 @@ struct TimeBlockView: View {
                 Menu {
                     Section {
                         Button("하루 한눈에 보기") {
+                            #if DEBUG
+                            print("[TimeBlock] 하루 한눈에 보기 — 보이는 높이 \(scrollContainerHeight), 위 가림 \(topInset), 아래 가림 \(bottomInset), 일과 \(viewModel.dayRange.durationMinutes)분, 이전 크기 \(viewModel.pointsPerMinute)")
+                            #endif
                             withAnimation(.easeInOut(duration: 0.25)) {
                                 viewModel.fitDayToHeight(viewportHeight)
                             }
+                            #if DEBUG
+                            print("[TimeBlock] 하루 한눈에 보기 — 새 크기 \(viewModel.pointsPerMinute)")
+                            #endif
                             scroll(toMinute: viewModel.dayRange.startMinute, animated: true)
                         }
                         if !viewModel.isDefaultScale {

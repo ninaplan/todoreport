@@ -6,8 +6,10 @@ enum TimeBlockLayout {
     static let minutesPerDay = 1440
     /// 기본 높이: 1시간 = 66pt. 타임블록 화면은 핀치로 바꾼 값(`TimeBlockViewModel.pointsPerMinute`)을 쓴다
     static let pointsPerMinute: CGFloat = 1.1
-    /// 확대·축소 한계: 1시간 24pt ~ 132pt
-    static let minPointsPerMinute: CGFloat = 0.4
+    /// 확대·축소 한계: 1시간 18pt ~ 132pt
+    /// 0.4였을 때 「하루 한눈에 보기」 계산값이 이보다 작으면 여기서 멈춰, 일과 시간이 짧아도 같은 크기 + 아래 빈 공간이 생겼다.
+    /// 0.3이면 세로 화면 아이폰에서 기본 일과 시간(18시간)이 들어간다. 더 낮추면 30분 블록이 9pt 미만이라 쓸모가 없다
+    static let minPointsPerMinute: CGFloat = 0.3
     static let maxPointsPerMinute: CGFloat = 2.2
     static let pointsPerMinuteKey = "timeBlockPointsPerMinute"
 
