@@ -170,6 +170,12 @@ struct TimeBlockView: View {
             // containerSize는 이미 위(날짜 바)·아래(탭 바) 가림을 뺀 높이 → 그대로가 보이는 높이.
             // (예전엔 가림을 한 번 더 빼서 530pt가 207pt로 계산 → 「하루 한눈에 보기」가 최솟값에 막혔다. 2026-11-30 실기기 로그로 확인)
             viewportHeight = value.height
+            viewModel.viewportHeightDidChange(value.height)
+        }
+        // 한눈에 보기 상태에서 일과 시간이 바뀌면 크기를 다시 맞췄으니 맨 위(일과 시작)로
+        .onChange(of: viewModel.dayRange) { _, range in
+            guard viewModel.fitsDay else { return }
+            scroll(toMinute: range.startMinute, animated: true)
         }
         .scrollDisabled(viewModel.isDraggingBlock || isPinching)
         .sensoryFeedback(.error, trigger: viewModel.moveRejectedToken)
@@ -241,6 +247,7 @@ struct TimeBlockView: View {
                 let range = viewModel.dayRange
                 if pinchStart == nil {
                     viewModel.cancelBlockDrags()
+                    viewModel.endFitsDay()
                     let scale = viewModel.pointsPerMinute
                     // 손가락 사이 지점을 날짜 바 아래 보이는 영역 기준으로
                     let viewY = value.startLocation.y - topInset

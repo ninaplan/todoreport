@@ -12,6 +12,8 @@ enum TimeBlockLayout {
     static let minPointsPerMinute: CGFloat = 0.3
     static let maxPointsPerMinute: CGFloat = 2.2
     static let pointsPerMinuteKey = "timeBlockPointsPerMinute"
+    /// 「하루 한눈에 보기」 상태인지 (켜져 있으면 일과 시간·화면 높이가 바뀔 때 다시 맞춘다)
+    static let fitsDayKey = "timeBlockFitsDay"
 
     static func clampPointsPerMinute(_ value: CGFloat) -> CGFloat {
         min(max(value, minPointsPerMinute), maxPointsPerMinute)
