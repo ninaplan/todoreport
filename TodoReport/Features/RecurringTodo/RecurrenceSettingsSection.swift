@@ -5,6 +5,8 @@ struct RecurrenceSettingsSection: View {
     @Binding var recurrenceEndDate: Date?
     @Binding var recurrenceCount: Int?
     @Binding var date: Date?
+    /// 이미 있는 반복이면 그 id (「루틴으로 기록」 지금 값 읽기용). 새로 만들 땐 nil
+    var seriesId: String? = nil
     var scrollToAnchor: ((String) -> Void)? = nil
 
     @State private var showPaywall = false
@@ -48,6 +50,17 @@ struct RecurrenceSettingsSection: View {
                 Text(caption)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
+            }
+
+            if let rule = recurrenceRule, isPro {
+                Toggle(isOn: routineBinding(rule: rule)) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("루틴으로 기록")
+                        Text("리포트에서 지킨 날을 따로 모아 봐")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                }
             }
 
             if recurrenceRule != nil {
@@ -173,6 +186,18 @@ struct RecurrenceSettingsSection: View {
     }
 
     // MARK: - Weekdays
+
+    /// 직접 바꾼 값 → 이미 있는 반복의 값 → 규칙 기본값(매일·평일·주말·매주·격주 = 켜짐)
+    private func routineBinding(rule: RecurrenceRule) -> Binding<Bool> {
+        Binding(
+            get: {
+                RoutineFlagService.shared.pendingFlag
+                    ?? seriesId.flatMap { RoutineFlagService.shared.isRoutine(seriesId: $0) }
+                    ?? rule.isRoutineByDefault
+            },
+            set: { RoutineFlagService.shared.setPending($0) }
+        )
+    }
 
     private var weekdayPicker: some View {
         VStack(alignment: .leading, spacing: 8) {

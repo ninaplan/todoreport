@@ -13,6 +13,8 @@ struct TodoEditFormView: View {
     @Binding var recurrenceCount: Int?
     let categories: [Category]
     var autoFocus: Bool = true
+    /// 이미 있는 반복 할 일이면 그 반복 id (루틴 스위치용)
+    var recurrenceSeriesId: String? = nil
     var scrollToAnchor: ((String) -> Void)? = nil
 
     private var localizedCalendar: Calendar { AppCalendar.localized }
@@ -327,6 +329,7 @@ struct TodoEditFormView: View {
             recurrenceEndDate: $recurrenceEndDate,
             recurrenceCount: $recurrenceCount,
             date: $date,
+            seriesId: recurrenceSeriesId,
             scrollToAnchor: scrollToAnchor
         )
         .onChange(of: showDatePicker) { _, shown in

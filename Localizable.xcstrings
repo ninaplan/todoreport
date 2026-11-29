@@ -7218,6 +7218,26 @@
           }
         }
       }
+    },
+    "루틴으로 기록" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track as Routine"
+          }
+        }
+      }
+    },
+    "리포트에서 지킨 날을 따로 모아 봐" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See the days you kept it in Reports"
+          }
+        }
+      }
     }
   },
   "version" : "1.2"

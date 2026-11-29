@@ -72,6 +72,7 @@ struct QuickCaptureView: View {
             }
         }
         .presentationDetents([.large])
+        .onAppear { RoutineFlagService.shared.resetPending() }
     }
 }
 

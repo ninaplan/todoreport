@@ -45,6 +45,7 @@ struct TodoEditSheet: View {
                         recurrenceCount: $draft.recurrenceCount,
                         categories: categories,
                         autoFocus: false,
+                        recurrenceSeriesId: draft.recurrenceId,
                         scrollToAnchor: { id in
                             Task { @MainActor in
                                 try? await Task.sleep(for: .milliseconds(80))
@@ -82,6 +83,7 @@ struct TodoEditSheet: View {
                         if let date = draft.date {
                             TodoScheduledTime.applyingDateChange(to: &saved, newDate: date)
                         }
+                        RoutineFlagService.shared.commitPending(seriesId: draft.recurrenceId)
                         onSave(saved)
                         dismiss()
                     }
@@ -91,5 +93,6 @@ struct TodoEditSheet: View {
             }
         }
         .presentationDetents([.large])
+        .onAppear { RoutineFlagService.shared.resetPending() }
     }
 }

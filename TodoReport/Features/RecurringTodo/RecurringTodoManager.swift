@@ -56,6 +56,7 @@ final class RecurringTodoManager {
             endDate: endDate,
             occurrenceLimit: occurrenceLimit
         )
+        RoutineFlagService.shared.applyPending(to: series)
         context.insert(series)
         try context.save()
 
@@ -390,6 +391,7 @@ final class RecurringTodoManager {
             endDate: todo.recurrenceEndDate,
             occurrenceLimit: todo.recurrenceCount
         )
+        RoutineFlagService.shared.applyPending(to: series)
         context.insert(series)
         return series
     }
