@@ -6998,6 +6998,106 @@
           }
         }
       }
+    },
+    "보기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View"
+          }
+        }
+      }
+    },
+    "고리가 다 찬 날 = 할 일을 다 한 날" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full ring = every to-do done"
+          }
+        }
+      }
+    },
+    "아직 오지 않은 날" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not here yet"
+          }
+        }
+      }
+    },
+    "날짜를 누르면 그날 기록이 보여" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a day to see its record"
+          }
+        }
+      }
+    },
+    "그날 할 일 보기 ›" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See that day’s to-dos ›"
+          }
+        }
+      }
+    },
+    "%@ 없음" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No %@"
+          }
+        }
+      }
+    },
+    "집중 %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Focus %@"
+          }
+        }
+      }
+    },
+    "할 일 없음" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No to-dos"
+          }
+        }
+      }
+    },
+    "완료율 %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completion %@"
+          }
+        }
+      }
+    },
+    "한 달 한눈에 보기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Month at a Glance"
+          }
+        }
+      }
     }
   },
   "version" : "1.2"

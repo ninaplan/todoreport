@@ -28,8 +28,8 @@ struct MonthlyPledgeCard: View {
             } else if let pledge = viewModel.pledge {
                 Button { startEditing() } label: {
                     Text(pledge)
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(.primary)
+                        .font(.body.weight(.medium))  // 카드 제목보다 한 단계 연하게
+                        .foregroundStyle(Color.primary.opacity(0.85))
                         .multilineTextAlignment(.leading)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(Rectangle())
@@ -62,7 +62,7 @@ struct MonthlyPledgeCard: View {
                 viewModel.isCurrentMonth ? LocalizedStringKey("이번 달 다짐을 써 볼래?") : LocalizedStringKey("이 달 다짐을 남겨 볼래?"),
                 text: text
             )
-            .font(.body.weight(.semibold))
+            .font(.body.weight(.medium))
             .focused($isFocused)
             .submitLabel(.done)
             .onSubmit { viewModel.commit() }

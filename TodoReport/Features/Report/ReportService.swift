@@ -38,6 +38,22 @@ struct MonthlyReportData {
     let categoryStats: [CategoryStat]
     let todos: [ReportTodoEntry]
     let reviewTimeline: [ReviewTimelineEntry]
+    /// 기분 달력용 날짜별 기록 (1일부터 말일까지)
+    let days: [MonthDayRecord]
+}
+
+/// 월간 기분 달력 한 칸
+struct MonthDayRecord: Identifiable {
+    let date: Date
+    /// 별점 0~5 (0 = 없음)
+    let rating: Int
+    let completed: Int
+    let total: Int
+    /// 하루 리뷰 첫 줄 (없으면 nil)
+    let reviewFirstLine: String?
+
+    var id: Date { date }
+    var completionRate: Double { total == 0 ? 0 : Double(completed) / Double(total) }
 }
 
 struct DailyRate: Identifiable {
@@ -218,11 +234,29 @@ final class ReportService {
         // 일별 별점 집계 (꺾은선 그래프용)
         let daysInMonth = calendar.range(of: .day, in: .month, for: start)?.count ?? 30
         var dailyRatings: [DailyRatingPoint] = []
+        var days: [MonthDayRecord] = []
         for i in 0..<daysInMonth {
             guard let dayStart = calendar.date(byAdding: .day, value: i, to: start),
                   let dayEnd = calendar.date(byAdding: .day, value: 1, to: dayStart) else { continue }
             let report = reports.first { $0.date >= dayStart && $0.date < dayEnd }
-            dailyRatings.append(DailyRatingPoint(weekday: "\(i + 1)", rating: ratingDouble(report?.dayRatingRaw)))
+            let rating = ratingDouble(report?.dayRatingRaw)
+            dailyRatings.append(DailyRatingPoint(weekday: "\(i + 1)", rating: rating))
+
+            let dayTodos = todos.filter {
+                guard let date = $0.date else { return false }
+                return date >= dayStart && date < dayEnd
+            }
+            let firstLine = report?.review
+                .split(whereSeparator: \.isNewline)
+                .map { $0.trimmingCharacters(in: .whitespaces) }
+                .first { !$0.isEmpty }
+            days.append(MonthDayRecord(
+                date: dayStart,
+                rating: Int(rating.rounded()),
+                completed: dayTodos.filter(\.isCompleted).count,
+                total: dayTodos.count,
+                reviewFirstLine: firstLine
+            ))
         }
 
         let todoEntries = todos
@@ -247,7 +281,8 @@ final class ReportService {
             dailyRatings: dailyRatings,
             categoryStats: buildCategoryStats(todos: todos, categories: categories),
             todos: todoEntries,
-            reviewTimeline: reviewTimeline
+            reviewTimeline: reviewTimeline,
+            days: days
         )
     }
 
@@ -799,7 +834,8 @@ final class ReportService {
         MonthlyReportData(
             period: DateInterval(start: start, end: start),
             completionRate: 0, averageRating: 0, streakDays: 0,
-            weeklyCompletionRates: [], weeklyRatings: [], dailyRatings: [], categoryStats: [], todos: [], reviewTimeline: []
+            weeklyCompletionRates: [], weeklyRatings: [], dailyRatings: [], categoryStats: [], todos: [], reviewTimeline: [],
+            days: []
         )
     }
 }

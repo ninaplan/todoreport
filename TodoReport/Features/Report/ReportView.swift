@@ -223,7 +223,7 @@ struct ReportView: View {
             ReviewTimelineCard(entries: report.reviewTimeline)
         case .notionSave:
             notionSaveButton
-        case .pledge:
+        case .pledge, .moodCalendar:
             EmptyView()  // 월간 전용
         }
     }
@@ -263,6 +263,15 @@ struct ReportView: View {
             )
             // 플래너나 달이 바뀌면 새로 읽어 옴
             .id("\(planner?.id ?? "none")-\(report.period.start.timeIntervalSince1970)")
+        case .moodCalendar:
+            MoodCalendarCard(
+                days: report.days,
+                showsFocus: SubscriptionManager.shared.proDisplayState == .pro
+            ) { day in
+                tabCoordinator.openTodo(on: day)
+            }
+            // 달이 바뀌면 선택·보기 방식 처음으로
+            .id(report.period.start)
         case .summary:
             SummaryCard(
                 completionRate: report.completionRate,
