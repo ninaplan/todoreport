@@ -266,11 +266,14 @@ final class CategoryService {
         await refreshStore()
     }
 
-    func deleteCategory(id: String) async throws {
+    /// - Parameter removeNotionOption: 노션에서 이미 지운 옵션을 따라 지울 때는 false
+    func deleteCategory(id: String, removeNotionOption: Bool = true) async throws {
         let catDesc = FetchDescriptor<CategoryItem>(predicate: #Predicate { $0.id == id })
         guard let item = try context.fetch(catDesc).first else { return }
         let category = item.toCategory()
-        await CategoryNotionSync.shared.onCategoryDeleted(category)
+        if removeNotionOption {
+            await CategoryNotionSync.shared.onCategoryDeleted(category)
+        }
         context.delete(item)
 
         let todoDesc = FetchDescriptor<TodoItem>()

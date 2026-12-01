@@ -51,7 +51,8 @@ struct CategoryView: View {
                 .presentationDragIndicator(.visible)
         }
         .task { await viewModel.fetchCategories() }
-        .alert("카테고리 삭제", isPresented: $viewModel.showDeleteAlert) {
+        // 편집 시트가 떠 있으면 시트 쪽 창만 띄운다 (여기서도 띄우면 iOS가 시트를 닫아 버림)
+        .alert("카테고리 삭제", isPresented: deleteAlertBinding) {
             Button("취소", role: .cancel) { viewModel.cancelDelete() }
             Button("삭제", role: .destructive) {
                 Task { await viewModel.confirmDelete() }
@@ -61,7 +62,7 @@ struct CategoryView: View {
                 Text(viewModel.deleteAlertMessage(for: category))
             }
         }
-        .alert("인터넷 연결이 필요해요", isPresented: $viewModel.showOfflineCategoryAlert) {
+        .alert("인터넷 연결이 필요해요", isPresented: offlineAlertBinding) {
             Button("확인") { viewModel.confirmOfflineCategoryAlert() }
         } message: {
             Text("노션과 연동된 카테고리는 인터넷에 연결된 상태에서 추가하거나 삭제할 수 있어요.")
@@ -73,6 +74,21 @@ struct CategoryView: View {
         } message: {
             Text("이전 세트 색을 쓰던 카테고리만 같은 자리 색으로 바뀌고, 직접 고른 색은 그대로예요.")
         }
+    }
+
+    private var deleteAlertBinding: Binding<Bool> {
+        Binding(
+            get: { viewModel.showDeleteAlert && !viewModel.isSheetPresented },
+            // 창만 닫는다 (버튼 동작보다 먼저 불려도 「삭제」가 쓸 카테고리를 지우지 않게)
+            set: { if !$0 { viewModel.dismissDeleteAlert() } }
+        )
+    }
+
+    private var offlineAlertBinding: Binding<Bool> {
+        Binding(
+            get: { viewModel.showOfflineCategoryAlert && !viewModel.isSheetPresented },
+            set: { if !$0 { viewModel.confirmOfflineCategoryAlert() } }
+        )
     }
 
     private var recolorAlertBinding: Binding<Bool> {

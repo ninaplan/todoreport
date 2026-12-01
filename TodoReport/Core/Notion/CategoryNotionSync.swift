@@ -167,10 +167,15 @@ final class CategoryNotionSync {
 
         let notionOptions = await fetchNotionOptions(planner: planner)
 
+        guard !notionOptions.isEmpty else { return }
+
+        let removedCount = await removeCategoriesDeletedInNotion(
+            notionOptions: notionOptions,
+            plannerId: plannerId
+        )
+
         let all = (try? context.fetch(FetchDescriptor<CategoryItem>())) ?? []
         let plannerItems = all.filter { $0.plannerId == plannerId }
-
-        guard !notionOptions.isEmpty else { return }
 
         let renamedCount = reconcileLinkedCategoryNames(
             notionOptions: notionOptions,
@@ -231,13 +236,70 @@ final class CategoryNotionSync {
             usedOptionIds.insert(option.id)
         }
 
-        guard linkedCount > 0 || renamedCount > 0 || !toImport.isEmpty else { return }
+        guard linkedCount > 0 || renamedCount > 0 || !toImport.isEmpty else {
+            if removedCount > 0 { await CategoryService.shared.refresh() }
+            return
+        }
         try? context.save()
         await CategoryService.shared.refresh()
         AppLogger.shared.info(
             "CategoryNotionSync",
             "카테고리 동기화 - rename \(renamedCount)개, 병합 \(linkedCount)개, 노션 신규 \(toImport.count)개 planner=\(plannerId)"
         )
+    }
+
+    // MARK: - 노션에서 지운 옵션
+
+    /// 노션 옵션에 연결돼 있었는데 노션에서 사라진 카테고리를 앱에서도 지운다.
+    /// 남겨 두면 그 카테고리를 쓴 할 일이 올라갈 때 노션이 옵션을 다시 만들기 때문.
+    /// 노션에 연결된 적 없는 카테고리와 보관한 카테고리는 건드리지 않는다.
+    private func removeCategoriesDeletedInNotion(
+        notionOptions: [NotionCategoryOption],
+        plannerId: String
+    ) async -> Int {
+        let all = (try? context.fetch(FetchDescriptor<CategoryItem>())) ?? []
+        let linked = all.filter {
+            $0.plannerId == plannerId
+                && $0.statusRaw == CategoryStatus.active.rawValue
+                && $0.isLinkedToNotion
+        }
+        guard !linked.isEmpty else { return 0 }
+
+        let optionIds = Set(notionOptions.map(\.id))
+        let optionNames = Set(notionOptions.map { $0.name.trimmingCharacters(in: .whitespaces) })
+
+        let missing = linked.filter { item in
+            if let optionId = item.notionOptionId, !optionId.hasPrefix("name:") {
+                return !optionIds.contains(optionId)
+            }
+            let name = (item.notionOptionName ?? item.name).trimmingCharacters(in: .whitespaces)
+            return !optionNames.contains(name)
+        }
+        guard !missing.isEmpty else { return 0 }
+
+        // 연결된 게 여럿인데 전부 없으면 다른 DB·속성을 읽은 것일 수 있음 → 지우지 않음
+        if linked.count >= 2 && missing.count == linked.count {
+            AppLogger.shared.warn(
+                "CategoryNotionSync",
+                "노션 삭제 반영 건너뜀 - 연결된 \(linked.count)개가 모두 노션에 없음 planner=\(plannerId)"
+            )
+            return 0
+        }
+
+        var removed = 0
+        for item in missing {
+            do {
+                try await CategoryService.shared.deleteCategory(id: item.id, removeNotionOption: false)
+                removed += 1
+            } catch {
+                AppLogger.shared.warn("CategoryNotionSync", "노션 삭제 반영 실패 - \(error.localizedDescription)")
+            }
+        }
+        AppLogger.shared.info(
+            "CategoryNotionSync",
+            "노션에서 지운 카테고리 \(removed)개 앱에서도 삭제 planner=\(plannerId)"
+        )
+        return removed
     }
 
     // MARK: - Todo sync
