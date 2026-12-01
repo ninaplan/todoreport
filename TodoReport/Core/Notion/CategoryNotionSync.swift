@@ -29,6 +29,11 @@ final class CategoryNotionSync {
 
     private var context: ModelContext { PersistenceController.shared.context }
     @ObservationIgnored private var cachedNotionOptionsByPlannerId: [String: [NotionCategoryOption]] = [:]
+    /// 앱에서 노션 옵션을 만들고 연결한 시각 (카테고리 id → 시각, 앱이 켜져 있는 동안만).
+    /// 옵션을 만든 직후엔 백엔드 캐시·노션 반영이 늦어 옛 목록이 올 수 있어서,
+    /// 이 시간 안에는 「노션에서 지워졌다」고 보지 않는다
+    @ObservationIgnored private var recentlyLinkedAt: [String: Date] = [:]
+    private static let recentLinkGracePeriod: TimeInterval = 5 * 60
 
     // MARK: - Mode
 
@@ -268,7 +273,12 @@ final class CategoryNotionSync {
         let optionIds = Set(notionOptions.map(\.id))
         let optionNames = Set(notionOptions.map { $0.name.trimmingCharacters(in: .whitespaces) })
 
+        let now = Date()
+        recentlyLinkedAt = recentlyLinkedAt.filter { now.timeIntervalSince($0.value) < Self.recentLinkGracePeriod }
+
         let missing = linked.filter { item in
+            // 방금 만든·연결한 카테고리는 옛 목록 때문에 지우지 않게 건너뜀
+            guard recentlyLinkedAt[item.id] == nil else { return false }
             if let optionId = item.notionOptionId, !optionId.hasPrefix("name:") {
                 return !optionIds.contains(optionId)
             }
@@ -619,6 +629,7 @@ final class CategoryNotionSync {
         }
         item.notionOptionId = optionId
         item.notionOptionName = optionName
+        recentlyLinkedAt[categoryId] = Date()
         try? context.save()
         await CategoryService.shared.refresh()
         AppLogger.shared.info(
