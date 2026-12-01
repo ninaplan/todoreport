@@ -377,7 +377,7 @@ enum ReportSummaryBuilder {
         calendar.minimumDaysInFirstWeek = 4
         let middle = calendar.date(byAdding: .day, value: 3, to: calendar.startOfDay(for: start)) ?? start
         let week = calendar.component(.weekOfMonth, from: middle)
-        let month = middle.formatted(.dateTime.year().month(.wide))
+        let month = middle.formatted(.dateTime.year().month(.abbreviated))
         return String(localized: "\(month) \(week)주")
     }
 

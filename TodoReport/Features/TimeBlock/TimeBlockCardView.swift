@@ -35,6 +35,8 @@ struct TimeBlockCardView: View {
     @State private var isMoveGestureActive = false
     /// 모서리 손잡이를 끄는 중. 끝 신호(onEnded) 없이 취소돼도(예: 두 손가락 핀치) 자동으로 false가 된다
     @GestureState private var isResizeGestureActive = false
+    /// 지금 고른 모양에 메모가 보이는지 (보이면 위쪽 정렬)
+    @State private var isMemoShown = false
 
     private static let cornerRadius: CGFloat = 12
     private static let moveLongPressDuration: Double = 0.3
@@ -77,47 +79,13 @@ struct TimeBlockCardView: View {
         max(CGFloat(durationMinutes) * pointsPerMinute - TimeBlockLayout.blockGap, 2)
     }
 
-    /// 크기 기준은 분이 아니라 실제 높이 (확대·축소해도 글자가 넘치지 않게).
-    /// 보통 모양(위아래 여백 8)은 약 40pt가 필요해서, 그보다 낮으면 여백을 줄인 작은 모양으로 (기본 크기에서 40분 미만)
-    private var isCompact: Bool { height < 40 }
-    /// 많이 줄여서 글자가 안 들어가면 색만 보여준다
-    private var isTiny: Bool { height < 15 }
-    /// 체크 원 크기 (짧은 블록은 작게 — 「하루 한눈에 보기」처럼 줄였을 때 제목이 잘리지 않게)
-    private var checkSide: CGFloat { isCompact ? 14 : 20 }
-    /// 위아래 여백. 보통은 8, 두 줄이 빠듯한 높이(60pt 미만, 기본 크기에서 50분대)만 6 → 50분 블록도 두 줄이 들어간다.
-    /// 작은 모양이 아주 낮으면(24pt 미만) 여백 없이 → 약 16pt만 있어도 제목이 보인다
-    private var verticalPadding: CGFloat {
-        if isCompact { return height >= 24 ? 2 : 0 }
-        return height < 60 ? 6 : 8
-    }
+    /// 체크 원 크기: 보통 모양 20, 작은 모양 14 (작은 블록에서 제목이 잘리지 않게)
+    private static let normalCheckSide: CGFloat = 20
+    private static let compactCheckSide: CGFloat = 14
     /// 둘째 줄을 제목 글자와 맞추는 들여쓰기 = 체크 원 칸(side + 8) - 왼쪽 당김(4) + 간격(6)
-    private var titleLeadingInset: CGFloat { checkSide + 10 }
-    /// 둘째 줄(길이·진행 중)은 보통 모양에서만. 실제로 들어갈지는 `ViewThatFits`가 고른다
-    /// (숫자 기준만 쓰면 50분 블록처럼 기준은 넘는데 실제 높이가 모자라 잘렸다)
-    private var showsDetailRow: Bool { !isCompact }
-
-    /// 메모 줄 수 (0이면 안 보임). 제목·길이 줄(약 62pt)을 먼저 채우고 남는 높이만큼 (1줄 ≈ 16pt, 최대 3줄)
-    /// 기본 크기에서 1시간 20분부터 1줄
-    private var memoLineLimit: Int {
-        guard isInteractive || entry.memo != nil else { return 0 }
-        // 제목·길이 줄 + 위 여백(메모 블록은 12)·아래 여백 8 + 메모 앞 간격 8 ≈ 69pt, 메모 1줄 ≈ 18pt
-        let spare = height - 69
-        guard spare >= 18 else { return 0 }
-        return min(Int(spare / 18), 3)
-    }
-
-    private var showsMemo: Bool { memoLineLimit > 0 }
-
-    /// 위쪽 여백. 위쪽 정렬(메모 블록)일 때만 12로 넉넉하게. 가운데 정렬 블록은 위아래 같게 둬야 가운데가 맞는다
-    private var topPadding: CGFloat {
-        showsMemo ? 12 : verticalPadding
-    }
-
-    /// 메모 줄이 없는 블록은 세로 가운데 (위아래 균형).
-    /// 메모가 보이는 긴 블록은 위쪽 정렬 → 제목이 레일의 시작 점·시작 시각과 가까이 있다
-    private var contentAlignment: Alignment {
-        showsMemo ? .topLeading : .leading
-    }
+    private static let detailLeadingInset: CGFloat = normalCheckSide + 10
+    /// 메모 블록의 위 여백 (위쪽 정렬이라 조금 넉넉하게)
+    private static let memoTopPadding: CGFloat = 12
 
     private var memoText: String? {
         guard let memo = entry.memo?.trimmingCharacters(in: .whitespacesAndNewlines), !memo.isEmpty else { return nil }
@@ -139,13 +107,18 @@ struct TimeBlockCardView: View {
             .formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
     }
 
-    private var remainingText: String? {
+    /// 진행 중이면 남은 시간 (예: 50분)
+    private var remainingDuration: String? {
         guard isCurrent else { return nil }
         let end = TimeBlockLayout.date(day: entry.block.day, minute: displayEndMinute)
         let minutes = max(Int(ceil(end.timeIntervalSince(now) / 60)), 1)
-        let remaining = Duration.seconds(minutes * 60)
+        return Duration.seconds(minutes * 60)
             .formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
-        return String(localized: "진행 중 · \(remaining) 남음")
+    }
+
+    private var remainingText: String? {
+        guard let remainingDuration else { return nil }
+        return String(localized: "진행 중 · \(remainingDuration) 남음")
     }
 
     // MARK: - Body
@@ -161,32 +134,39 @@ struct TimeBlockCardView: View {
         .sensoryFeedback(.impact(weight: .medium), trigger: moveFeedbackTrigger)
     }
 
+    /// 보여 줄 모양은 숫자 기준 없이, 위에서부터 **실제로 들어가는 첫 번째**를 고른다 (ViewThatFits).
+    /// → 폰 크기·확대 축소·글자 크기 설정이 달라도 잘리지 않는다. (예전엔 54pt·40pt·15pt 같은 숫자 기준이 실제 글자 높이와 어긋나 잘렸다)
+    /// 1. 제목 + 길이 줄 + 메모(3 → 2 → 1줄)  2. 제목 + 길이 줄  3. 제목(보통)  4. 제목(작은 모양)  5. 색만
     private var card: some View {
-        Group {
-            if isTiny {
-                Color.clear
-            } else if showsDetailRow {
-                // 들어가는 것 중 첫 번째: 메모까지 → 둘째 줄까지 → 제목만 (글자 크기 설정이 커도 잘리지 않게)
-                ViewThatFits(in: .vertical) {
-                    detailContent(showsMemo: showsMemo)
-                    if showsMemo {
-                        detailContent(showsMemo: false)
-                    }
-                    headerRow
-                }
-            } else {
-                headerRow
+        ViewThatFits(in: .vertical) {
+            if memoText != nil {
+                memoLayout(lineLimit: 3)
+                memoLayout(lineLimit: 2)
+                memoLayout(lineLimit: 1)
+            } else if isInteractive {
+                memoLayout(lineLimit: 1)
+            }
+            detailLayout(verticalPadding: 8)
+            detailLayout(verticalPadding: 6)
+            titleLayout(compact: false, verticalPadding: 8)
+            titleLayout(compact: false, verticalPadding: 4)
+            titleLayout(compact: true, verticalPadding: 2)
+            titleLayout(compact: true, verticalPadding: 0)
+            // 작은 글씨 한 줄도 안 들어가면 색만 (아무것도 안 들어가면 마지막 것을 쓴다)
+            Color.clear
+        }
+        // 메모가 보이면 위쪽 정렬(제목이 레일의 시작 점·시작 시각 가까이), 아니면 세로 가운데.
+        // 고른 모양이 알려 주면 부드럽게 옮긴다 (메모가 들어갈 만큼 커진 순간엔 내용이 블록을 거의 채워 위치 차이가 작다)
+        .onPreferenceChange(TimeBlockCardMemoShownKey.self) { shown in
+            guard shown != isMemoShown else { return }
+            withAnimation(.easeInOut(duration: 0.25)) {
+                isMemoShown = shown
             }
         }
-        .padding(.horizontal, 10)
-        .padding(.top, topPadding)
-        .padding(.bottom, verticalPadding)
         // minHeight 0: 내용이 카드보다 커도 카드(배경)가 블록 높이를 넘지 않게 → 위아래 틈을 덮지 않는다.
         // (최소값을 안 주면 내용 크기만큼 커져서 위아래로 삐져나왔다)
-        .frame(maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: contentAlignment)
+        .frame(maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: isMemoShown ? .topLeading : .leading)
         .clipped()
-        // 메모 줄이 생기거나 사라질 때(핀치 확대·축소) 가운데 ↔ 위쪽 정렬이 튀지 않고 부드럽게 옮겨 가게
-        .animation(.easeInOut(duration: 0.25), value: showsMemo)
         .background { cardBackground }
         .overlay(alignment: .bottomTrailing) {
             // 너무 작으면 손잡이 숨김
@@ -236,19 +216,49 @@ struct TimeBlockCardView: View {
         }
     }
 
-    private func detailContent(showsMemo: Bool) -> some View {
+    // MARK: - 모양
+
+    /// 1. 제목 + 길이 줄 + 메모 (메모가 없으면 「+ 메모 추가」)
+    private func memoLayout(lineLimit: Int) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            headerRow
-            secondRow(showsMemo: showsMemo)
-                .padding(.leading, titleLeadingInset)
+            headerRow(compact: false)
+            // 길이 줄과 메모 줄 사이 8pt (4pt는 붙어 보였음)
+            VStack(alignment: .leading, spacing: 8) {
+                durationRow
+                memoArea(lineLimit: lineLimit)
+            }
+            .padding(.leading, Self.detailLeadingInset)
         }
+        .padding(.horizontal, 10)
+        .padding(.top, Self.memoTopPadding)
+        .padding(.bottom, 8)
+        .preference(key: TimeBlockCardMemoShownKey.self, value: true)
     }
 
-    private var headerRow: some View {
+    /// 2. 제목 + 길이 줄 (진행 중이면 남은 시간)
+    private func detailLayout(verticalPadding: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            headerRow(compact: false)
+            durationRow
+                .padding(.leading, Self.detailLeadingInset)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, verticalPadding)
+    }
+
+    /// 3·4. 제목 한 줄 (작은 모양 = 작은 글씨·작은 체크 원)
+    private func titleLayout(compact: Bool, verticalPadding: CGFloat) -> some View {
+        headerRow(compact: compact)
+            .padding(.horizontal, 10)
+            .padding(.vertical, verticalPadding)
+    }
+
+    /// 체크 원 · 제목 · 시작 시각. 시작 시각은 항상 보이고(니나 결정), 제목은 넘치면 「…」
+    private func headerRow(compact: Bool) -> some View {
         HStack(spacing: 6) {
-            completionButton
+            completionButton(side: compact ? Self.compactCheckSide : Self.normalCheckSide)
             Text(entry.title)
-                .font(isCompact ? .caption.weight(.semibold) : .subheadline.weight(.semibold))
+                .font(compact ? .caption.weight(.semibold) : .subheadline.weight(.semibold))
                 .strikethrough(status == .completed, color: foreground)
                 .foregroundStyle(foreground)
                 .lineLimit(1)
@@ -262,45 +272,56 @@ struct TimeBlockCardView: View {
         }
     }
 
-    /// 둘째 줄: 길이 (진행 중이면 「진행 중 · N분 남음」 캡슐 + 전체 길이). 셋째 줄부터: 메모 (자리 있을 때, 폭 전체)
-    /// ○ 앱 홍보                   오후 3:00
-    ///   1시간
-    ///   + 메모 추가
-    private func secondRow(showsMemo: Bool) -> some View {
-        // 길이 줄과 메모 줄 사이 8pt (4pt는 붙어 보였음)
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 6) {
-                if let remainingText {
-                    Text(remainingText)
-                        .font(.caption2.weight(.medium))
-                        .foregroundStyle(foreground)
-                        .padding(.horizontal, 7)
-                        .padding(.vertical, 2)
-                        .background(foreground.opacity(0.2), in: Capsule())
-                        .fixedSize()
+    /// 길이 줄. 진행 중이면 남은 시간 캡슐 + 전체 길이(남은 시간만으로는 블록 길이를 모름).
+    /// 좁은 폰·큰 글씨에서 한 줄에 안 들어가면 「진행 중 · 50분 남음」 → 「50분 남음」 → 전체 길이 빼기
+    @ViewBuilder
+    private var durationRow: some View {
+        if let remainingDuration {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 6) {
+                    remainingCapsule(String(localized: "진행 중 · \(remainingDuration) 남음"))
+                    durationLabel
                 }
-                // 진행 중에도 전체 길이를 함께 (남은 시간만으로는 블록 길이를 모름)
-                Text(durationText)
-                    .font(.caption)
-                    .foregroundStyle(secondaryForeground)
-                    .lineLimit(1)
+                HStack(spacing: 6) {
+                    remainingCapsule(String(localized: "\(remainingDuration) 남음"))
+                    durationLabel
+                }
+                remainingCapsule(String(localized: "\(remainingDuration) 남음"))
             }
-            if showsMemo {
-                memoArea
-            }
+        } else {
+            durationLabel
         }
     }
+
+    private func remainingCapsule(_ text: String) -> some View {
+        Text(text)
+            .font(.caption2.weight(.medium))
+            .foregroundStyle(foreground)
+            .padding(.horizontal, 7)
+            .padding(.vertical, 2)
+            .background(foreground.opacity(0.2), in: Capsule())
+            .fixedSize()
+    }
+
+    private var durationLabel: some View {
+        Text(durationText)
+            .font(.caption)
+            .foregroundStyle(secondaryForeground)
+            .lineLimit(1)
+            .fixedSize()
+    }
+
 
     /// 메모 부분은 따로 누르는 버튼 → 블록 탭(빈 팝업)과 달리 팝업의 메모 칸에 커서를 둔 채로 연다.
     /// 안쪽 Button이 탭을 먼저 받고, 바깥 onTapGesture는 나머지 영역에서만 동작한다.
     @ViewBuilder
-    private var memoArea: some View {
+    private func memoArea(lineLimit: Int) -> some View {
         if let memoText {
             Button(action: openMemo) {
                 Text(memoText)
                     .font(.footnote)
                     .foregroundStyle(secondaryForeground)
-                    .lineLimit(memoLineLimit)
+                    .lineLimit(lineLimit)
                     .truncationMode(.tail)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -327,9 +348,8 @@ struct TimeBlockCardView: View {
     }
 
     /// 완료 체크 원 (투두 탭과 같은 모양)
-    private var completionButton: some View {
+    private func completionButton(side: CGFloat) -> some View {
         let isDone = status == .completed
-        let side = checkSide
         let tint: Color = isCurrent ? foreground : (categoryColor ?? AppTheme.shared.accent)
         return Button {
             guard isInteractive else { return }
