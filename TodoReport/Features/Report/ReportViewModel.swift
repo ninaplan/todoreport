@@ -632,8 +632,8 @@ final class ReportViewModel {
         let endDate = calendar.date(byAdding: .day, value: -1, to: interval.end) ?? interval.end
         let formatter = DateIntervalFormatter()
         formatter.locale = .autoupdatingCurrent
-        formatter.dateStyle = .long
-        formatter.timeStyle = .none
+        // 영어는 월 이름을 줄여 씀(Nov 23 – 29, 2026). 한국어는 MMM도 「11월」이라 그대로
+        formatter.dateTemplate = "yMMMd"
         return formatter.string(from: interval.start, to: endDate)
     }
 

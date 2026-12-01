@@ -15,10 +15,6 @@ struct TimeBlockSuggestionCardView: View {
         max(CGFloat(endMinute - suggestion.startMinute) * pointsPerMinute - TimeBlockLayout.blockGap, 2)
     }
 
-    /// 블록 카드와 같은 기준: 40pt 미만은 여백을 줄인 작은 모양, 15pt 미만은 테두리만
-    private var isCompact: Bool { height < 40 }
-    private var isTiny: Bool { height < 15 }
-
     private var startText: String {
         TimeBlockLayout.date(day: day, minute: suggestion.startMinute)
             .formatted(date: .omitted, time: .shortened)
@@ -27,8 +23,9 @@ struct TimeBlockSuggestionCardView: View {
     var body: some View {
         Button(action: onTap) {
             content
-                .frame(maxWidth: .infinity, minHeight: 0, alignment: .topLeading)
-                .frame(height: height, alignment: .topLeading)
+                // 세로 가운데 (메모 없는 블록 카드와 같게)
+                .frame(maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .leading)
+                .frame(height: height)
                 .background {
                     RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
                         .fill(Color(.secondarySystemGroupedBackground).opacity(0.45))
@@ -46,30 +43,35 @@ struct TimeBlockSuggestionCardView: View {
         .accessibilityAddTraits(.isButton)
     }
 
-    @ViewBuilder
+    /// 블록 카드와 같은 규칙: 숫자 기준 없이 실제로 들어가는 첫 번째 모양 (보통 → 작은 모양 → 테두리만)
     private var content: some View {
-        if isTiny {
+        ViewThatFits(in: .vertical) {
+            row(compact: false, verticalPadding: 8)
+            row(compact: false, verticalPadding: 4)
+            row(compact: true, verticalPadding: 2)
+            row(compact: true, verticalPadding: 0)
             Color.clear
-        } else {
-            HStack(spacing: 6) {
-                Image(systemName: "circle.dashed")
-                    .font(.system(size: isCompact ? 12 : 17))
-                    .foregroundStyle(Color(.tertiaryLabel))
-                // 투두 탭 「예정」 줄과 같이 제목 끝에 반복 아이콘 (NBSP로 줄바꿈 방지)
-                Text("\(Text(verbatim: suggestion.title))\u{00A0}\(Text(Image(systemName: "arrow.triangle.2.circlepath")).font(isCompact ? .caption2 : .footnote).baselineOffset(1))")
-                    // 작은 모양은 진짜 블록 카드와 같은 caption (15분 블록에서 잘리지 않게)
-                    .font(isCompact ? .caption : .body)
-                    .foregroundStyle(Color(.secondaryLabel))
-                    .lineLimit(1)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Text(startText)
-                    .font(isCompact ? .caption2 : .caption)
-                    .foregroundStyle(Color(.tertiaryLabel))
-                    .monospacedDigit()
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, isCompact ? 2 : 8)
-            .frame(maxHeight: isCompact ? .infinity : nil, alignment: .center)
         }
+    }
+
+    private func row(compact: Bool, verticalPadding: CGFloat) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: "circle.dashed")
+                .font(.system(size: compact ? 12 : 17))
+                .foregroundStyle(Color(.tertiaryLabel))
+            // 투두 탭 「예정」 줄과 같이 제목 끝에 반복 아이콘 (NBSP로 줄바꿈 방지)
+            Text("\(Text(verbatim: suggestion.title))\u{00A0}\(Text(Image(systemName: "arrow.triangle.2.circlepath")).font(compact ? .caption2 : .footnote).baselineOffset(1))")
+                // 작은 모양은 진짜 블록 카드와 같은 caption
+                .font(compact ? .caption : .body)
+                .foregroundStyle(Color(.secondaryLabel))
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Text(startText)
+                .font(compact ? .caption2 : .caption)
+                .foregroundStyle(Color(.tertiaryLabel))
+                .monospacedDigit()
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, verticalPadding)
     }
 }
