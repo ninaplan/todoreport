@@ -19,7 +19,9 @@ struct MoodCalendarCard: View {
     private var ratingStyle: RatingStyle { .current }
     private var ratingName: String { RatingLabel.title(RatingLabel.current) }
     /// 칸 색 = 포인트 컬러 (별점 아이콘 색이 아니라 앱 색으로 통일, 니나 결정 2026-11-28)
-    private var moodColor: Color { AppTheme.shared.accent }
+    /// 별점 칸·완료율 고리 색: 사용자가 고른 리포트 색 (없으면 포인트 컬러)
+    private var moodColor: Color { ReportColorStore.shared.color(.mood) }
+    private var completionColor: Color { ReportColorStore.shared.color(.completion) }
 
     /// 칸 크기 (2026-11-28 44 → 32: 달력이 화면을 너무 차지해서)
     private static let cellHeight: CGFloat = 38
@@ -27,6 +29,9 @@ struct MoodCalendarCard: View {
     private static let cellCorner: CGFloat = 10
     private static let ringSize: CGFloat = 34
     private static let ringWidth: CGFloat = 3.5
+    /// 오른쪽 아래 완료율 색 고르기 고리
+    private static let legendRingSize: CGFloat = 14
+    private static let legendRingWidth: CGFloat = 3
     private static let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: 7)
 
     init(days: [MonthDayRecord], showsFocus: Bool, onOpenDay: @escaping (Date) -> Void) {
@@ -198,7 +203,7 @@ struct MoodCalendarCard: View {
         ZStack {
             if isSelected {
                 Circle()
-                    .fill(AppTheme.shared.accent.opacity(0.15))
+                    .fill(Color(.systemGray5))
             }
             Circle()
                 .strokeBorder(
@@ -209,7 +214,7 @@ struct MoodCalendarCard: View {
                 Circle()
                     .inset(by: Self.ringWidth / 2)
                     .trim(from: 0, to: day.completionRate)
-                    .stroke(AppTheme.shared.accent, style: StrokeStyle(lineWidth: Self.ringWidth, lineCap: .round))
+                    .stroke(completionColor, style: StrokeStyle(lineWidth: Self.ringWidth, lineCap: .round))
                     .rotationEffect(.degrees(-90))
             }
         }
@@ -234,25 +239,34 @@ struct MoodCalendarCard: View {
     private var legend: some View {
         switch mode {
         case .mood:
-            HStack(spacing: 4) {
+            HStack {
                 Spacer()
-                Text(verbatim: "1")
-                ForEach(1...5, id: \.self) { level in
-                    RoundedRectangle(cornerRadius: 3, style: .continuous)
-                        .fill(moodFill(level))
-                        .frame(width: 12, height: 12)
+                // 탭 → 별점 칸 색 고르기
+                ReportColorButton(kind: .mood) {
+                    HStack(spacing: 4) {
+                        Text(verbatim: "1")
+                        ForEach(1...5, id: \.self) { level in
+                            RoundedRectangle(cornerRadius: 3, style: .continuous)
+                                .fill(moodFill(level))
+                                .frame(width: 12, height: 12)
+                        }
+                        Text(verbatim: "5")
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .frame(minHeight: 28)
                 }
-                Text(verbatim: "5")
             }
-            .font(.caption)
-            .foregroundStyle(.secondary)
-            .accessibilityHidden(true)
         case .completion:
             HStack {
                 Spacer()
-                Text("고리가 다 찬 날 = 할 일을 다 한 날")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                // 탭 → 완료율 고리 색 고르기 (예전 「고리가 다 찬 날」 문구 자리)
+                ReportColorButton(kind: .completion) {
+                    Circle()
+                        .strokeBorder(completionColor, lineWidth: Self.legendRingWidth)
+                        .frame(width: Self.legendRingSize, height: Self.legendRingSize)
+                        .frame(minWidth: 28, minHeight: 28)
+                }
             }
         }
     }
@@ -282,7 +296,7 @@ struct MoodCalendarCard: View {
                             .font(.footnote.weight(.semibold))
                     }
                     .buttonStyle(.plain)
-                    .foregroundStyle(AppTheme.shared.accent)
+                    .foregroundStyle(.secondary)
                     .padding(.top, 2)
                 }
             }

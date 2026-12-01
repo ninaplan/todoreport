@@ -369,9 +369,9 @@ struct ReportView: View {
         } label: {
             Label("리포트 내보내기", systemImage: "square.and.arrow.up")
                 .font(.body.weight(.semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(Color(.systemBackground))
                 .frame(maxWidth: .infinity, minHeight: 50)
-                .background(AppTheme.shared.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .background(Color.primary, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
         .buttonStyle(.plain)
     }
@@ -953,7 +953,7 @@ private struct ReviewTimelineCard: View {
                         }
                     }
                         .font(.caption)
-                        .foregroundStyle(AppTheme.shared.accent)
+                        .foregroundStyle(.secondary)
                 }
                 Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
                     .font(.caption.weight(.medium))
@@ -1068,7 +1068,7 @@ private struct ReviewTimelineRow: View {
                             }
                         }
                         .font(.caption)
-                        .foregroundStyle(AppTheme.shared.accent)
+                        .foregroundStyle(.secondary)
                         Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
                             .font(.caption.weight(.medium))
                             .foregroundStyle(Color(.tertiaryLabel))

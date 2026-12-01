@@ -34,6 +34,16 @@
         }
       }
     },
+    "%@ 색" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Color"
+          }
+        }
+      }
+    },
     "'%@' 날짜를 원래대로 되돌릴까요?" : {
       "localizations" : {
         "en" : {
@@ -801,6 +811,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "+%lld"
+          }
+        }
+      }
+    },
+    "기본으로 되돌리기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset to Default"
+          }
+        }
+      }
+    },
+    "루틴 색" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Routine Color"
+          }
+        }
+      }
+    },
+    "색 바꾸기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change color"
+          }
+        }
+      }
+    },
+    "완료율 색" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completion Color"
           }
         }
       }

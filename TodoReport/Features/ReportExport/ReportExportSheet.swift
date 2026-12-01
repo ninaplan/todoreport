@@ -426,9 +426,9 @@ struct ReportExportSheet: View {
                     } label: {
                         Label(saveButtonTitle, systemImage: "square.and.arrow.up")
                             .font(.body.weight(.bold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(Color(.systemBackground))
                             .frame(maxWidth: .infinity, minHeight: 50)
-                            .background(accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            .background(Color.primary, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                             .opacity(stylesToExport.isEmpty ? 0.35 : 1)
                     }
                     .buttonStyle(.plain)

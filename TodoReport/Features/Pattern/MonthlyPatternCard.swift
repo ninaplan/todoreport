@@ -63,41 +63,77 @@ struct MonthlyPatternCard: View {
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(accent)
             }
-            HStack(alignment: .bottom, spacing: 8) {
-                ForEach(pattern.weekdays) { day in
+            // 다이어리 주간 칸: 요일 + 완료율 숫자 + 별점 아이콘, 1등 칸 숫자엔 형광펜
+            HStack(spacing: 0) {
+                ForEach(Array(pattern.weekdays.enumerated()), id: \.element.id) { index, day in
+                    if index > 0 {
+                        Rectangle()
+                            .fill(WeekBox.innerLineColor)
+                            .frame(width: WeekBox.lineWidth)
+                    }
                     weekdayColumn(day, isBest: day.weekday == pattern.bestWeekday)
                 }
             }
-            .frame(height: 100)
+            .fixedSize(horizontal: false, vertical: true)
+            .overlay {
+                RoundedRectangle(cornerRadius: WeekBox.cornerRadius, style: .continuous)
+                    .strokeBorder(WeekBox.outerLineColor, lineWidth: WeekBox.lineWidth)
+            }
             .accessibilityHidden(true)
-            HStack(spacing: 12) {
-                HStack(spacing: 4) {
-                    RoundedRectangle(cornerRadius: 3).fill(accent.opacity(0.35)).frame(width: 10, height: 10)
-                    Text("완료율")
-                }
-                HStack(spacing: 4) {
-                    RatingSymbol(style: .current, filled: true, size: 12)
-                    Text("\(ratingName)(진할수록 높음)")
-                }
+            HStack(spacing: 4) {
+                RatingSymbol(style: .current, filled: true, size: 12)
+                Text("\(ratingName)(진할수록 높음)")
             }
             .font(.caption2)
             .foregroundStyle(.secondary)
         }
     }
 
+    /// 요일 주간 칸 모양 (숫자만 바꾸면 됨)
+    private enum WeekBox {
+        static let cornerRadius: CGFloat = 12
+        static let lineWidth: CGFloat = 1
+        static let outerLineColor = Color(.systemGray4)
+        static let innerLineColor = Color(.systemGray5)
+        static let verticalPadding: CGFloat = 8
+        /// 1등 숫자 아래 형광펜 색·두께(글자 높이 대비)
+        static let highlighterColor = Color.yellow.opacity(0.45)
+        static let highlighterRatio: CGFloat = 0.5
+    }
+
     private func weekdayColumn(_ day: WeekdayPattern, isBest: Bool) -> some View {
         VStack(spacing: 5) {
-            Spacer(minLength: 0)
-            RoundedRectangle(cornerRadius: 5, style: .continuous)
-                .fill(day.total == 0 ? Color(.systemGray5) : (isBest ? accent : accent.opacity(0.35)))
-                .frame(height: day.total == 0 ? 3 : max(4, 56 * day.rate))
-            // 사용자가 고른 별점 아이콘. 평균 별점이 높을수록 진하게, 기록 없으면 빈 모양(회색)
-            RatingSymbol(style: .current, filled: day.averageRating > 0, size: 15)
-                .opacity(day.averageRating > 0 ? Self.ratingOpacity(day.averageRating) : 1)
             Text(verbatim: Self.shortWeekdayName(day.weekday))
                 .font(.caption.weight(isBest ? .bold : .regular))
                 .foregroundStyle(isBest ? Color.primary : Color.secondary)
+            Group {
+                if day.total == 0 {
+                    Text(verbatim: "–")
+                        .foregroundStyle(.tertiary)
+                } else {
+                    Text(day.rate.formatted(.percent.precision(.fractionLength(0))))
+                        .foregroundStyle(isBest ? Color.primary : Color.primary.opacity(0.75))
+                }
+            }
+            .font(.footnote.weight(isBest ? .bold : .regular).monospacedDigit())
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, 2)
+            .background(alignment: .bottom) {
+                if isBest && day.total > 0 {
+                    GeometryReader { geo in
+                        Rectangle()
+                            .fill(WeekBox.highlighterColor)
+                            .frame(height: geo.size.height * WeekBox.highlighterRatio)
+                            .frame(maxHeight: .infinity, alignment: .bottom)
+                    }
+                }
+            }
+            // 사용자가 고른 별점 아이콘. 평균 별점이 높을수록 진하게, 기록 없으면 빈 모양(회색)
+            RatingSymbol(style: .current, filled: day.averageRating > 0, size: 13)
+                .opacity(day.averageRating > 0 ? Self.ratingOpacity(day.averageRating) : 1)
         }
+        .padding(.vertical, WeekBox.verticalPadding)
         .frame(maxWidth: .infinity)
     }
 

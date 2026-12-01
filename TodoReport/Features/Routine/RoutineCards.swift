@@ -20,7 +20,7 @@ struct RoutineDayMark: View {
         ZStack {
             switch status {
             case .kept:
-                Circle().fill(AppTheme.shared.accent)
+                Circle().fill(ReportColorStore.shared.color(.routine))
             case .missed:
                 Circle().strokeBorder(Color(.systemGray3), lineWidth: max(1.2, size * 0.08))
             case .rest:
@@ -39,14 +39,20 @@ struct RoutineDayMark: View {
 struct RoutineLegend: View {
     var body: some View {
         HStack(spacing: 12) {
-            item(.kept, "지킨 날")
-            item(.missed, "못 지킨 날")
-            item(.rest, "쉬는 날")
-            item(.off, "할 날 아님")
+            // 「지킨 날」 탭 → 루틴 색 고르기 (주간·월간 같은 색)
+            ReportColorButton(kind: .routine) {
+                item(.kept, "지킨 날")
+                    .frame(minHeight: 28)
+            }
+            Group {
+                item(.missed, "못 지킨 날")
+                item(.rest, "쉬는 날")
+                item(.off, "할 날 아님")
+            }
+            .accessibilityHidden(true)
         }
         .font(.caption2)
         .foregroundStyle(.secondary)
-        .accessibilityHidden(true)
     }
 
     private func item(_ status: RoutineDayStatus, _ title: LocalizedStringKey) -> some View {
@@ -145,8 +151,8 @@ struct WeeklyRoutineCard: View {
     let state: RoutineCardState
     let onUpgrade: () -> Void
 
-    static let nameWidth: CGFloat = 76
-    static let markSize: CGFloat = 22
+    static let nameWidth: CGFloat = 104
+    static let markSize: CGFloat = 16
     private var today: Date { Calendar.current.startOfDay(for: .now) }
 
     var body: some View {
@@ -245,8 +251,21 @@ struct MonthlyRoutineCard: View {
 
     private var today: Date { Calendar.current.startOfDay(for: .now) }
     private var accent: Color { AppTheme.shared.accent }
+    /// 지킨 날 칸 색 (사용자가 고른 루틴 색, 없으면 포인트 컬러)
+    private var routineColor: Color { ReportColorStore.shared.color(.routine) }
     /// 연속 기록은 이만큼부터 보여 줌
     private static let minStreakToShow = 3
+    /// 펼친 달력 날짜 원 지름
+    private static let calendarCellSize: CGFloat = 30
+
+    /// 펼친 달력을 감싸는 달력 모양 상자
+    private enum CalendarBox {
+        static let cornerRadius: CGFloat = 14
+        static let lineWidth: CGFloat = 1
+        static let lineColor = Color(.systemGray4)
+        static let headerPadding: CGFloat = 8
+        static let gridPadding: CGFloat = 8
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -344,18 +363,32 @@ struct MonthlyRoutineCard: View {
         let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: 7)
 
         return VStack(spacing: 10) {
-            HStack(spacing: 6) {
-                ForEach(Array(weekdays.enumerated()), id: \.offset) { _, symbol in
-                    Text(symbol).font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity)
+            // 달력 모양 상자: 테두리 + 요일 줄 아래 가로선
+            VStack(spacing: 0) {
+                HStack(spacing: 6) {
+                    ForEach(Array(weekdays.enumerated()), id: \.offset) { _, symbol in
+                        Text(symbol).font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity)
+                    }
                 }
-            }
-            .accessibilityHidden(true)
+                .padding(.vertical, CalendarBox.headerPadding)
+                .padding(.horizontal, CalendarBox.gridPadding)
+                .accessibilityHidden(true)
 
-            LazyVGrid(columns: columns, spacing: 6) {
-                ForEach(0..<leading, id: \.self) { _ in Color.clear.frame(height: 34) }
-                ForEach(stat.days) { day in
-                    calendarCell(day)
+                Rectangle()
+                    .fill(CalendarBox.lineColor)
+                    .frame(height: CalendarBox.lineWidth)
+
+                LazyVGrid(columns: columns, spacing: 6) {
+                    ForEach(0..<leading, id: \.self) { _ in Color.clear.frame(height: Self.calendarCellSize) }
+                    ForEach(stat.days) { day in
+                        calendarCell(day)
+                    }
                 }
+                .padding(CalendarBox.gridPadding)
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: CalendarBox.cornerRadius, style: .continuous)
+                    .strokeBorder(CalendarBox.lineColor, lineWidth: CalendarBox.lineWidth)
             }
 
             if let note = Self.note(for: stat) {
@@ -384,15 +417,14 @@ struct MonthlyRoutineCard: View {
 
     private func calendarCell(_ day: RoutineDay) -> some View {
         let number = Calendar.current.component(.day, from: day.date)
-        let shape = RoundedRectangle(cornerRadius: 9, style: .continuous)
+        let shape = Circle()
         return Text(verbatim: "\(number)")
             .font(.footnote.weight(day.date == today ? .heavy : .semibold))
             .foregroundStyle(cellNumberColor(day.status))
-            .frame(maxWidth: .infinity)
-            .frame(height: 34)
+            .frame(width: Self.calendarCellSize, height: Self.calendarCellSize)
             .background {
                 switch day.status {
-                case .kept: shape.fill(accent)
+                case .kept: shape.fill(routineColor)
                 case .missed: shape.strokeBorder(Color(.systemGray3), lineWidth: 1.5)
                 case .rest: shape.fill(Color(.systemGray6))
                 case .pending, .upcoming: shape.strokeBorder(Color(.systemGray3), style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
@@ -404,12 +436,13 @@ struct MonthlyRoutineCard: View {
                     Circle().fill(Color.primary).frame(width: 4, height: 4).offset(y: 5)
                 }
             }
+            .frame(maxWidth: .infinity)
             .accessibilityHidden(true)
     }
 
     private func cellNumberColor(_ status: RoutineDayStatus) -> Color {
         switch status {
-        case .kept: return .white
+        case .kept: return Color(hex: ReportColorStore.shared.hex(.routine)).readableForeground
         case .missed: return .primary
         case .rest, .pending, .upcoming: return .secondary
         case .off: return Color(.tertiaryLabel)

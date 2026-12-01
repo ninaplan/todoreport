@@ -61,7 +61,7 @@ struct MonthlyDoneCard: View {
                 } label: {
                     Text("모아보기 ›")
                         .font(.footnote.weight(.semibold))
-                        .foregroundStyle(accent)
+                        .foregroundStyle(.secondary)
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
                 }
@@ -82,11 +82,7 @@ struct MonthlyDoneCard: View {
             onOpenDay(day.date)
         } label: {
             HStack(spacing: 12) {
-                Text(verbatim: "\(Calendar.current.component(.day, from: day.date))")
-                    .font(.subheadline.weight(.bold))
-                    .foregroundStyle(.white)
-                    .frame(width: 42, height: 42)
-                    .background(accent, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                BestDayCalendarBadge(day: Calendar.current.component(.day, from: day.date))
                 VStack(alignment: .leading, spacing: 3) {
                     Text("가장 빛난 날")
                         .font(.caption)
@@ -160,7 +156,7 @@ struct MonthlyDoneCard: View {
                         }
                     }
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(accent)
+                    .foregroundStyle(.secondary)
                     .frame(minHeight: 44)
                 }
                 .buttonStyle(.plain)
@@ -181,8 +177,8 @@ struct MonthlyDoneCard: View {
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text("\(entry.postponeCount)번 미루다 끝냄")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(accent)
+                    .font(.footnote)
+                    .foregroundStyle(Color.primary.opacity(0.75))
             }
             .padding(.vertical, 10)
             .contentShape(Rectangle())
@@ -243,5 +239,35 @@ private struct CompletedTodosSheet: View {
                 }
             }
         }
+    }
+}
+
+/// 가장 빛난 날 날짜 표시 — 선으로 그린 작은 달력 모양 (윗줄 + 날짜)
+private struct BestDayCalendarBadge: View {
+    let day: Int
+
+    private enum Layout {
+        static let width: CGFloat = 42
+        static let height: CGFloat = 44
+        static let cornerRadius: CGFloat = 9
+        static let lineWidth: CGFloat = 1.5
+        static let headerHeight: CGFloat = 10
+    }
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: Layout.cornerRadius, style: .continuous)
+        Text(verbatim: "\(day)")
+            .font(.subheadline.weight(.bold))
+            .foregroundStyle(.primary)
+            .padding(.top, Layout.headerHeight)
+            .frame(width: Layout.width, height: Layout.height)
+            .overlay(alignment: .top) {
+                Rectangle()
+                    .fill(Color.primary)
+                    .frame(height: Layout.lineWidth)
+                    .padding(.top, Layout.headerHeight)
+            }
+            .overlay { shape.strokeBorder(Color.primary, lineWidth: Layout.lineWidth) }
+            .accessibilityHidden(true)
     }
 }
