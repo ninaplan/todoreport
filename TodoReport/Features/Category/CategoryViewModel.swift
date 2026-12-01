@@ -314,6 +314,11 @@ final class CategoryViewModel {
         showDeleteAlert = false
     }
 
+    /// 창만 닫음 — 버튼 동작(confirm/cancel)이 정리를 맡는다
+    func dismissDeleteAlert() {
+        showDeleteAlert = false
+    }
+
     func cancelOfflineCategoryAlert() {
         showOfflineCategoryAlert = false
     }
