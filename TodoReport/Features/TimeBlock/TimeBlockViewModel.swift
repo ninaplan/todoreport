@@ -56,6 +56,12 @@ final class TimeBlockViewModel {
     /// 1분 = 몇 pt (두 손가락으로 오므리거나 벌려 바꿈, 기기에 저장). 기본 1.1 = 1시간 66pt
     private(set) var pointsPerMinute: CGFloat
 
+    /// 「하루 한눈에 보기」 상태. 한 번 맞추고 끝나면 일과 시간을 바꿔도 예전 크기가 남아서,
+    /// 상태를 기억해 두고 일과 시간·화면 높이가 바뀌면 다시 맞춘다. 핀치·「기본 크기로」를 하면 풀린다 (기기에 저장)
+    private(set) var fitsDay: Bool
+    /// 마지막으로 받은 보이는 높이 (일과 시간이 바뀔 때 다시 맞추는 데 씀)
+    private var lastViewportHeight: CGFloat = 0
+
     // 오류 알림
     private(set) var showErrorAlert = false
     private(set) var errorMessage = ""
@@ -78,6 +84,7 @@ final class TimeBlockViewModel {
         pointsPerMinute = storedScale > 0
             ? TimeBlockLayout.clampPointsPerMinute(CGFloat(storedScale))
             : TimeBlockLayout.pointsPerMinute
+        fitsDay = defaults.bool(forKey: TimeBlockLayout.fitsDayKey)
         showsCategoryColor = defaults.object(forKey: TimeBlockLayout.showsCategoryColorKey) == nil
             ? true
             : defaults.bool(forKey: TimeBlockLayout.showsCategoryColorKey)
@@ -111,14 +118,44 @@ final class TimeBlockViewModel {
 
     /// 메뉴 「하루 한눈에 보기」: 일과 시간 전체가 화면 높이에 들어가게
     func fitDayToHeight(_ height: CGFloat) {
-        let usable = height - TimeBlockLayout.verticalPadding * 2
+        if height > 0 { lastViewportHeight = height }
+        setFitsDay(true)
+        applyFitToDay()
+    }
+
+    /// 화면 높이가 바뀌었을 때 (처음 열 때·가로로 돌릴 때). 한눈에 보기 상태면 다시 맞춘다
+    func viewportHeightDidChange(_ height: CGFloat) {
+        // 스크롤할 때마다 불려서, 높이가 실제로 바뀐 때만
+        guard height > 0, abs(height - lastViewportHeight) > 0.5 else { return }
+        lastViewportHeight = height
+        guard fitsDay else { return }
+        applyFitToDay()
+    }
+
+    /// 핀치로 직접 크기를 바꾸기 시작하면 한눈에 보기 상태를 푼다 (사용자가 고른 크기를 앱이 바꾸지 않게)
+    func endFitsDay() {
+        setFitsDay(false)
+    }
+
+    private func setFitsDay(_ value: Bool) {
+        guard fitsDay != value else { return }
+        fitsDay = value
+        UserDefaults.standard.set(value, forKey: TimeBlockLayout.fitsDayKey)
+    }
+
+    /// 지금 일과 시간이 마지막 보이는 높이에 들어가게
+    private func applyFitToDay() {
+        let usable = lastViewportHeight - TimeBlockLayout.verticalPadding * 2
         guard usable > 0, dayRange.durationMinutes > 0 else { return }
+        let before = pointsPerMinute
         setPointsPerMinute(usable / CGFloat(dayRange.durationMinutes))
+        guard pointsPerMinute != before else { return }
         commitPointsPerMinute()
     }
 
     /// 메뉴 「기본 크기로」
     func resetPointsPerMinute() {
+        setFitsDay(false)
         setPointsPerMinute(TimeBlockLayout.pointsPerMinute)
         commitPointsPerMinute()
     }
@@ -220,6 +257,7 @@ final class TimeBlockViewModel {
         TimeBlockDayRangeStore.save(range, plannerId: PlannerService.shared.selectedPlanner?.id)
         dayRange = range
         showDayRangeEditor = false
+        if fitsDay { applyFitToDay() }
     }
 
     /// 플래너가 바뀌었을 수 있어 불러올 때마다 확인 (같으면 그대로 → 화면 다시 그리지 않음)
@@ -227,6 +265,7 @@ final class TimeBlockViewModel {
         let range = TimeBlockDayRangeStore.load(plannerId: PlannerService.shared.selectedPlanner?.id)
         guard range != dayRange else { return }
         dayRange = range
+        if fitsDay { applyFitToDay() }
     }
 
     // MARK: - 스냅 단위
