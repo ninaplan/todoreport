@@ -1,6 +1,7 @@
 import Foundation
 
-/// 할 일이 투두 탭·수집함 등 다른 곳에서 바뀌면(`todosDidChange`) 그 할 일의 블록 알림을 다시 맞춘다.
+/// 할 일이 투두 탭·수집함 등 다른 곳에서 바뀌면(`todosDidChange`) 그 할 일의 블록 알림을 다시 맞추고,
+/// 다른 날로 간 할 일의 블록을 정리한다.
 /// 예전엔 타임블록 화면에서 바꿀 때만 맞춰서, 투두 탭에서 미룬 할 일의 블록 알림이 원래 시각에 울렸음
 @MainActor
 final class TimeBlockAlarmRefresher {
@@ -20,14 +21,19 @@ final class TimeBlockAlarmRefresher {
         ) { note in
             let ids = note.userInfo?[TodoChangeNotice.todoIdsKey] as? [String] ?? []
             Task { @MainActor in
+                // 다른 날·수집함으로 간 할 일의 블록은 숨김(5분 뒤 삭제), 돌아왔으면 다시 보이게
+                TimeBlockService.shared.reconcileMovedBlocks(todoIds: ids)
                 TimeBlockService.shared.resyncAlarms(todoIds: ids)
             }
         }
+        // 앱을 새로 켜면 실행 취소 기회가 없으므로, 다른 날로 간 할 일의 블록은 바로 지운다
+        TimeBlockService.shared.reconcileMovedBlocks(deleteUntrackedNow: true)
         TimeBlockService.shared.resyncAllUpcomingAlarms()
     }
 
     /// 다시 앞으로 올 때 (노션에서 받아온 변경 등)
     func refreshAll() {
+        TimeBlockService.shared.reconcileMovedBlocks()
         TimeBlockService.shared.resyncAllUpcomingAlarms()
     }
 }

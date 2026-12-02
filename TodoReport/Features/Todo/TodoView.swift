@@ -950,6 +950,16 @@ private struct TodoViewAlertsModifier: ViewModifier {
             } message: {
                 Text("이 할일만 보낼지, 이후 반복을 모두 해제하고 보낼지 선택해 주세요.")
             }
+            .alert("측정한 시간이 있어요", isPresented: $viewModel.showMeasuredMoveAlert) {
+                Button("그래도 미루기", role: .destructive) {
+                    withAnimation(.easeInOut(duration: 0.3)) {
+                        viewModel.confirmMeasuredMove()
+                    }
+                }
+                Button("취소", role: .cancel) { viewModel.cancelMeasuredMove() }
+            } message: {
+                Text("미루면 이날 블록과 측정 기록(\(viewModel.measuredMoveDurationText))이 지워져요.")
+            }
             .alert("이 할일을 삭제할까요?", isPresented: $viewModel.showEditDeleteAlert) {
                 Button("삭제", role: .destructive) { viewModel.confirmEditDelete() }
                 Button("취소", role: .cancel) { viewModel.cancelEditDelete() }
