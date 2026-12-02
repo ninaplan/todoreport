@@ -436,6 +436,22 @@ struct TimeBlockCardView: View {
         }
     }
 
+    private func checkSide(for size: TitleSize) -> CGFloat {
+        switch size {
+        case .normal: Self.normalCheckSide
+        case .compact: Self.compactCheckSide
+        case .tiny: Self.tinyCheckSide
+        }
+    }
+
+    private func titleFont(for size: TitleSize) -> Font {
+        switch size {
+        case .normal: .subheadline.weight(.semibold)
+        case .compact: .caption.weight(.semibold)
+        case .tiny: .caption2.weight(.semibold)
+        }
+    }
+
     private func liveDotSide(for size: TitleSize) -> CGFloat {
         switch size {
         case .normal: 7
