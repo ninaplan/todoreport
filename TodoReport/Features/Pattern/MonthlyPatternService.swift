@@ -130,6 +130,13 @@ final class MonthlyPatternService {
             guard let date = todo.date else { continue }
             todosByDay[calendar.startOfDay(for: date), default: []].append(todo)
         }
+        // 「미룬 할 일 통계에 포함」을 켠 플래너면 그날 미룬 일도 할 일 수에 넣는다 (못 한 일)
+        var postponedByDay: [Date: Int] = [:]
+        if PostponeStatsSetting.shared.isEnabled(plannerId: plannerId) {
+            for entry in PostponeStatsService.shared.entries(in: start..<end, plannerId: plannerId) {
+                postponedByDay[calendar.startOfDay(for: entry.day), default: 0] += 1
+            }
+        }
         var ratingByDay: [Date: Int] = [:]
         for report in reports {
             let stars = report.dayRatingRaw?.filter { $0 == "⭐" }.count ?? 0
@@ -143,7 +150,7 @@ final class MonthlyPatternService {
             result.append(DayData(
                 date: day,
                 rating: ratingByDay[day] ?? 0,
-                total: dayTodos.count,
+                total: dayTodos.count + (postponedByDay[day] ?? 0),
                 completedTitles: dayTodos.filter(\.isCompleted).map { $0.title.trimmingCharacters(in: .whitespaces) }
             ))
             guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }

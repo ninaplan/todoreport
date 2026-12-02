@@ -19,6 +19,7 @@ enum UserDefaultsKeys {
         StreakCriteria.storageKey,
         "todoHideCompleted",
         "todoShowMemo",
+        PostponeStatsSetting.storageKey,
         notionConnected,
         isNotionConnected,
         "notionContextMigrated",

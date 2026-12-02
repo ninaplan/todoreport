@@ -6,6 +6,41 @@ struct ReportTodoEntry: Identifiable {
     let title: String
     let date: Date
     let isCompleted: Bool
+    /// 「미룬 할 일 통계에 포함」으로 들어온 줄이면 실제 할 일 id. 일반 줄은 nil
+    var postponedTodoId: String? = nil
+    /// 미룬 할 일의 지금 날짜 (수집함이면 nil)
+    var postponedTo: Date? = nil
+
+    var isPostponed: Bool { postponedTodoId != nil }
+    /// 탭했을 때 열 할 일
+    var todoId: String { postponedTodoId ?? id }
+}
+
+/// 리포트 집계 한 줄: 할 일 또는 그날 미룬 일(못 한 일로 셈)
+private struct ReportStatItem {
+    let entry: ReportTodoEntry
+    let categoryId: String?
+
+    var date: Date { entry.date }
+    var isCompleted: Bool { entry.isCompleted }
+
+    init?(todo: TodoItem) {
+        guard let date = todo.date else { return nil }
+        entry = ReportTodoEntry(id: todo.id, title: todo.title, date: date, isCompleted: todo.isCompleted)
+        categoryId = todo.categoryId
+    }
+
+    init(postponed: PostponedStatEntry) {
+        entry = ReportTodoEntry(
+            id: "\(postponed.todoId)#postponed-\(Int(postponed.day.timeIntervalSince1970))",
+            title: postponed.title,
+            date: postponed.day,
+            isCompleted: false,
+            postponedTodoId: postponed.todoId,
+            postponedTo: postponed.currentDate
+        )
+        categoryId = postponed.categoryId
+    }
 }
 
 struct ReviewTimelineEntry: Identifiable {
@@ -184,6 +219,7 @@ final class ReportService {
         )
         let reports = fetchReports(in: start..<end, plannerId: plannerId)
         let categories = fetchCategories(plannerId: plannerId)
+        let statItems = makeStatItems(todos: todos, range: start..<end, plannerId: plannerId)
 
         let today = calendar.startOfDay(for: .now)
         var dailyRates: [DailyRate] = []
@@ -192,10 +228,7 @@ final class ReportService {
         for i in 0..<7 {
             guard let dayStart = calendar.date(byAdding: .day, value: i, to: start),
                   let dayEnd = calendar.date(byAdding: .day, value: 1, to: dayStart) else { continue }
-            let dayTodos = todos.filter {
-                guard let date = $0.date else { return false }
-                return date >= dayStart && date < dayEnd
-            }
+            let dayTodos = statItems.filter { $0.date >= dayStart && $0.date < dayEnd }
             let rate = dayTodos.isEmpty ? 0 : Double(dayTodos.filter { $0.isCompleted }.count) / Double(dayTodos.count)
             // 요일 이름은 실제 날짜로 (예전엔 「월~일」 고정이라 일요일 시작이면 한 칸씩 밀리고 영어에서도 한국어로 나왔음)
             let weekdayLabel = dayStart.formatted(.dateTime.weekday(.abbreviated))
@@ -206,18 +239,13 @@ final class ReportService {
             dailyRatings.append(DailyRatingPoint(weekday: weekdayLabel, rating: ratingValue))
         }
 
-        let avgRate = elapsedCompletionRate(todos, today: today)
+        let avgRate = elapsedCompletionRate(statItems, today: today)
         let ratedDays = dailyRatings.filter { $0.rating > 0 }
         let avgRating = ratedDays.isEmpty ? 0 : ratedDays.map(\.rating).reduce(0, +) / Double(ratedDays.count)
         // 연속 달성은 요약 카드에서 「집중 시간」으로 교체됨 → 365일 스캔 생략 (필드는 호환용으로 0)
         let streak = 0
 
-        let todoEntries = todos
-            .compactMap { item -> ReportTodoEntry? in
-                guard let date = item.date else { return nil }
-                return ReportTodoEntry(id: item.id, title: item.title, date: date, isCompleted: item.isCompleted)
-            }
-            .sorted { $0.date < $1.date }
+        let todoEntries = statItems.map(\.entry).sorted { $0.date < $1.date }
 
         let reviewTimeline = reports
             .filter { !$0.review.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
@@ -231,7 +259,7 @@ final class ReportService {
             streakDays: streak,
             dailyCompletionRates: dailyRates,
             dailyRatings: dailyRatings,
-            categoryStats: buildCategoryStats(todos: todos, categories: categories),
+            categoryStats: buildCategoryStats(todos: statItems, categories: categories),
             todos: todoEntries,
             reviewTimeline: reviewTimeline
         )
@@ -251,6 +279,7 @@ final class ReportService {
         )
         let reports = fetchReports(in: start..<end, plannerId: plannerId)
         let categories = fetchCategories(plannerId: plannerId)
+        let statItems = makeStatItems(todos: todos, range: start..<end, plannerId: plannerId)
 
         // 주차별 집계
         let today = calendar.startOfDay(for: .now)
@@ -264,10 +293,7 @@ final class ReportService {
             let actualEnd = min(weekEnd, end)
             let label = String(localized: "\(weekIndex)주차")
 
-            let weekTodos = todos.filter {
-                guard let date = $0.date else { return false }
-                return date >= weekStart && date < actualEnd
-            }
+            let weekTodos = statItems.filter { $0.date >= weekStart && $0.date < actualEnd }
             let rate = weekTodos.isEmpty ? 0 : Double(weekTodos.filter { $0.isCompleted }.count) / Double(weekTodos.count)
             weeklyRates.append(WeeklyRate(label: label, rate: rate))
 
@@ -282,7 +308,7 @@ final class ReportService {
             weekIndex += 1
         }
 
-        let avgRate = elapsedCompletionRate(todos, today: today)
+        let avgRate = elapsedCompletionRate(statItems, today: today)
         let ratedWeeks = weeklyRatings.filter { $0.rating > 0 }
         let avgRating = ratedWeeks.isEmpty ? 0 : ratedWeeks.map(\.rating).reduce(0, +) / Double(ratedWeeks.count)
         // 연속 달성은 요약 카드에서 「집중 시간」으로 교체됨 → 365일 스캔 생략 (필드는 호환용으로 0)
@@ -299,10 +325,7 @@ final class ReportService {
             let rating = ratingDouble(report?.dayRatingRaw)
             dailyRatings.append(DailyRatingPoint(weekday: "\(i + 1)", rating: rating))
 
-            let dayTodos = todos.filter {
-                guard let date = $0.date else { return false }
-                return date >= dayStart && date < dayEnd
-            }
+            let dayTodos = statItems.filter { $0.date >= dayStart && $0.date < dayEnd }
             let firstLine = report?.review
                 .split(whereSeparator: \.isNewline)
                 .map { $0.trimmingCharacters(in: .whitespaces) }
@@ -316,12 +339,7 @@ final class ReportService {
             ))
         }
 
-        let todoEntries = todos
-            .compactMap { item -> ReportTodoEntry? in
-                guard let date = item.date else { return nil }
-                return ReportTodoEntry(id: item.id, title: item.title, date: date, isCompleted: item.isCompleted)
-            }
-            .sorted { $0.date < $1.date }
+        let todoEntries = statItems.map(\.entry).sorted { $0.date < $1.date }
 
         let reviewTimeline = reports
             .filter { !$0.review.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
@@ -337,7 +355,7 @@ final class ReportService {
             weeklyCompletionRates: weeklyRates,
             weeklyRatings: weeklyRatings,
             dailyRatings: dailyRatings,
-            categoryStats: buildCategoryStats(todos: todos, categories: categories),
+            categoryStats: buildCategoryStats(todos: statItems, categories: categories),
             todos: todoEntries,
             reviewTimeline: reviewTimeline,
             days: days,
@@ -759,12 +777,9 @@ final class ReportService {
     /// 기간 완료율 = 오늘까지 날짜의 할 일 중 끝낸 것 ÷ 전체.
     /// 예전엔 날(주)마다 완료율의 평균이라 할 일 없는 날도 0%로 들어가 숫자가 낮아졌음.
     /// 아직 안 온 날의 할 일은 빼서, 진행 중인 기간에 미리 잡아 둔 할 일이 완료율을 깎지 않게 함.
-    private func elapsedCompletionRate(_ todos: [TodoItem], today: Date) -> Double {
+    private func elapsedCompletionRate(_ todos: [ReportStatItem], today: Date) -> Double {
         guard let tomorrow = calendar.date(byAdding: .day, value: 1, to: today) else { return 0 }
-        let elapsed = todos.filter { item in
-            guard let date = item.date else { return false }
-            return date < tomorrow
-        }
+        let elapsed = todos.filter { $0.date < tomorrow }
         guard !elapsed.isEmpty else { return 0 }
         return Double(elapsed.filter(\.isCompleted).count) / Double(elapsed.count)
     }
@@ -822,7 +837,7 @@ final class ReportService {
 
     // MARK: - 집계 헬퍼
 
-    private func buildCategoryStats(todos: [TodoItem], categories: [CategoryItem]) -> [CategoryStat] {
+    private func buildCategoryStats(todos: [ReportStatItem], categories: [CategoryItem]) -> [CategoryStat] {
         let activeCategoryIds = Set(categories.map(\.id))
         // 설정 순서(sortOrder) 그대로. 할 일이 없는 카테고리도 넣는다 (화면에서 회색 「기록 없음」)
         var stats: [CategoryStat] = categories.map { category in
@@ -865,11 +880,22 @@ final class ReportService {
         return stats
     }
 
-    private func reportTodoEntries(from items: [TodoItem]) -> [ReportTodoEntry] {
-        items.compactMap { item in
-            guard let date = item.date else { return nil }
-            return ReportTodoEntry(id: item.id, title: item.title, date: date, isCompleted: item.isCompleted)
-        }
+    private func reportTodoEntries(from items: [ReportStatItem]) -> [ReportTodoEntry] {
+        items.map(\.entry)
+    }
+
+    /// 할 일 + (「미룬 할 일 통계에 포함」을 켠 플래너면) 그 기간에 미룬 일. 숨긴 카테고리는 뺀다
+    private func makeStatItems(todos: [TodoItem], range: Range<Date>, plannerId: String?) -> [ReportStatItem] {
+        let items = todos.compactMap { ReportStatItem(todo: $0) }
+        guard PostponeStatsSetting.shared.isEnabled(plannerId: plannerId) else { return items }
+        let hiddenIds = hiddenCategoryIds(plannerId: plannerId)
+        let postponed = PostponeStatsService.shared.entries(in: range, plannerId: plannerId)
+            .filter { entry in
+                guard let categoryId = entry.categoryId else { return true }
+                return !hiddenIds.contains(categoryId)
+            }
+            .map { ReportStatItem(postponed: $0) }
+        return items + postponed
     }
 
     private func ratingDouble(_ raw: String?) -> Double {

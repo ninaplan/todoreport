@@ -9220,6 +9220,56 @@
           }
         }
       }
+    },
+    "수집함으로 미룸" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moved to Inbox"
+          }
+        }
+      }
+    },
+    "%@로 미룸" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moved to %@"
+          }
+        }
+      }
+    },
+    "미룬 할 일 통계에 포함" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Include Postponed in Stats"
+          }
+        }
+      }
+    },
+    "「미룬 할 일 통계에 포함」을 켜면 다른 날로 미룬 할 일을 원래 날의 못 한 일로 세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When “Include Postponed in Stats” is on, tasks moved to a later day count as not done on their original day."
+          }
+        }
+      }
+    },
+    "미룬 할 일 통계 포함" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Postponed Tasks in Stats"
+          }
+        }
+      }
     }
   },
   "version" : "1.2"

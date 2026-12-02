@@ -888,6 +888,15 @@ private struct CategoryStatRow: View {
 
 /// 리포트 목록 줄 탭 → 투두 탭 그 날짜로 (원형 보기 `CategoryRingGrid`에서도 사용)
 func openTodoFromRow(_ entry: ReportTodoEntry) {
+    // 미룬 일 줄은 그 할 일이 지금 있는 곳으로 (수집함이면 수집함)
+    if entry.isPostponed {
+        if let current = entry.postponedTo {
+            MainTabCoordinator.shared.openTodo(on: current, highlightTodoId: entry.todoId)
+        } else {
+            MainTabCoordinator.shared.openInbox(highlightTodoId: entry.todoId)
+        }
+        return
+    }
     MainTabCoordinator.shared.openTodo(on: entry.date, highlightTodoId: entry.id)
 }
 
@@ -897,6 +906,17 @@ struct ReportTodoRow: View {
     /// 줄 끝에 날짜 표시 (여러 날이 섞인 목록에서 같은 이름의 반복 할 일 구분)
     var showsDate: Bool = false
     var onOpenTodo: (() -> Void)? = nil
+
+    private var iconName: String {
+        if todo.isPostponed { return "arrow.turn.up.right" }
+        return todo.isCompleted ? "checkmark.circle.fill" : "circle"
+    }
+
+    private var postponedNote: String {
+        guard let target = todo.postponedTo else { return String(localized: "수집함으로 미룸") }
+        let dateText = target.formatted(.dateTime.month(.abbreviated).day())
+        return String(localized: "\(dateText)로 미룸")
+    }
 
     var body: some View {
         if let onOpenTodo {
@@ -912,13 +932,25 @@ struct ReportTodoRow: View {
 
     private var rowContent: some View {
         HStack(spacing: 10) {
-            Image(systemName: todo.isCompleted ? "checkmark.circle.fill" : "circle")
+            Image(systemName: iconName)
                 .font(.system(size: 14))
                 .foregroundStyle(todo.isCompleted ? AppTheme.shared.accent.opacity(0.55) : Color(.tertiaryLabel))
-            Text(todo.title)
-                .font(.subheadline)
-                .foregroundStyle(todo.isCompleted ? Color(.secondaryLabel) : .primary)
-                .strikethrough(todo.isCompleted, color: Color(.secondaryLabel))
+            if todo.isPostponed {
+                // 「미룬 할 일 통계에 포함」으로 들어온 줄: 흐리게 + 어디로 미뤘는지
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(todo.title)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                    Text(verbatim: postponedNote)
+                        .font(.caption)
+                        .foregroundStyle(.tertiary)
+                }
+            } else {
+                Text(todo.title)
+                    .font(.subheadline)
+                    .foregroundStyle(todo.isCompleted ? Color(.secondaryLabel) : .primary)
+                    .strikethrough(todo.isCompleted, color: Color(.secondaryLabel))
+            }
             Spacer()
             if showsDate {
                 Text(verbatim: AppDateFormat.reportTodoRow(todo.date))

@@ -268,6 +268,7 @@ struct PaywallView: View {
                 FreeFeatureChip(label: "나의 패턴", primaryText: primaryText, secondaryText: secondaryText)
                 FreeFeatureChip(label: "실행 취소", primaryText: primaryText, secondaryText: secondaryText)
                 FreeFeatureChip(label: "할 일 순서 바꾸기", primaryText: primaryText, secondaryText: secondaryText)
+                FreeFeatureChip(label: "미룬 할 일 통계 포함", primaryText: primaryText, secondaryText: secondaryText)
             }
         }
         .padding(.top, 20)

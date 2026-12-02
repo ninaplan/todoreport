@@ -44,7 +44,8 @@ final class PersistenceController {
             CategoryItem.self,
             SyncQueueItem.self,
             MonthlyPledgeItem.self,
-            MonthlyInsightSnapshot.self
+            MonthlyInsightSnapshot.self,
+            PostponeRecord.self
         ])
 
         let config: ModelConfiguration

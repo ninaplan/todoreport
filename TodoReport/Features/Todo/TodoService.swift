@@ -695,6 +695,8 @@ final class TodoService {
     /// 뒤 날짜로 옮기면 +1, 바로 직전 미루기 전 날짜로 되돌리면(실행 취소 등) -1.
     private func trackPostpone(_ item: TodoItem, from oldDate: Date?, to newDate: Date?) {
         guard item.recurrenceId == nil, let oldDate, let newDate else { return }
+        // 미룬 날 기록 (통계 「미룬 할 일 통계에 포함」용, 따로 저장)
+        PostponeStatsService.shared.recordDateChange(todoId: item.id, plannerId: item.plannerId, from: oldDate, to: newDate)
         let cal = Calendar.current
         let oldDay = cal.startOfDay(for: oldDate)
         let newDay = cal.startOfDay(for: newDate)

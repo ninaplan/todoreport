@@ -549,6 +549,8 @@ final class PlannerService {
         let snapshotDesc = FetchDescriptor<MonthlyInsightSnapshot>(predicate: #Predicate { $0.plannerId == id })
         for item in (try? context.fetch(snapshotDesc)) ?? [] { context.delete(item) }
 
+        PostponeStatsService.shared.deleteAll(plannerId: id)
+
         let plannerDesc = FetchDescriptor<PlannerItem>(predicate: #Predicate { $0.id == id })
         guard let plannerItem = try context.fetch(plannerDesc).first else { return }
         context.delete(plannerItem)
@@ -556,6 +558,7 @@ final class PlannerService {
         try context.save()
         refreshStore()
         TodoViewModel.removePersistedCategoryFilter(plannerId: id)
+        PostponeStatsSetting.shared.remove(plannerId: id)
         if selectedPlannerId == planner.id {
             selectedPlannerId = store.first?.id ?? ""
         }
