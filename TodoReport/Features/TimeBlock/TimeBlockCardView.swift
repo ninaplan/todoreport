@@ -79,9 +79,18 @@ struct TimeBlockCardView: View {
         max(CGFloat(durationMinutes) * pointsPerMinute - TimeBlockLayout.blockGap, 2)
     }
 
-    /// 체크 원 크기: 보통 모양 20, 작은 모양 14 (작은 블록에서 제목이 잘리지 않게)
+    /// 체크 원 크기: 보통 모양 20, 작은 모양 14, 아주 작은 모양 12 (작은 블록에서 제목이 잘리지 않게)
+    /// 제안 블록 카드(`TimeBlockSuggestionCardView`)도 같은 값을 쓴다 → 바꾸면 같이 바꿀 것
     private static let normalCheckSide: CGFloat = 20
     private static let compactCheckSide: CGFloat = 14
+    private static let tinyCheckSide: CGFloat = 12
+    /// 체크 원을 누르는 칸의 최소 높이 (아주 작은 모양에서도 누르기 쉽게)
+    private static let minCheckTapHeight: CGFloat = 22
+
+    /// 제목 줄 크기: 보통(subheadline) / 작은(caption) / 아주 작은(caption2)
+    private enum TitleSize {
+        case normal, compact, tiny
+    }
     /// 둘째 줄을 제목 글자와 맞추는 들여쓰기 = 체크 원 칸(side + 8) - 왼쪽 당김(4) + 간격(6)
     private static let detailLeadingInset: CGFloat = normalCheckSide + 10
     /// 메모 블록의 위 여백 (위쪽 정렬이라 조금 넉넉하게)
@@ -136,7 +145,7 @@ struct TimeBlockCardView: View {
 
     /// 보여 줄 모양은 숫자 기준 없이, 위에서부터 **실제로 들어가는 첫 번째**를 고른다 (ViewThatFits).
     /// → 폰 크기·확대 축소·글자 크기 설정이 달라도 잘리지 않는다. (예전엔 54pt·40pt·15pt 같은 숫자 기준이 실제 글자 높이와 어긋나 잘렸다)
-    /// 1. 제목 + 길이 줄 + 메모(3 → 2 → 1줄)  2. 제목 + 길이 줄  3. 제목(보통)  4. 제목(작은 모양)  5. 색만
+    /// 1. 제목 + 길이 줄 + 메모(3 → 2 → 1줄)  2. 제목 + 길이 줄  3. 제목(보통)  4. 제목(작은 모양)  5. 제목(아주 작은 모양)  6. 색만
     private var card: some View {
         ViewThatFits(in: .vertical) {
             if memoText != nil {
@@ -148,11 +157,12 @@ struct TimeBlockCardView: View {
             }
             detailLayout(verticalPadding: 8)
             detailLayout(verticalPadding: 6)
-            titleLayout(compact: false, verticalPadding: 8)
-            titleLayout(compact: false, verticalPadding: 4)
-            titleLayout(compact: true, verticalPadding: 2)
-            titleLayout(compact: true, verticalPadding: 0)
-            // 작은 글씨 한 줄도 안 들어가면 색만 (아무것도 안 들어가면 마지막 것을 쓴다)
+            titleLayout(size: .normal, verticalPadding: 8)
+            titleLayout(size: .normal, verticalPadding: 4)
+            titleLayout(size: .compact, verticalPadding: 2)
+            titleLayout(size: .compact, verticalPadding: 0)
+            titleLayout(size: .tiny, verticalPadding: 0)
+            // 아주 작은 글씨 한 줄도 안 들어가면 색만 (아무것도 안 들어가면 마지막 것을 쓴다)
             Color.clear
         }
         // 메모가 보이면 위쪽 정렬(제목이 레일의 시작 점·시작 시각 가까이), 아니면 세로 가운데.
@@ -221,7 +231,7 @@ struct TimeBlockCardView: View {
     /// 1. 제목 + 길이 줄 + 메모 (메모가 없으면 「+ 메모 추가」)
     private func memoLayout(lineLimit: Int) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            headerRow(compact: false)
+            headerRow(size: .normal)
             // 길이 줄과 메모 줄 사이 8pt (4pt는 붙어 보였음)
             VStack(alignment: .leading, spacing: 8) {
                 durationRow
@@ -238,7 +248,7 @@ struct TimeBlockCardView: View {
     /// 2. 제목 + 길이 줄 (진행 중이면 남은 시간)
     private func detailLayout(verticalPadding: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            headerRow(compact: false)
+            headerRow(size: .normal)
             durationRow
                 .padding(.leading, Self.detailLeadingInset)
         }
@@ -246,29 +256,45 @@ struct TimeBlockCardView: View {
         .padding(.vertical, verticalPadding)
     }
 
-    /// 3·4. 제목 한 줄 (작은 모양 = 작은 글씨·작은 체크 원)
-    private func titleLayout(compact: Bool, verticalPadding: CGFloat) -> some View {
-        headerRow(compact: compact)
+    /// 3·4·5. 제목 한 줄 (작은 모양일수록 작은 글씨·작은 체크 원)
+    private func titleLayout(size: TitleSize, verticalPadding: CGFloat) -> some View {
+        headerRow(size: size)
             .padding(.horizontal, 10)
             .padding(.vertical, verticalPadding)
     }
 
     /// 체크 원 · 제목 · 시작 시각. 시작 시각은 항상 보이고(니나 결정), 제목은 넘치면 「…」
-    private func headerRow(compact: Bool) -> some View {
+    private func headerRow(size: TitleSize) -> some View {
         HStack(spacing: 6) {
-            completionButton(side: compact ? Self.compactCheckSide : Self.normalCheckSide)
+            completionButton(side: checkSide(for: size))
             Text(entry.title)
-                .font(compact ? .caption.weight(.semibold) : .subheadline.weight(.semibold))
+                .font(titleFont(for: size))
                 .strikethrough(status == .completed, color: foreground)
                 .foregroundStyle(foreground)
                 .lineLimit(1)
             Spacer(minLength: 4)
             Text(startText)
-                .font(.caption)
+                .font(size == .tiny ? .caption2 : .caption)
                 .monospacedDigit()
                 .foregroundStyle(secondaryForeground)
                 .lineLimit(1)
                 .fixedSize()
+        }
+    }
+
+    private func checkSide(for size: TitleSize) -> CGFloat {
+        switch size {
+        case .normal: Self.normalCheckSide
+        case .compact: Self.compactCheckSide
+        case .tiny: Self.tinyCheckSide
+        }
+    }
+
+    private func titleFont(for size: TitleSize) -> Font {
+        switch size {
+        case .normal: .subheadline.weight(.semibold)
+        case .compact: .caption.weight(.semibold)
+        case .tiny: .caption2.weight(.semibold)
         }
     }
 
@@ -359,7 +385,7 @@ struct TimeBlockCardView: View {
             Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
                 .font(.system(size: side - 2, weight: .regular))
                 .foregroundStyle(isDone ? tint.opacity(0.55) : (isCurrent ? foreground : Color(.tertiaryLabel)))
-                .frame(width: side + 8, height: side + 8)
+                .frame(width: side + 8, height: max(side + 8, Self.minCheckTapHeight))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

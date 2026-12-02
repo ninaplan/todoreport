@@ -43,35 +43,77 @@ struct TimeBlockSuggestionCardView: View {
         .accessibilityAddTraits(.isButton)
     }
 
-    /// 블록 카드와 같은 규칙: 숫자 기준 없이 실제로 들어가는 첫 번째 모양 (보통 → 작은 모양 → 테두리만)
+    /// 블록 카드와 같은 규칙: 숫자 기준 없이 실제로 들어가는 첫 번째 모양 (보통 → 작은 → 아주 작은 → 테두리만)
     private var content: some View {
         ViewThatFits(in: .vertical) {
-            row(compact: false, verticalPadding: 8)
-            row(compact: false, verticalPadding: 4)
-            row(compact: true, verticalPadding: 2)
-            row(compact: true, verticalPadding: 0)
+            row(size: .normal, verticalPadding: 8)
+            row(size: .normal, verticalPadding: 4)
+            row(size: .compact, verticalPadding: 2)
+            row(size: .compact, verticalPadding: 0)
+            row(size: .tiny, verticalPadding: 0)
             Color.clear
         }
     }
 
-    private func row(compact: Bool, verticalPadding: CGFloat) -> some View {
-        HStack(spacing: 6) {
+    private enum RowSize {
+        case normal, compact, tiny
+    }
+
+    /// 원 자리 크기 — 진짜 블록 카드의 체크 원 칸(20 / 14 / 12)과 같게 → 제목 시작 위치가 맞는다
+    private func circleSide(for size: RowSize) -> CGFloat {
+        switch size {
+        case .normal: 20
+        case .compact: 14
+        case .tiny: 12
+        }
+    }
+
+    /// 점선 원은 같은 크기여도 더 커 보여서 진짜 체크 원(칸 - 2)보다 한 단계 작게
+    private func circleGlyphSize(for size: RowSize) -> CGFloat {
+        switch size {
+        case .normal: 16
+        case .compact: 11
+        case .tiny: 9
+        }
+    }
+
+    private func titleFont(for size: RowSize) -> Font {
+        switch size {
+        case .normal: .subheadline
+        case .compact: .caption
+        case .tiny: .caption2
+        }
+    }
+
+    private func row(size: RowSize, verticalPadding: CGFloat) -> some View {
+        let side = circleSide(for: size)
+        return HStack(spacing: 6) {
             Image(systemName: "circle.dashed")
-                .font(.system(size: compact ? 12 : 17))
+                .font(.system(size: circleGlyphSize(for: size)))
                 .foregroundStyle(Color(.tertiaryLabel))
-            // 투두 탭 「예정」 줄과 같이 제목 끝에 반복 아이콘 (NBSP로 줄바꿈 방지)
-            Text("\(Text(verbatim: suggestion.title))\u{00A0}\(Text(Image(systemName: "arrow.triangle.2.circlepath")).font(compact ? .caption2 : .footnote).baselineOffset(1))")
-                // 작은 모양은 진짜 블록 카드와 같은 caption
-                .font(compact ? .caption : .body)
+                // 진짜 블록의 체크 원 칸과 같은 폭·왼쪽 당김
+                .frame(width: side + 8, height: side)
+                .padding(.leading, -4)
+            titleText(size: size)
+                .font(titleFont(for: size))
                 .foregroundStyle(Color(.secondaryLabel))
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Text(startText)
-                .font(compact ? .caption2 : .caption)
+                .font(size == .normal ? .caption : .caption2)
                 .foregroundStyle(Color(.tertiaryLabel))
                 .monospacedDigit()
         }
-        .padding(.horizontal, 12)
+        .padding(.horizontal, 10)
         .padding(.vertical, verticalPadding)
+    }
+
+    /// 보통 모양만 제목 끝에 반복 아이콘 (투두 탭 「예정」 줄처럼, NBSP로 줄바꿈 방지).
+    /// 작은 모양은 아이콘이 줄 높이를 키워 진짜 블록보다 먼저 글자가 사라졌음 → 빼고 점선·흐린 글자로만 구분
+    private func titleText(size: RowSize) -> Text {
+        if size == .normal {
+            return Text("\(Text(verbatim: suggestion.title))\u{00A0}\(Text(Image(systemName: "arrow.triangle.2.circlepath")).font(.caption))")
+        }
+        return Text(verbatim: suggestion.title)
     }
 }
