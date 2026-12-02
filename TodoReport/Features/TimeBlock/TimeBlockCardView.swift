@@ -209,7 +209,7 @@ struct TimeBlockCardView: View {
     }
 
     /// 밀었을 때 카드 뒤에 드러나는 색과 아이콘.
-    /// 시작·이어서 = 이 블록 카테고리 색(재기 시작하면 카드가 이 색이 됨, 없으면 포인트 컬러) / 멈춤 = 연한 회색 / 측정 끝내기 = 진한 회색.
+    /// 시작·이어서 = 재는 중 카드와 같은 색 / 멈춤 = 연한 카테고리 색(없으면 연한 회색) / 측정 끝내기 = 진한 회색.
     /// 밀수록 아이콘이 커지고, 실행 거리를 넘으면 꽉 찬 크기로 바뀐다
     @ViewBuilder
     private var swipeBackground: some View {
@@ -249,10 +249,12 @@ struct TimeBlockCardView: View {
         if focus.isRunning {
             // 완료한 블록을 다시 재는 중이면 멈춤 대신 측정 끝내기
             if entry.isCompleted { return ("stop.fill", Color(.systemGray), .white) }
-            return ("pause.fill", Color(.systemGray5), Color(.label))
+            // 멈춤 = 연한 카테고리 색 (카테고리가 없거나 「카테고리 색상 보기」를 끄면 연한 회색)
+            let pauseBackground = categoryColor.map { $0.opacity(0.3) } ?? Color(.systemGray5)
+            return ("pause.fill", pauseBackground, Color(.label))
         }
-        let color = entry.categoryColorHex.map { Color(hex: $0) } ?? AppTheme.shared.accent
-        return ("play.fill", color, color.readableForeground)
+        // 시작·이어서 = 재는 중 카드와 같은 색 (카테고리 색, 색상 보기를 껐거나 없으면 포인트 컬러)
+        return ("play.fill", highlightColor, highlightColor.readableForeground)
     }
 
     /// 보여 줄 모양은 숫자 기준 없이, 위에서부터 **실제로 들어가는 첫 번째**를 고른다 (ViewThatFits).
