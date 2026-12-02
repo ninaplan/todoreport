@@ -590,6 +590,25 @@ final class TimeBlockService {
         return (try? context.fetch(descriptor).first)?.toTodo()
     }
 
+    // MARK: - 알림 다시 맞추기 (할 일이 다른 화면에서 바뀌었을 때)
+
+    /// 이 할 일들의 오늘 이후 블록 알림을 다시 맞춘다. 지워진 할 일이면 알림만 취소 (블록 정리는 그날 화면을 열 때)
+    func resyncAlarms(todoIds: [String]) {
+        guard !todoIds.isEmpty else { return }
+        let today = Calendar.current.startOfDay(for: .now)
+        let descriptor = FetchDescriptor<TimeBlockItem>(
+            predicate: #Predicate { todoIds.contains($0.todoId) && $0.day >= today }
+        )
+        ((try? context.fetch(descriptor)) ?? []).forEach { syncAlarm(for: $0) }
+    }
+
+    /// 오늘 이후 모든 블록 알림을 다시 맞춘다 (앱 켤 때·다시 앞으로 올 때 — 노션에서 바뀐 할 일 등 놓친 것 정리)
+    func resyncAllUpcomingAlarms() {
+        let today = Calendar.current.startOfDay(for: .now)
+        let descriptor = FetchDescriptor<TimeBlockItem>(predicate: #Predicate { $0.day >= today })
+        ((try? context.fetch(descriptor)) ?? []).forEach { syncAlarm(for: $0) }
+    }
+
     private func syncAlarm(for item: TimeBlockItem) {
         TimeBlockNotificationManager.shared.sync(block: TimeBlock(item: item), todo: fetchTodo(id: item.todoId))
     }

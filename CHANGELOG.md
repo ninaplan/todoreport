@@ -21,6 +21,8 @@
 ### 버그 수정
 - 카테고리 편집 화면에서 「영구 삭제」를 누르면 확인 창이 바로 사라지던 문제
 - Fixed the delete confirmation disappearing in the category editor
+- 투두 탭에서 할 일을 미루거나 완료·삭제해도 그 할 일의 타임블록 알림이 울리던 문제
+- Fixed time block alerts still firing after the task was postponed, completed, or deleted on the To-do tab
 
 ## [2.1.0] - 제출 예정
 

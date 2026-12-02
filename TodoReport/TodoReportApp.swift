@@ -59,6 +59,7 @@ struct TodoReportApp: App {
                     await RecurringTodoManager.shared.materializeDue()
                     NotionRelationLinker.shared.linkMissing()
                     PostponeStatsService.shared.purgeOrphans()
+                    TimeBlockAlarmRefresher.shared.start()
                 }
                 UNUserNotificationCenter.current().getPendingNotificationRequests { requests in
                     print("[Notification] 📋 등록된 알림 수: \(requests.count)")
@@ -111,6 +112,7 @@ struct TodoReportApp: App {
                 Task { @MainActor in
                     await RecurringTodoManager.shared.materializeDue()
                     await WidgetDataProvider.shared.refreshTodayFromStore()
+                    TimeBlockAlarmRefresher.shared.refreshAll()
                 }
             default:
                 break

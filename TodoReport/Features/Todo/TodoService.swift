@@ -216,6 +216,7 @@ final class TodoService {
             trackPostpone(item, from: previousDate, to: todo.date)
         }
         try context.save()
+        TodoChangeNotice.post(todoIds: [todo.id])
         if let date = todo.date {
             ensureDailyReport(for: date)
         }
@@ -238,6 +239,7 @@ final class TodoService {
         context.delete(item)
         try context.save()
         TodoNotificationManager.shared.cancel(for: id)
+        TodoChangeNotice.post(todoIds: [id])
         Task { @MainActor in SyncQueueManager.shared.enqueueTodoDelete(notionPageId: notionPageId, plannerId: plannerId) }
     }
 
@@ -275,6 +277,7 @@ final class TodoService {
         item.localModifiedAt = restored.localModifiedAt
         context.insert(item)
         try context.save()
+        TodoChangeNotice.post(todoIds: [id])
         if let date = restored.date {
             ensureDailyReport(for: date)
         }
@@ -306,6 +309,7 @@ final class TodoService {
         toDelete.forEach { context.delete($0) }
         try context.save()
         todoIds.forEach { TodoNotificationManager.shared.cancel(for: $0) }
+        TodoChangeNotice.post(todoIds: todoIds)
         Task { @MainActor in
             deletions.forEach {
                 SyncQueueManager.shared.enqueueTodoDelete(notionPageId: $0.notionPageId, plannerId: $0.plannerId)
