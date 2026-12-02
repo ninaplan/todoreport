@@ -29,11 +29,11 @@ struct TimeBlockCardView: View {
     var pointsPerMinute: CGFloat = TimeBlockLayout.pointsPerMinute
     /// 메모·「+ 메모 추가」 탭 → 팝업을 메모 칸에 커서를 둔 채로 연다
     var onOpenMemo: () -> Void = {}
-    /// 집중 측정 상태 (▶/⏸ 버튼, 흐르는 시간, 멈춤, 실제 시간)
+    /// 집중 측정 상태 (흐르는 시간, 멈춤, 실제 시간)
     var focus: TimeBlockFocusState = .none
-    /// 오른쪽으로 밀기: ▶ 시작·이어서 / ⏸ 멈춤
+    /// 오른쪽으로 밀기: 시작·이어서 / 멈춤
     var onToggleFocus: () -> Void = {}
-    /// 왼쪽으로 밀기: ■ 측정 끝내기 (재는 중·멈춤일 때만)
+    /// 왼쪽으로 밀기: 측정 끝내기 (재는 중·멈춤일 때만)
     var onEndFocus: () -> Void = {}
 
     @State private var completeFeedbackTrigger = 0
@@ -208,41 +208,51 @@ struct TimeBlockCardView: View {
         )
     }
 
-    /// 밀었을 때 카드 뒤에 드러나는 글자 (오른쪽 밀기 = 검정 ▶/⏸, 왼쪽 밀기 = 회색 ■)
+    /// 밀었을 때 카드 뒤에 드러나는 색과 아이콘.
+    /// 시작·이어서 = 이 블록 카테고리 색(재기 시작하면 카드가 이 색이 됨, 없으면 포인트 컬러) / 멈춤 = 연한 회색 / 측정 끝내기 = 진한 회색.
+    /// 밀수록 아이콘이 커지고, 실행 거리를 넘으면 꽉 찬 크기로 바뀐다
     @ViewBuilder
     private var swipeBackground: some View {
         let shape = RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
         if swipeOffset > 0 {
+            let action = swipeRightAction
             shape
-                .fill(Color(.label))
+                .fill(action.background)
                 .overlay(alignment: .leading) {
-                    Text(swipeRightTitle)
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(Color(.systemBackground))
-                        .lineLimit(1)
-                        .fixedSize()
-                        .padding(.leading, 14)
+                    swipeIcon(action.systemImage, color: action.foreground)
+                        .padding(.leading, 16)
                         .opacity(canSwipeRight ? 1 : 0)
                 }
         } else if swipeOffset < 0 {
             shape
                 .fill(Color(.systemGray))
                 .overlay(alignment: .trailing) {
-                    Text("■ 측정 끝내기")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                        .fixedSize()
-                        .padding(.trailing, 14)
+                    swipeIcon("stop.fill", color: .white)
+                        .padding(.trailing, 16)
                         .opacity(canSwipeLeft ? 1 : 0)
                 }
         }
     }
 
-    private var swipeRightTitle: LocalizedStringKey {
-        if focus.isRunning { return entry.isCompleted ? "■ 측정 끝내기" : "⏸ 멈춤" }
-        if focus.isPaused { return "▶ 이어서" }
-        return "▶ 시작"
+    private func swipeIcon(_ systemImage: String, color: Color) -> some View {
+        let progress = min(abs(swipeOffset) / Self.swipeThreshold, 1)
+        let scale = swipePassedThreshold ? 1.15 : 0.6 + 0.4 * progress
+        return Image(systemName: systemImage)
+            .font(.system(size: 15, weight: .bold))
+            .foregroundStyle(color)
+            .scaleEffect(scale)
+            .animation(.spring(response: 0.25, dampingFraction: 0.6), value: swipePassedThreshold)
+    }
+
+    /// 오른쪽 밀기의 동작별 아이콘·색
+    private var swipeRightAction: (systemImage: String, background: Color, foreground: Color) {
+        if focus.isRunning {
+            // 완료한 블록을 다시 재는 중이면 멈춤 대신 측정 끝내기
+            if entry.isCompleted { return ("stop.fill", Color(.systemGray), .white) }
+            return ("pause.fill", Color(.systemGray5), Color(.label))
+        }
+        let color = entry.categoryColorHex.map { Color(hex: $0) } ?? AppTheme.shared.accent
+        return ("play.fill", color, color.readableForeground)
     }
 
     /// 보여 줄 모양은 숫자 기준 없이, 위에서부터 **실제로 들어가는 첫 번째**를 고른다 (ViewThatFits).
@@ -411,13 +421,17 @@ struct TimeBlockCardView: View {
             .lineLimit(1)
             .fixedSize()
         } else if focus.isPaused {
-            // ⏸ 멈춘 시간
-            Text(verbatim: "⏸ " + TimeBlockFocusState.clockText(seconds: focus.finishedSeconds))
-                .font(focusTimeFont(for: size))
-                .monospacedDigit()
-                .foregroundStyle(Color(.secondaryLabel))
-                .lineLimit(1)
-                .fixedSize()
+            // 멈춤 아이콘 + 멈춘 시간
+            HStack(spacing: size == .normal ? 4 : 2) {
+                Image(systemName: "pause.fill")
+                    .font(.system(size: liveDotSide(for: size) + 3, weight: .bold))
+                Text(TimeBlockFocusState.clockText(seconds: focus.finishedSeconds))
+                    .font(focusTimeFont(for: size))
+                    .monospacedDigit()
+            }
+            .foregroundStyle(Color(.secondaryLabel))
+            .lineLimit(1)
+            .fixedSize()
         } else {
             Text(startText)
                 .font(size == .tiny ? .caption2 : .caption)

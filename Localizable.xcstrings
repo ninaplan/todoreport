@@ -9111,66 +9111,6 @@
         }
       }
     },
-    "■ 측정 끝내기" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "■ Stop Tracking"
-          }
-        }
-      }
-    },
-    "■ 측정만 끝내기" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "■ Stop Tracking"
-          }
-        }
-      }
-    },
-    "⏸ 멈춤" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "⏸ Pause"
-          }
-        }
-      }
-    },
-    "▶ 이어서" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "▶ Resume"
-          }
-        }
-      }
-    },
-    "▶ 시작" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "▶ Start"
-          }
-        }
-      }
-    },
-    "▶ 측정 시작" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "▶ Start Tracking"
-          }
-        }
-      }
-    },
     "시작 %@" : {
       "localizations" : {
         "en" : {
@@ -9257,6 +9197,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You can't choose a time in the future."
+          }
+        }
+      }
+    },
+    "멈춤" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause"
+          }
+        }
+      }
+    },
+    "이어서" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume"
           }
         }
       }

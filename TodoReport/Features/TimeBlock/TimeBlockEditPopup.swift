@@ -22,7 +22,7 @@ struct TimeBlockEditPopup: View {
     /// 집중 측정 상태 (팝업이 열려 있는 동안에도 바뀌면 따라간다)
     var focus: TimeBlockFocusState = .none
     var onToggleFocus: () -> Void = {}
-    /// ■ 측정만 끝내기 (완료 아님)
+    /// 측정 끝내기 (완료 아님)
     var onEndFocus: () -> Void = {}
     /// 이 블록의 측정 기록 (열려 있는 동안에도 바뀌면 따라간다)
     var sessions: [FocusSession] = []
@@ -216,85 +216,65 @@ struct TimeBlockEditPopup: View {
 
     // MARK: - 시각 (알약 두 개 + 알림 칩)
 
-    /// [시작 오후 1:00] – [끝 오후 2:00], 각 알약 밑 가운데에 🔔 알림 칩
+    /// 🔔 [오후 1:00] – [오후 2:00] 🔔 — 알림 종은 알약 바깥 앞뒤 (알약과 떨어져 있어 잘못 누를 일이 적다)
     private var timePillsRow: some View {
-        HStack(alignment: .top, spacing: 8) {
-            timeColumn(field: .start, time: start, alarm: $startAlarm)
+        HStack(spacing: 6) {
+            alarmBell(field: .start, isOn: $startAlarm)
+            timePill(field: .start, time: start)
             Text(verbatim: "–")
                 .foregroundStyle(Color(.tertiaryLabel))
-                .frame(height: 40)
-            timeColumn(field: .end, time: end, alarm: $endAlarm)
+            timePill(field: .end, time: end)
+            alarmBell(field: .end, isOn: $endAlarm)
         }
     }
 
-    private func timeColumn(field: TimeField, time: Date, alarm: Binding<Bool>) -> some View {
+    private func timePill(field: TimeField, time: Date) -> some View {
         let isExpanded = expandedTime == field
         let timeText = time.formatted(date: .omitted, time: .shortened)
-        return VStack(spacing: 6) {
-            Button {
-                isMemoFocused = false
-                withAnimation(.easeInOut(duration: 0.2)) {
-                    expandedTime = isExpanded ? nil : field
-                }
-            } label: {
-                Group {
-                    if field == .start {
-                        Text("시작 \(timeText)")
-                    } else {
-                        Text("끝 \(timeText)")
-                    }
-                }
-                .font(.subheadline.weight(.semibold))
-                .monospacedDigit()
-                .foregroundStyle(Color(.label))
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .frame(maxWidth: .infinity)
-                .frame(height: 40)
-                .background(
-                    isExpanded ? Color(.secondarySystemGroupedBackground) : Color(.tertiarySystemFill),
-                    in: Capsule()
-                )
-                .overlay {
-                    Capsule().strokeBorder(isExpanded ? Color(.label) : .clear, lineWidth: 2)
-                }
-                .contentShape(Capsule())
+        return Button {
+            isMemoFocused = false
+            withAnimation(.easeInOut(duration: 0.2)) {
+                expandedTime = isExpanded ? nil : field
             }
-            .buttonStyle(.plain)
-
-            alarmChip(field: field, isOn: alarm)
+        } label: {
+            // 왼쪽 = 시작, 오른쪽 = 끝이라 글자 없이 시각만 (읽어 주기에는 「시작 ○」「끝 ○」)
+            Text(timeText)
+            .font(.subheadline.weight(.semibold))
+            .monospacedDigit()
+            .foregroundStyle(Color(.label))
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
+            .padding(.horizontal, 6)
+            .frame(maxWidth: .infinity)
+            .frame(height: 40)
+            .background(
+                isExpanded ? Color(.secondarySystemGroupedBackground) : Color(.tertiarySystemFill),
+                in: Capsule()
+            )
+            .overlay {
+                Capsule().strokeBorder(isExpanded ? Color(.label) : .clear, lineWidth: 2)
+            }
+            .contentShape(Capsule())
         }
-        .frame(maxWidth: .infinity)
+        .buttonStyle(.plain)
+        .accessibilityLabel(field == .start ? Text("시작 \(timeText)") : Text("끝 \(timeText)"))
     }
 
-    /// 🔔 켜짐 / 🔕 꺼짐 (꺼지면 회색 글자 + 테두리만)
-    private func alarmChip(field: TimeField, isOn: Binding<Bool>) -> some View {
+    /// 🔔 켜짐 / 🔕 꺼짐 (꺼지면 연하게)
+    private func alarmBell(field: TimeField, isOn: Binding<Bool>) -> some View {
         let on = isOn.wrappedValue
         return Button {
             isOn.wrappedValue.toggle()
         } label: {
-            HStack(spacing: 4) {
-                Text(verbatim: on ? "🔔" : "🔕")
-                Group {
-                    if field == .start {
-                        Text("시작 알림")
-                    } else {
-                        Text("종료 알림")
-                    }
-                }
-                .foregroundStyle(on ? Color(.label) : Color(.tertiaryLabel))
-            }
-            .font(.caption.weight(on ? .semibold : .regular))
-            .padding(.horizontal, 10)
-            .frame(height: 28)
-            .background(on ? Color(.tertiarySystemFill) : .clear, in: Capsule())
-            .overlay {
-                Capsule().strokeBorder(on ? .clear : Color(.separator), lineWidth: 1)
-            }
-            .contentShape(Capsule())
-            .animation(.easeOut(duration: 0.15), value: on)
+            Text(verbatim: on ? "🔔" : "🔕")
+                .font(.body)
+                .opacity(on ? 1 : 0.45)
+                .frame(width: 32, height: 40)
+                .contentShape(Rectangle())
+                .animation(.easeOut(duration: 0.15), value: on)
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(field == .start ? Text("시작 알림") : Text("종료 알림"))
         .accessibilityValue(on ? Text("켜짐") : Text("꺼짐"))
     }
 
@@ -350,7 +330,7 @@ struct TimeBlockEditPopup: View {
 
     // MARK: - 집중 측정
 
-    /// 오늘 블록이거나 잰 기록이 있을 때만: 「집중 측정 · 흐르는 시간」 + ⏸/▶ · ■ 측정만 끝내기 + 측정 기록
+    /// 오늘 블록이거나 잰 기록이 있을 때만: 「집중 측정 · 흐르는 시간」 + 멈춤·이어서 · 측정 끝내기 + 측정 기록
     @ViewBuilder
     private var focusSection: some View {
         if focus.showsButton || focus.hasRecord || !sessions.isEmpty {
@@ -363,9 +343,13 @@ struct TimeBlockEditPopup: View {
             }
             if focus.showsButton {
                 HStack(spacing: 8) {
-                    focusActionButton(title: focusPrimaryTitle, action: onToggleFocus)
+                    focusActionButton(
+                        title: focusPrimaryTitle,
+                        systemImage: focusPrimaryIcon,
+                        action: onToggleFocus
+                    )
                     if focus.isRunning || focus.isPaused {
-                        focusActionButton(title: "■ 측정만 끝내기", action: onEndFocus)
+                        focusActionButton(title: "측정 끝내기", systemImage: "stop.fill", action: onEndFocus)
                     }
                 }
             }
@@ -373,9 +357,13 @@ struct TimeBlockEditPopup: View {
         }
     }
 
-    private func focusActionButton(title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+    private func focusActionButton(
+        title: LocalizedStringKey,
+        systemImage: String,
+        action: @escaping () -> Void
+    ) -> some View {
         Button(action: action) {
-            Text(title)
+            Label(title, systemImage: systemImage)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Color(.label))
                 .frame(maxWidth: .infinity)
@@ -398,10 +386,16 @@ struct TimeBlockEditPopup: View {
                     .monospacedDigit()
             }
         } else if focus.hasRecord {
-            Text(verbatim: (focus.isPaused ? "⏸ " : "") + TimeBlockFocusState.clockText(seconds: focus.finishedSeconds))
-                .font(.title3.weight(.semibold))
-                .monospacedDigit()
-                .foregroundStyle(Color(.secondaryLabel))
+            HStack(spacing: 5) {
+                if focus.isPaused {
+                    Image(systemName: "pause.fill")
+                        .font(.system(size: 12, weight: .bold))
+                }
+                Text(TimeBlockFocusState.clockText(seconds: focus.finishedSeconds))
+                    .font(.title3.weight(.semibold))
+                    .monospacedDigit()
+            }
+            .foregroundStyle(Color(.secondaryLabel))
         } else {
             Text(verbatim: "–")
                 .foregroundStyle(Color(.tertiaryLabel))
@@ -610,9 +604,14 @@ struct TimeBlockEditPopup: View {
     }
 
     private var focusPrimaryTitle: LocalizedStringKey {
-        if focus.isRunning { return entry.isCompleted ? "■ 측정 끝내기" : "⏸ 멈춤" }
-        if focus.isPaused { return "▶ 이어서" }
-        return "▶ 측정 시작"
+        if focus.isRunning { return entry.isCompleted ? "측정 끝내기" : "멈춤" }
+        if focus.isPaused { return "이어서" }
+        return "측정 시작"
+    }
+
+    private var focusPrimaryIcon: String {
+        if focus.isRunning { return entry.isCompleted ? "stop.fill" : "pause.fill" }
+        return "play.fill"
     }
 
     // MARK: - 삭제 (블록만 / 할 일까지)
