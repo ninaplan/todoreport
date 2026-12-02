@@ -36,6 +36,7 @@
 - **카테고리 편집 시트 「영구 삭제」:** 확인 창이 떴다 사라지고 시트가 닫히던 문제. 목록 화면과 시트가 같은 `showDeleteAlert`에 창을 붙여 iOS가 시트를 닫았음 → 목록 쪽 삭제·오프라인 창은 `isSheetPresented`일 때 안 띄움(`deleteAlertBinding`·`offlineAlertBinding`, `dismissDeleteAlert()`)
 - **노션에서 지운 카테고리 → 앱에서도 삭제:** 남겨 두면 그 카테고리 할 일 push 때 노션이 옵션을 다시 만듦. `CategoryNotionSync.removeCategoriesDeletedInNotion` — 연결된 활성 카테고리만, 할 일은 미분류(`deleteCategory(removeNotionOption: false)`). 안전장치: 옵션 조회 실패·빈 목록이면 안 함, 연결 2개 이상이 전부 없으면 건너뜀, **앱에서 연결한 지 5분 안이면 건너뜀**(`recentlyLinkedAt`, 메모리) — 옵션 추가 직후 백엔드 캐시가 옛 목록을 줘서 방금 만든 카테고리를 지웠던 문제
 - **리포트 날짜 영어 월 이름 줄임:** 리포트 탭 주간 기간 `dateTemplate = "yMMMd"`, 내보내기 헤더 `.month(.abbreviated)`
+- **미룬 일도 완료율에 넣기 (2026-12-02, 브랜치 `feature/postpone-stats` → `release/2.2.0`, 무료):** 플래너별 스위치 `PostponeStatsSetting`(UserDefaults `postponeStatsIncludedPlannerIds`, 기본 꺼짐) — 투두 탭 ⋯(통계 칸 따로)·설정 → 플래너 기본 칸 두 곳, 같은 값. 기록 `PostponeRecord`(Common/Models, 스키마 두 곳, 로컬 전용) = 미루기 전 날짜 1건. `TodoService.trackPostpone` → `PostponeStatsService.recordDateChange`: 새 날짜와 그 뒤 기록 삭제(되돌리기) + 뒤로 옮기면 원래 날 기록. 반복·수집함 제외. 기록은 스위치와 상관없이 늘 남김. 지운 할 일 기록은 앱 켤 때 `purgeOrphans`(실행 취소로 돌아오면 같이 살게). 읽을 때 지금 그날에 있는 할 일은 뺌. 반영: 투두 하루 카드·노션 완료율_앱(`TodoViewModel.totalCount`), 리포트(`ReportService.makeStatItems` → `ReportStatItem`, 완료율·한 달 한눈에·카테고리·가장 빛난 날·내보내기), 나의 패턴. 목록 줄 `ReportTodoEntry.postponedTodoId/postponedTo` — 흐리게 「12월 3일로 미룸」, 탭 → 지금 날짜(수집함이면 수집함). 위젯·끝낸 할 일 수·드디어 해낸 일은 그대로
 - **안 하기로 / 나중에:** 앱 전용 카테고리(V2-IDEAS)
 
 ### 리포트 개편·내보내기·루틴 (2.1.0 예정, 2026-11-28~29, 브랜치 `feature/report-revamp`)

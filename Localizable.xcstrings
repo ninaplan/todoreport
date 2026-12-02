@@ -9050,6 +9050,56 @@
           }
         }
       }
+    },
+    "미룬 일도 완료율에 넣기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Include Postponed in Completion"
+          }
+        }
+      }
+    },
+    "「미룬 일도 완료율에 넣기」를 켜면 다른 날로 미룬 할 일을 원래 날의 못 한 일로 세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When “Include Postponed in Completion” is on, tasks moved to a later day count as not done on their original day."
+          }
+        }
+      }
+    },
+    "수집함으로 미룸" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moved to Inbox"
+          }
+        }
+      }
+    },
+    "%@로 미룸" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moved to %@"
+          }
+        }
+      }
+    },
+    "미룬 일 완료율 반영" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Postponed Tasks in Completion"
+          }
+        }
+      }
     }
   },
   "version" : "1.2"

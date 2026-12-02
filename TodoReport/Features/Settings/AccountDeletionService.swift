@@ -55,6 +55,11 @@ final class AccountDeletionService {
             step: "5c. MonthlyInsightSnapshot"
         )
         try deleteAllEntities(
+            PostponeRecord.self,
+            context: context,
+            step: "5c2. PostponeRecord"
+        )
+        try deleteAllEntities(
             TimeBlockItem.self,
             context: context,
             step: "5d. TimeBlockItem"

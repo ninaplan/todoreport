@@ -58,6 +58,7 @@ struct TodoReportApp: App {
                 Task { @MainActor in
                     await RecurringTodoManager.shared.materializeDue()
                     NotionRelationLinker.shared.linkMissing()
+                    PostponeStatsService.shared.purgeOrphans()
                 }
                 UNUserNotificationCenter.current().getPendingNotificationRequests { requests in
                     print("[Notification] 📋 등록된 알림 수: \(requests.count)")

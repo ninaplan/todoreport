@@ -158,6 +158,14 @@ struct TodoView: View {
                         set: { vm.showCategoryChipIcon = $0 }
                     ))
                 }
+                // 보기 옵션이 아니라 통계 옵션이라 따로 (플래너마다, 설정 → 플래너와 같은 값)
+                Section {
+                    Toggle("미룬 일도 완료율에 넣기", isOn: Binding(
+                        get: { vm.includesPostponedInStats },
+                        set: { vm.setIncludesPostponedInStats($0) }
+                    ))
+                    .disabled(vm.isCurrentPlannerReadOnly)
+                }
                 Section {
                     Button {
                         withAnimation { isReordering = true }

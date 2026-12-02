@@ -169,6 +169,13 @@ struct PlannerDetailView: View {
                     Text(verbatim: RatingLabel.title(RatingLabel.normalized(currentPlanner.ratingLabel)))
                 }
             }
+            // 투두 탭 ⋯ 메뉴와 같은 값 (`PostponeStatsSetting`)
+            Toggle("미룬 일도 완료율에 넣기", isOn: Binding(
+                get: { PostponeStatsSetting.shared.isEnabled(plannerId: plannerId) },
+                set: { PostponeStatsSetting.shared.setEnabled($0, plannerId: plannerId) }
+            ))
+        } footer: {
+            Text("「미룬 일도 완료율에 넣기」를 켜면 다른 날로 미룬 할 일을 원래 날의 못 한 일로 세요.")
         }
     }
 

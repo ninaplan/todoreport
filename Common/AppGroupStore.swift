@@ -16,7 +16,8 @@ enum AppGroupStore {
             CategoryItem.self,
             SyncQueueItem.self,
             MonthlyPledgeItem.self,
-            MonthlyInsightSnapshot.self
+            MonthlyInsightSnapshot.self,
+            PostponeRecord.self
         ])
     }
 
