@@ -23,6 +23,11 @@ final class TimeBlockService {
         let todos = await TodoService.shared.fetchTodos(for: dayStart)
         let todoById = Dictionary(todos.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         removeBlocksOfDeletedTodos(blocks.filter { todoById[$0.todoId] == nil })
+        // 노션 등에서 다른 날로 옮겨진 할 일의 블록도 숨김 → 5분 뒤 삭제 흐름에 태운다
+        let movedTodoIds = blocks.filter { todoById[$0.todoId] == nil }.map(\.todoId)
+        if !movedTodoIds.isEmpty {
+            reconcileMovedBlocks(todoIds: movedTodoIds)
+        }
         let reconciled = clearStaleBlockCompletion(blocks, todoById: todoById)
 
         let categories = categoryInfoById()
@@ -520,7 +525,8 @@ final class TimeBlockService {
               endMinute - startMinute <= TimeBlockLayout.minutesPerDay else {
             throw TimeBlockError.invalidRange
         }
-        let others = fetchBlocks(day: dayStart).filter { $0.id != excludingId }
+        // 할 일이 다른 날·수집함으로 간 블록은 화면에 없으므로 빈 칸으로 친다
+        let others = fetchBlocks(day: dayStart).filter { $0.id != excludingId && isTodoOnBlockDay($0) }
         if others.contains(where: { $0.overlaps(start: startMinute, end: endMinute) }) {
             throw TimeBlockError.overlap
         }
@@ -588,6 +594,103 @@ final class TimeBlockService {
     private func fetchTodo(id: String) -> Todo? {
         let descriptor = FetchDescriptor<TodoItem>(predicate: #Predicate { $0.id == id })
         return (try? context.fetch(descriptor).first)?.toTodo()
+    }
+
+    // MARK: - 다른 날로 옮긴 할 일의 블록 정리
+
+    /// 할 일이 다른 날·수집함으로 가서 숨긴 블록과 숨긴 시각.
+    /// 메모리에만 둔다 — 앱을 끄면 실행 취소도 사라지므로, 다음 실행 때는 바로 지운다
+    private var movedHiddenSince: [String: Date] = [:]
+    /// 숨긴 뒤 이 시간이 지나면 블록·측정 기록을 지운다. 그 안에 되돌리면 블록이 돌아온다
+    /// (흔들어 되돌리기는 시간 제한이 없어서 1분이면 할 일만 돌아오고 블록은 없는 경우가 생김)
+    static let movedBlockGraceSeconds: TimeInterval = 300
+
+    /// 할 일이 원래 날을 떠난 블록: 처음 보면 숨기고, 5분이 지났으면 지운다.
+    /// 숨겨 둔 사이 할 일이 돌아왔으면 블록도 다시 보이게 하되, 그 자리를 새 블록이 차지했으면 새 블록이 우선(돌아온 블록 삭제).
+    /// - todoIds: nil이면 모든 블록을 본다
+    /// - deleteUntrackedNow: 앱을 새로 켰을 때 true — 숨겨 둔 기록이 없으니 바로 지운다
+    func reconcileMovedBlocks(todoIds: [String]? = nil, deleteUntrackedNow: Bool = false) {
+        let items: [TimeBlockItem]
+        if let todoIds {
+            guard !todoIds.isEmpty else { return }
+            let descriptor = FetchDescriptor<TimeBlockItem>(predicate: #Predicate { todoIds.contains($0.todoId) })
+            items = (try? context.fetch(descriptor)) ?? []
+        } else {
+            items = (try? context.fetch(FetchDescriptor<TimeBlockItem>())) ?? []
+        }
+        guard !items.isEmpty else { return }
+
+        let now = Date.now
+        var toDelete: [TimeBlockItem] = []
+        var startedHiding = false
+        for item in items {
+            // 지워진 할 일의 블록은 기존 경로(`removeBlocksOfDeletedTodos`)가 정리한다
+            guard let todo = fetchTodo(id: item.todoId) else { continue }
+            if let date = todo.date, Calendar.current.isDate(date, inSameDayAs: item.day) {
+                guard movedHiddenSince.removeValue(forKey: item.id) != nil else { continue }
+                if isOccupiedByOtherBlock(item) {
+                    toDelete.append(item)
+                }
+                continue
+            }
+            if let since = movedHiddenSince[item.id] {
+                if now.timeIntervalSince(since) >= Self.movedBlockGraceSeconds {
+                    toDelete.append(item)
+                }
+            } else if deleteUntrackedNow {
+                toDelete.append(item)
+            } else {
+                movedHiddenSince[item.id] = now
+                startedHiding = true
+                // 숨긴 블록을 재는 중이었으면 측정을 끝낸다 (화면에 없는 블록이 계속 재지지 않게)
+                try? FocusTracker.shared.finish(blockId: item.id)
+            }
+        }
+
+        if !toDelete.isEmpty {
+            deleteMovedBlocks(toDelete)
+        }
+        if startedHiding {
+            // 5분 뒤 한 번 더 정리 (앱이 뒤로 가 있었으면 다시 앞으로 올 때 `refreshAll`이 정리)
+            let delay = Self.movedBlockGraceSeconds + 1
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(delay))
+                TimeBlockService.shared.reconcileMovedBlocks()
+            }
+        }
+    }
+
+    private func deleteMovedBlocks(_ items: [TimeBlockItem]) {
+        let ids = items.map(\.id)
+        for id in ids {
+            movedHiddenSince.removeValue(forKey: id)
+            try? FocusTracker.shared.finish(blockId: id)
+            FocusSessionService.shared.deleteSessions(blockId: id)
+        }
+        items.forEach { context.delete($0) }
+        try? context.save()
+        TimeBlockNotificationManager.shared.cancel(blockIds: ids)
+        FocusTracker.shared.refresh()
+    }
+
+    /// 블록의 할 일이 아직 그 블록 날짜에 있는지 (= 화면에 보이는 블록)
+    private func isTodoOnBlockDay(_ block: TimeBlock) -> Bool {
+        guard let date = fetchTodo(id: block.todoId)?.date else { return false }
+        return Calendar.current.isDate(date, inSameDayAs: block.day)
+    }
+
+    /// 돌아온 블록 자리를 그날 보이는 다른 블록이 차지했는지
+    private func isOccupiedByOtherBlock(_ item: TimeBlockItem) -> Bool {
+        let itemId = item.id
+        let dayStart = item.day
+        let descriptor = FetchDescriptor<TimeBlockItem>(predicate: #Predicate { $0.day == dayStart && $0.id != itemId })
+        let others = ((try? context.fetch(descriptor)) ?? []).map { TimeBlock(item: $0) }
+        return others.contains { other in
+            movedHiddenSince[other.id] == nil
+                && (other.plannerId == item.plannerId || other.plannerId == nil || item.plannerId == nil)
+                && isTodoOnBlockDay(other)
+                && other.overlaps(start: item.startMinute, end: item.endMinute)
+        }
     }
 
     // MARK: - 알림 다시 맞추기 (할 일이 다른 화면에서 바뀌었을 때)

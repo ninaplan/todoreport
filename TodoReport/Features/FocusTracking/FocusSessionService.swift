@@ -136,6 +136,25 @@ final class FocusSessionService {
         return try? context.fetch(descriptor).first?.day
     }
 
+    /// 이 할 일을 그날 잰 시간(초, 재는 중이면 지금까지). 투두 탭이 할 일을 다른 날로 옮기기 전에 물어볼지 정하는 데 쓴다
+    func measuredSeconds(todoId: String, day: Date) -> TimeInterval {
+        let dayStart = Calendar.current.startOfDay(for: day)
+        let descriptor = FetchDescriptor<FocusSessionItem>(
+            predicate: #Predicate { $0.todoId == todoId && $0.day == dayStart }
+        )
+        let items = (try? context.fetch(descriptor)) ?? []
+        return items.map { FocusSession(item: $0).seconds() }.reduce(0, +)
+    }
+
+    /// 블록 하나의 측정 기록을 모두 지운다 (미룬 할 일의 블록을 지울 때). 재는 중이면 먼저 `FocusTracker`가 끝낸다
+    func deleteSessions(blockId: String) {
+        let descriptor = FetchDescriptor<FocusSessionItem>(predicate: #Predicate { $0.blockId == blockId })
+        let items = (try? context.fetch(descriptor)) ?? []
+        guard !items.isEmpty else { return }
+        items.forEach { context.delete($0) }
+        try? context.save()
+    }
+
     /// 블록이 없어진 구간을 정리한다 (블록 삭제 뒤 실행 취소 기회가 지난 다음 — 앱을 새로 열 때).
     /// 재는 중인 구간은 건드리지 않는다 (재는 중 블록이 없어진 경우는 `FocusTracker`가 먼저 끝낸다)
     func purgeOrphans() {
