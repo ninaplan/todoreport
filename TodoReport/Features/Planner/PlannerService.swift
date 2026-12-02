@@ -537,6 +537,9 @@ final class PlannerService {
         TimeBlockNotificationManager.shared.cancel(blockIds: timeBlocks.map(\.id))
         for item in timeBlocks { context.delete(item) }
 
+        let focusDesc = FetchDescriptor<FocusSessionItem>(predicate: #Predicate { $0.plannerId == id })
+        for item in (try? context.fetch(focusDesc)) ?? [] { context.delete(item) }
+
         let queueDesc = FetchDescriptor<SyncQueueItem>(predicate: #Predicate { $0.plannerId == id })
         for item in (try? context.fetch(queueDesc)) ?? [] { context.delete(item) }
 

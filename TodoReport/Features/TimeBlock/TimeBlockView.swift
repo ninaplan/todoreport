@@ -50,13 +50,6 @@ struct TimeBlockView: View {
             .alert(viewModel.errorMessage, isPresented: errorAlertBinding) {
                 Button("확인", role: .cancel) { viewModel.dismissErrorAlert() }
             }
-            // 진행 중 블록 완료 → 일찍 끝났으면 종료를 지금으로 줄이기
-            .alert(finishEarlyTitle, isPresented: finishEarlyAlertBinding) {
-                Button("지금으로 바꾸기") { viewModel.confirmFinishEarly() }
-                Button("그대로 두기", role: .cancel) { viewModel.cancelFinishEarly() }
-            } message: {
-                Text("블록이 지금까지로 줄어들고, 집중한 시간도 그만큼 계산돼요.")
-            }
             // 미래 날짜 제안 블록 탭 (투두 탭 「예정」 안내와 같은 제목)
             .alert("반복 할 일은 그날 만들어져요.", isPresented: suggestionPreviewInfoBinding) {
                 Button("확인", role: .cancel) { viewModel.confirmSuggestionPreviewInfo() }
@@ -82,7 +75,15 @@ struct TimeBlockView: View {
                     onSave: { viewModel.saveEdit($0) },
                     onDelete: { viewModel.deleteEditingBlock() },
                     onDeleteTodo: { viewModel.deleteEditingTodo($0) },
-                    onClose: { viewModel.dismissEditor() }
+                    onClose: { viewModel.dismissEditor() },
+                    isToday: viewModel.canMeasureSelectedDay,
+                    focus: viewModel.focusState(for: entry),
+                    onToggleFocus: { viewModel.toggleFocus(entry) },
+                    onEndFocus: { viewModel.endFocus(entry) },
+                    sessions: viewModel.focusSessions(for: entry),
+                    onUpdateSession: { viewModel.updateFocusSession(id: $0, start: $1, end: $2) },
+                    onDeleteSession: { viewModel.deleteFocusSession(id: $0) },
+                    onAddSession: { viewModel.addFocusSession(for: entry, start: $0, end: $1) }
                 )
                 .id(entry.id)
                 .transition(.opacity.combined(with: .scale(scale: 0.96)))
@@ -384,18 +385,6 @@ struct TimeBlockView: View {
         Binding(
             get: { viewModel.showPaywall },
             set: { if !$0 { viewModel.dismissPaywall() } }
-        )
-    }
-
-    private var finishEarlyTitle: String {
-        let time = viewModel.finishEarlyTime.formatted(date: .omitted, time: .shortened)
-        return String(localized: "종료 시각을 지금(\(time))으로 바꿀까요?")
-    }
-
-    private var finishEarlyAlertBinding: Binding<Bool> {
-        Binding(
-            get: { viewModel.showFinishEarlyAlert },
-            set: { if !$0 { viewModel.dismissFinishEarlyAlert() } }
         )
     }
 

@@ -29,6 +29,12 @@ struct TimeBlockCardView: View {
     var pointsPerMinute: CGFloat = TimeBlockLayout.pointsPerMinute
     /// 메모·「+ 메모 추가」 탭 → 팝업을 메모 칸에 커서를 둔 채로 연다
     var onOpenMemo: () -> Void = {}
+    /// 집중 측정 상태 (흐르는 시간, 멈춤, 실제 시간)
+    var focus: TimeBlockFocusState = .none
+    /// 오른쪽으로 밀기: 시작·이어서 / 멈춤
+    var onToggleFocus: () -> Void = {}
+    /// 왼쪽으로 밀기: 측정 끝내기 (재는 중·멈춤일 때만)
+    var onEndFocus: () -> Void = {}
 
     @State private var completeFeedbackTrigger = 0
     @State private var moveFeedbackTrigger = 0
@@ -37,6 +43,11 @@ struct TimeBlockCardView: View {
     @GestureState private var isResizeGestureActive = false
     /// 지금 고른 모양에 메모가 보이는지 (보이면 위쪽 정렬)
     @State private var isMemoShown = false
+    /// 가로 밀기로 옮겨진 거리 (손을 떼면 0으로)
+    @State private var swipeOffset: CGFloat = 0
+    /// 실행 거리를 넘었는지 (넘는 순간 진동)
+    @State private var swipePassedThreshold = false
+    @State private var swipeFeedbackTrigger = 0
 
     private static let cornerRadius: CGFloat = 12
     private static let moveLongPressDuration: Double = 0.3
@@ -50,13 +61,16 @@ struct TimeBlockCardView: View {
 
     private var isCurrent: Bool { status == .current }
 
+    /// 진하게 칠하는 카드: 지금 시각의 블록 또는 지금 재는 블록 (블록 시간 밖에서 재도)
+    private var isHighlighted: Bool { isCurrent || focus.isRunning }
+
     /// 진행 중 카드 색
     private var highlightColor: Color {
         categoryColor ?? AppTheme.shared.accent
     }
 
     private var foreground: Color {
-        if isCurrent { return highlightColor.readableForeground }
+        if isHighlighted { return highlightColor.readableForeground }
         switch status {
         case .completed, .missed: return Color(.secondaryLabel)
         case .planned, .current: return Color(.label)
@@ -64,7 +78,7 @@ struct TimeBlockCardView: View {
     }
 
     private var secondaryForeground: Color {
-        isCurrent ? highlightColor.readableForeground.opacity(0.85) : Color(.secondaryLabel)
+        isHighlighted ? highlightColor.readableForeground.opacity(0.85) : Color(.secondaryLabel)
     }
 
     // MARK: - 크기·시간
@@ -134,6 +148,9 @@ struct TimeBlockCardView: View {
 
     var body: some View {
         card
+        .offset(x: swipeOffset)
+        .background(alignment: .leading) { swipeBackground }
+        .gesture(swipeGesture)
         .frame(height: height)
         // 옮길 때 떠오른 모양은 가로로만 (세로로 커지면 위아래 블록 틈을 덮는다)
         .scaleEffect(x: isMoving ? 1.02 : 1, y: 1)
@@ -141,6 +158,103 @@ struct TimeBlockCardView: View {
         .animation(.easeOut(duration: 0.15), value: isMoving)
         .sensoryFeedback(.success, trigger: completeFeedbackTrigger)
         .sensoryFeedback(.impact(weight: .medium), trigger: moveFeedbackTrigger)
+        .sensoryFeedback(.impact(weight: .light), trigger: swipeFeedbackTrigger)
+    }
+
+    // MARK: - 가로 밀기 (집중 측정)
+
+    /// 이만큼 밀고 손을 떼면 실행
+    private static let swipeThreshold: CGFloat = 72
+    /// 할 일이 없는 방향(재고 있지 않은데 왼쪽)은 조금만 밀린다
+    private static let swipeBlockedLimit: CGFloat = 16
+
+    private var canSwipeRight: Bool { isInteractive && focus.canStart }
+    private var canSwipeLeft: Bool { isInteractive && (focus.isRunning || focus.isPaused) }
+
+    private var swipeGesture: TimeBlockHorizontalSwipeGesture {
+        TimeBlockHorizontalSwipeGesture(
+            isEnabled: isInteractive && focus.canStart,
+            onChanged: { dx in
+                // 길게 눌러 옮기는 중이면 밀기 무시
+                guard !isMoveGestureActive, !isMoving else { return }
+                let allowed: CGFloat
+                if dx > 0 {
+                    allowed = canSwipeRight ? dx : min(dx, Self.swipeBlockedLimit)
+                } else {
+                    allowed = canSwipeLeft ? dx : max(dx, -Self.swipeBlockedLimit)
+                }
+                swipeOffset = allowed
+                let passed = (dx > 0 && canSwipeRight && dx >= Self.swipeThreshold)
+                    || (dx < 0 && canSwipeLeft && -dx >= Self.swipeThreshold)
+                if passed != swipePassedThreshold {
+                    swipePassedThreshold = passed
+                    if passed { swipeFeedbackTrigger += 1 }
+                }
+            },
+            onEnded: { dx in
+                defer {
+                    swipePassedThreshold = false
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
+                        swipeOffset = 0
+                    }
+                }
+                guard !isMoveGestureActive, !isMoving else { return }
+                if dx >= Self.swipeThreshold, canSwipeRight {
+                    onToggleFocus()
+                } else if -dx >= Self.swipeThreshold, canSwipeLeft {
+                    onEndFocus()
+                }
+            }
+        )
+    }
+
+    /// 밀었을 때 카드 뒤에 드러나는 색과 아이콘.
+    /// 시작·이어서 = 재는 중 카드와 같은 색 / 멈춤 = 연한 카테고리 색(없으면 연한 회색) / 측정 끝내기 = 진한 회색.
+    /// 밀수록 아이콘이 커지고, 실행 거리를 넘으면 꽉 찬 크기로 바뀐다
+    @ViewBuilder
+    private var swipeBackground: some View {
+        let shape = RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
+        if swipeOffset > 0 {
+            let action = swipeRightAction
+            shape
+                .fill(action.background)
+                .overlay(alignment: .leading) {
+                    swipeIcon(action.systemImage, color: action.foreground)
+                        .padding(.leading, 16)
+                        .opacity(canSwipeRight ? 1 : 0)
+                }
+        } else if swipeOffset < 0 {
+            shape
+                .fill(Color(.systemGray))
+                .overlay(alignment: .trailing) {
+                    swipeIcon("stop.fill", color: .white)
+                        .padding(.trailing, 16)
+                        .opacity(canSwipeLeft ? 1 : 0)
+                }
+        }
+    }
+
+    private func swipeIcon(_ systemImage: String, color: Color) -> some View {
+        let progress = min(abs(swipeOffset) / Self.swipeThreshold, 1)
+        let scale = swipePassedThreshold ? 1.15 : 0.6 + 0.4 * progress
+        return Image(systemName: systemImage)
+            .font(.system(size: 15, weight: .bold))
+            .foregroundStyle(color)
+            .scaleEffect(scale)
+            .animation(.spring(response: 0.25, dampingFraction: 0.6), value: swipePassedThreshold)
+    }
+
+    /// 오른쪽 밀기의 동작별 아이콘·색
+    private var swipeRightAction: (systemImage: String, background: Color, foreground: Color) {
+        if focus.isRunning {
+            // 완료한 블록을 다시 재는 중이면 멈춤 대신 측정 끝내기
+            if entry.isCompleted { return ("stop.fill", Color(.systemGray), .white) }
+            // 멈춤 = 연한 카테고리 색 (카테고리가 없거나 「카테고리 색상 보기」를 끄면 연한 회색)
+            let pauseBackground = categoryColor.map { $0.opacity(0.3) } ?? Color(.systemGray5)
+            return ("pause.fill", pauseBackground, Color(.label))
+        }
+        // 시작·이어서 = 재는 중 카드와 같은 색 (카테고리 색, 색상 보기를 껐거나 없으면 포인트 컬러)
+        return ("play.fill", highlightColor, highlightColor.readableForeground)
     }
 
     /// 보여 줄 모양은 숫자 기준 없이, 위에서부터 **실제로 들어가는 첫 번째**를 고른다 (ViewThatFits).
@@ -178,6 +292,13 @@ struct TimeBlockCardView: View {
         .frame(maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: isMemoShown ? .topLeading : .leading)
         .clipped()
         .background { cardBackground }
+        .overlay {
+            // 멈춤: 회색 점선 테두리
+            if focus.isPaused {
+                RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
+                    .strokeBorder(Color(.systemGray2), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+            }
+        }
         .overlay(alignment: .bottomTrailing) {
             // 너무 작으면 손잡이 숨김
             if isInteractive, height >= 20 {
@@ -201,12 +322,20 @@ struct TimeBlockCardView: View {
         .accessibilityAction(named: String(localized: "메모 고치기")) {
             openMemo()
         }
+        .accessibilityActions {
+            if canSwipeRight {
+                Button(focusAccessibilityActionName) { onToggleFocus() }
+            }
+            if canSwipeLeft {
+                Button(String(localized: "측정 끝내기")) { onEndFocus() }
+            }
+        }
     }
 
     @ViewBuilder
     private var cardBackground: some View {
         let shape = RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
-        if isCurrent {
+        if isHighlighted {
             shape.fill(
                 LinearGradient(
                     colors: [highlightColor.mix(with: .white, by: 0.35), highlightColor],
@@ -273,12 +402,53 @@ struct TimeBlockCardView: View {
                 .foregroundStyle(foreground)
                 .lineLimit(1)
             Spacer(minLength: 4)
+            headerTrailingText(size: size)
+        }
+    }
+
+    /// 오른쪽 글자: 재는 중 = 흐르는 시간, 멈춤 = 멈춘 시간, 평소 = 시작 시각
+    @ViewBuilder
+    private func headerTrailingText(size: TitleSize) -> some View {
+        if let reference = focus.timerReferenceDate {
+            // ● 흐르는 시간 (재는 중 표시)
+            HStack(spacing: size == .normal ? 5 : 3) {
+                Circle()
+                    .fill(foreground)
+                    .frame(width: liveDotSide(for: size), height: liveDotSide(for: size))
+                Text(timerInterval: reference...Date.distantFuture, countsDown: false)
+                    .font(focusTimeFont(for: size))
+                    .monospacedDigit()
+            }
+            .foregroundStyle(foreground)
+            .lineLimit(1)
+            .fixedSize()
+        } else if focus.isPaused {
+            // 멈춤 아이콘 + 멈춘 시간
+            HStack(spacing: size == .normal ? 4 : 2) {
+                Image(systemName: "pause.fill")
+                    .font(.system(size: liveDotSide(for: size) + 3, weight: .bold))
+                Text(TimeBlockFocusState.clockText(seconds: focus.finishedSeconds))
+                    .font(focusTimeFont(for: size))
+                    .monospacedDigit()
+            }
+            .foregroundStyle(Color(.secondaryLabel))
+            .lineLimit(1)
+            .fixedSize()
+        } else {
             Text(startText)
                 .font(size == .tiny ? .caption2 : .caption)
                 .monospacedDigit()
                 .foregroundStyle(secondaryForeground)
                 .lineLimit(1)
                 .fixedSize()
+        }
+    }
+
+    private func focusTimeFont(for size: TitleSize) -> Font {
+        switch size {
+        case .normal: .subheadline.weight(.semibold)
+        case .compact: .caption.weight(.semibold)
+        case .tiny: .caption2.weight(.semibold)
         }
     }
 
@@ -298,11 +468,24 @@ struct TimeBlockCardView: View {
         }
     }
 
+    private func liveDotSide(for size: TitleSize) -> CGFloat {
+        switch size {
+        case .normal: 7
+        case .compact: 5
+        case .tiny: 4
+        }
+    }
+
     /// 길이 줄. 진행 중이면 남은 시간 캡슐 + 전체 길이(남은 시간만으로는 블록 길이를 모름).
     /// 좁은 폰·큰 글씨에서 한 줄에 안 들어가면 「진행 중 · 50분 남음」 → 「50분 남음」 → 전체 길이 빼기
     @ViewBuilder
     private var durationRow: some View {
-        if let remainingDuration {
+        if let overText = overtimeText {
+            HStack(spacing: 6) {
+                remainingCapsule(overText)
+                durationLabel
+            }
+        } else if let remainingDuration {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 6) {
                     remainingCapsule(String(localized: "진행 중 · \(remainingDuration) 남음"))
@@ -329,8 +512,27 @@ struct TimeBlockCardView: View {
             .fixedSize()
     }
 
+    /// 재는 중에 블록 끝 시각을 넘기면 「+5분 넘김」
+    private var overtimeText: String? {
+        guard focus.isRunning else { return nil }
+        let end = TimeBlockLayout.date(day: entry.block.day, minute: displayEndMinute)
+        guard now > end else { return nil }
+        let minutes = max(Int(now.timeIntervalSince(end) / 60), 1)
+        let over = Duration.seconds(minutes * 60)
+            .formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
+        return String(localized: "+\(over) 넘김")
+    }
+
+    /// 잰 시간이 있으면 「실제 1시간 5분 · 계획 1시간」, 없으면 블록 길이
+    private var durationLabelText: String {
+        guard !focus.isRunning, focus.finishedSeconds >= 60 else { return durationText }
+        let actual = Duration.seconds(Int(focus.finishedSeconds / 60) * 60)
+            .formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
+        return String(localized: "실제 \(actual) · 계획 \(durationText)")
+    }
+
     private var durationLabel: some View {
-        Text(durationText)
+        Text(durationLabelText)
             .font(.caption)
             .foregroundStyle(secondaryForeground)
             .lineLimit(1)
@@ -376,7 +578,7 @@ struct TimeBlockCardView: View {
     /// 완료 체크 원 (투두 탭과 같은 모양)
     private func completionButton(side: CGFloat) -> some View {
         let isDone = status == .completed
-        let tint: Color = isCurrent ? foreground : (categoryColor ?? AppTheme.shared.accent)
+        let tint: Color = isHighlighted ? foreground : (categoryColor ?? AppTheme.shared.accent)
         return Button {
             guard isInteractive else { return }
             completeFeedbackTrigger += 1
@@ -384,7 +586,7 @@ struct TimeBlockCardView: View {
         } label: {
             Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
                 .font(.system(size: side - 2, weight: .regular))
-                .foregroundStyle(isDone ? tint.opacity(0.55) : (isCurrent ? foreground : Color(.tertiaryLabel)))
+                .foregroundStyle(isDone ? tint.opacity(0.55) : (isHighlighted ? foreground : Color(.tertiaryLabel)))
                 .frame(width: side + 8, height: max(side + 8, Self.minCheckTapHeight))
                 .contentShape(Rectangle())
         }
@@ -451,10 +653,21 @@ struct TimeBlockCardView: View {
         )
     }
 
+    private var focusAccessibilityActionName: String {
+        if focus.isRunning { return String(localized: "측정 멈춤") }
+        if focus.isPaused { return String(localized: "측정 이어서") }
+        return String(localized: "측정 시작")
+    }
+
     private var accessibilityText: String {
         var base = "\(entry.title), \(startText) – \(endText)"
         if let memoText {
             base += ", \(memoText)"
+        }
+        if focus.isRunning {
+            base += ", \(String(localized: "재는 중"))"
+        } else if focus.isPaused {
+            base += ", \(String(localized: "측정 멈춤"))"
         }
         switch status {
         case .planned:

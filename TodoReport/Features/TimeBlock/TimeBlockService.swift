@@ -279,22 +279,6 @@ final class TimeBlockService {
 
     // MARK: - 할 일 (기존 TodoService 경유)
 
-    /// 진행 중 블록을 일찍 끝낸다: 종료를 지금(분 단위)으로 줄이고, 원래 종료는 `plannedEndMinute`에 남긴 뒤 완료.
-    /// 이미 줄인 적이 있으면 처음 계획한 종료를 그대로 둔다. 시작한 지 1분이 안 됐으면 1분짜리로
-    func finishBlockEarly(blockId: String, now: Date = .now) async throws {
-        guard let item = fetchItem(id: blockId) else { return }
-        let nowMinute = TimeBlockLayout.minutesSince(day: item.day, until: now)
-        let newEnd = max(item.startMinute + 1, nowMinute)
-        if newEnd < item.endMinute {
-            if item.plannedEndMinute == nil {
-                item.plannedEndMinute = item.endMinute
-            }
-            item.endMinute = newEnd
-            try saveContext()
-        }
-        try await toggleBlockCompletion(blockId: blockId)
-    }
-
     /// 완료를 푼 블록이 일찍 끝내 줄인 블록이면 원래 길이로. 비운 자리에 다른 블록이 들어와 겹치면 줄인 길이 그대로
     /// (그때는 원래 계획 값을 남겨 둔다). 저장은 부르는 쪽에서
     private func restorePlannedEndIfPossible(_ item: TimeBlockItem) {
