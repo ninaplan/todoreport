@@ -7,10 +7,12 @@
 - 「하루 한눈에 보기」가 화면에 꼭 맞게 펼쳐지고, 일과 시간을 바꿔도 다시 맞춰집니다
 - 노션에서 지운 카테고리는 앱에서도 정리됩니다
 - 영어에서 리포트 기간의 월 이름을 짧게 표시합니다
+- 타임블록 제안 블록 글자 크기를 진짜 블록과 맞추고, 많이 줄여도 작은 글씨로 이름이 보입니다
 - Time block text now fits on every screen size and text size without being cut off
 - Day at a Glance now fills the screen and refits when you change your day span
 - Categories deleted in Notion are now removed in the app too
 - Month names in report periods are now abbreviated in English
+- Suggested block text now matches regular blocks, and names stay visible in a smaller size when zoomed out
 
 ### 버그 수정
 - 카테고리 편집 화면에서 「영구 삭제」를 누르면 확인 창이 바로 사라지던 문제
