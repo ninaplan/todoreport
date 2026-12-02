@@ -1596,16 +1596,6 @@
         }
       }
     },
-    "그대로 두기" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keep Time"
-          }
-        }
-      }
-    },
     "금요일" : {
       "localizations" : {
         "en" : {
@@ -5742,16 +5732,6 @@
         }
       }
     },
-    "종료 시각을 지금(%@)으로 바꿀까요?" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "End the block now (%@)?"
-          }
-        }
-      }
-    },
     "종료 알림" : {
       "localizations" : {
         "en" : {
@@ -5908,16 +5888,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unsnooze"
-          }
-        }
-      }
-    },
-    "지금으로 바꾸기" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "End Now"
           }
         }
       }
@@ -7930,16 +7900,6 @@
         }
       }
     },
-    "블록이 지금까지로 줄어들고, 집중한 시간도 그만큼 계산돼요." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The block will be shortened to now, and your focus time will count only up to now."
-          }
-        }
-      }
-    },
     "사용하는 노션 템플릿에 맞게 속성을 지정할 수 있어요." : {
       "localizations" : {
         "en" : {
@@ -9047,6 +9007,126 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "개월"
+          }
+        }
+      }
+    },
+    "+%@ 넘김" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%@ over"
+          }
+        }
+      }
+    },
+    "실제 %@ · 계획 %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actual %1$@ · Plan %2$@"
+          }
+        }
+      }
+    },
+    "측정 멈춤" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause Tracking"
+          }
+        }
+      }
+    },
+    "측정 이어서" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume Tracking"
+          }
+        }
+      }
+    },
+    "측정 시작" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start Tracking"
+          }
+        }
+      }
+    },
+    "재는 중" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tracking"
+          }
+        }
+      }
+    },
+    "집중 측정" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Focus Tracking"
+          }
+        }
+      }
+    },
+    "멈춤" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause"
+          }
+        }
+      }
+    },
+    "이어서" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume"
+          }
+        }
+      }
+    },
+    "측정 끝내기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop"
+          }
+        }
+      }
+    },
+    "지금 시작" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start Now"
+          }
+        }
+      }
+    },
+    "지금 끝" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End Now"
           }
         }
       }

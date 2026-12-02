@@ -17,6 +17,13 @@ struct TimeBlockEditPopup: View {
     /// 할 일까지 삭제 (반복이면 이번 것만 / 이후 모두)
     let onDeleteTodo: (TimeBlockTodoDeleteScope) -> Void
     let onClose: () -> Void
+    /// 오늘 블록이면 시각 휠 옆 「지금」·측정 버튼을 보여 준다
+    var isToday: Bool = false
+    /// 집중 측정 상태 (팝업이 열려 있는 동안에도 바뀌면 따라간다)
+    var focus: TimeBlockFocusState = .none
+    var onToggleFocus: () -> Void = {}
+    /// ■ 측정만 끝내기 (완료 아님)
+    var onEndFocus: () -> Void = {}
 
     @State private var start: Date
     @State private var end: Date
@@ -44,7 +51,11 @@ struct TimeBlockEditPopup: View {
         onSave: @escaping (TimeBlockEditResult) -> Void,
         onDelete: @escaping () -> Void,
         onDeleteTodo: @escaping (TimeBlockTodoDeleteScope) -> Void,
-        onClose: @escaping () -> Void
+        onClose: @escaping () -> Void,
+        isToday: Bool = false,
+        focus: TimeBlockFocusState = .none,
+        onToggleFocus: @escaping () -> Void = {},
+        onEndFocus: @escaping () -> Void = {}
     ) {
         self.entry = entry
         self.dayRange = dayRange
@@ -54,6 +65,10 @@ struct TimeBlockEditPopup: View {
         self.onDelete = onDelete
         self.onDeleteTodo = onDeleteTodo
         self.onClose = onClose
+        self.isToday = isToday
+        self.focus = focus
+        self.onToggleFocus = onToggleFocus
+        self.onEndFocus = onEndFocus
         _start = State(initialValue: TimeBlockLayout.date(day: entry.block.day, minute: entry.block.startMinute))
         _end = State(initialValue: TimeBlockLayout.date(day: entry.block.day, minute: entry.block.endMinute))
         _startAlarm = State(initialValue: entry.block.alarmEnabled)
@@ -105,6 +120,7 @@ struct TimeBlockEditPopup: View {
                             .foregroundStyle(Color(.systemRed))
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
+                    focusSection
                     Divider()
                     categoryRow
                         // 휠이 열려 있을 때 카테고리 줄을 누르면 메뉴 대신 휠만 닫는다
@@ -204,14 +220,93 @@ struct TimeBlockEditPopup: View {
                 )
             }
             if isExpanded {
-                // 높이를 잘라 쓰면 안 보이는 윗부분이 위 알약의 터치를 가로채 한 칸 이른 시각이 골라졌다
-                // → 휠 기본 높이 그대로 쓴다
-                DatePicker(title, selection: selection, displayedComponents: .hourAndMinute)
-                    .labelsHidden()
-                    .datePickerStyle(.wheel)
-                    .transition(.opacity)
+                HStack(spacing: 8) {
+                    // 높이를 잘라 쓰면 안 보이는 윗부분이 위 알약의 터치를 가로채 한 칸 이른 시각이 골라졌다
+                    // → 휠 기본 높이 그대로 쓴다
+                    DatePicker(title, selection: selection, displayedComponents: .hourAndMinute)
+                        .labelsHidden()
+                        .datePickerStyle(.wheel)
+                        .frame(maxWidth: .infinity)
+                    // 타이머를 안 쓰는 사람도 블록을 실제에 맞추게: 시작 = 지금 시작, 종료 = 지금 끝
+                    if isToday {
+                        Button {
+                            selection.wrappedValue = Self.nowToMinute()
+                        } label: {
+                            Text("지금")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(Color(.label))
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 10)
+                                .background(Color(.tertiarySystemFill), in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        .fixedSize()
+                        .accessibilityLabel(field == .start ? Text("지금 시작") : Text("지금 끝"))
+                    }
+                }
+                .transition(.opacity)
             }
         }
+    }
+
+    private static func nowToMinute() -> Date {
+        let now = Date.now
+        return Calendar.current.dateInterval(of: .minute, for: now)?.start ?? now
+    }
+
+    // MARK: - 집중 측정
+
+    /// 오늘 블록이거나 잰 기록이 있을 때만: 「집중 측정 · 흐르는 시간」 + ▶/⏸ · ■ 측정 끝내기
+    @ViewBuilder
+    private var focusSection: some View {
+        if focus.showsButton || focus.hasRecord {
+            Divider()
+            HStack {
+                Text("집중 측정")
+                Spacer()
+                focusTimeText
+            }
+            if focus.showsButton {
+                HStack(spacing: 8) {
+                    Button(action: onToggleFocus) {
+                        Label(focusPrimaryTitle, systemImage: focus.isRunning ? "pause.fill" : "play.fill")
+                            .frame(maxWidth: .infinity)
+                    }
+                    if focus.isRunning || focus.isPaused {
+                        Button(action: onEndFocus) {
+                            Label("측정 끝내기", systemImage: "stop.fill")
+                                .frame(maxWidth: .infinity)
+                        }
+                    }
+                }
+                .font(.subheadline.weight(.semibold))
+                .buttonStyle(.bordered)
+                .tint(Color(.label))
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var focusTimeText: some View {
+        if let reference = focus.timerReferenceDate {
+            Text(timerInterval: reference...Date.distantFuture, countsDown: false)
+                .font(.title3.weight(.semibold))
+                .monospacedDigit()
+        } else if focus.hasRecord {
+            Text(TimeBlockFocusState.clockText(seconds: focus.finishedSeconds))
+                .font(.title3.weight(.semibold))
+                .monospacedDigit()
+                .foregroundStyle(Color(.secondaryLabel))
+        } else {
+            Text(verbatim: "–")
+                .foregroundStyle(Color(.tertiaryLabel))
+        }
+    }
+
+    private var focusPrimaryTitle: LocalizedStringKey {
+        if focus.isRunning { return "멈춤" }
+        if focus.isPaused { return "이어서" }
+        return "측정 시작"
     }
 
     // MARK: - 삭제 (블록만 / 할 일까지)

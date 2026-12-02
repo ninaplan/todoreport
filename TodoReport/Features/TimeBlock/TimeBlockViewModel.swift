@@ -44,11 +44,13 @@ final class TimeBlockViewModel {
     // 블록 탭 → 시간 편집 시트
     private(set) var editingEntry: TimeBlockEntry?
 
-    // 진행 중 블록 완료 → 「종료 시각을 지금으로 바꿀까요?」
-    private(set) var showFinishEarlyAlert = false
-    private(set) var finishEarlyEntry: TimeBlockEntry?
-    /// 확인 창에 보여 줄 지금 시각 (창을 연 순간 기준)
-    private(set) var finishEarlyTime: Date = .now
+    // 집중 측정 — 재는 중 상태는 `FocusTracker`(앱 공통), 그날 기록은 여기
+    private let focusTracker = FocusTracker.shared
+    private let focusService = FocusSessionService.shared
+    /// 보고 있는 날의 측정 구간 (형광펜 막대·카드의 「실제」)
+    private(set) var focusSessions: [FocusSession] = []
+    /// 블록이 지워진 옛 측정 기록 정리는 앱을 켠 뒤 한 번만 (지운 직후엔 실행 취소로 되살릴 수 있게 남겨 둔다)
+    private static var didPurgeFocusOrphans = false
 
     /// 블록의 메모·「+ 메모 추가」로 팝업을 열었는지 → 메모 칸에 바로 커서
     private(set) var editorFocusesMemo = false
@@ -182,12 +184,17 @@ final class TimeBlockViewModel {
     func onAppear() async {
         // 알림 규칙 변경(메뉴 = 새 블록 기본값) 전에 만든 블록을 한 번 정리
         service.migrateAlarmFlagsIfNeeded()
+        if !Self.didPurgeFocusOrphans {
+            Self.didPurgeFocusOrphans = true
+            focusService.purgeOrphans()
+        }
         await confirmSubscriptionIfNeeded()
         await reload()
     }
 
     func reload() async {
         refreshDayRange()
+        reloadFocus()
         let day = selectedDate
         let loaded = await service.fetchEntries(for: day)
         let loadedSuggestions = await service.fetchSuggestions(for: day)
@@ -571,50 +578,17 @@ final class TimeBlockViewModel {
     // MARK: - 완료 (블록 체크 원)
 
     func toggleCompletion(_ entry: TimeBlockEntry) {
-        // 진행 중인 블록을 완료하면 일찍 끝난 것 → 종료를 지금으로 줄일지 묻는다
-        let now = Date.now
-        if entry.status(now: now) == .current {
-            finishEarlyEntry = entry
-            finishEarlyTime = now
-            showFinishEarlyAlert = true
+        let focus = focusState(for: entry)
+        // 완료한 블록을 다시 재는 중이면 ✓는 「측정 끝내기」 (완료는 그대로)
+        if entry.isCompleted, focus.isRunning || focus.isPaused {
+            endFocus(entry)
             return
         }
-        completeBlock(entry)
-    }
-
-    /// 「지금으로 바꾸기」: 종료를 지금(분 단위)으로 줄이고 완료
-    func confirmFinishEarly() {
-        guard let entry = finishEarlyEntry else { return }
-        let now = finishEarlyTime
-        clearFinishEarly()
-        Task {
-            do {
-                try await service.finishBlockEarly(blockId: entry.id, now: now)
-                await reload()
-            } catch {
-                presentError(error)
-            }
+        // 재는 중에 완료하면 측정도 같이 끝낸다
+        if !entry.isCompleted, focus.isRunning || focus.isPaused {
+            finishFocusQuietly(blockId: entry.id)
         }
-    }
-
-    /// 「그대로 두기」: 길이는 그대로 두고 완료만
-    func cancelFinishEarly() {
-        guard let entry = finishEarlyEntry else {
-            clearFinishEarly()
-            return
-        }
-        clearFinishEarly()
         completeBlock(entry)
-    }
-
-    /// 창이 닫힐 때 (버튼 동작과 순서가 바뀌어도 안전하게 창만 닫고, 고른 블록은 버튼 동작이 쓰고 비운다)
-    func dismissFinishEarlyAlert() {
-        showFinishEarlyAlert = false
-    }
-
-    private func clearFinishEarly() {
-        showFinishEarlyAlert = false
-        finishEarlyEntry = nil
     }
 
     private func completeBlock(_ entry: TimeBlockEntry) {
@@ -626,6 +600,68 @@ final class TimeBlockViewModel {
                 presentError(error)
             }
         }
+    }
+
+    // MARK: - 집중 측정
+
+    /// 측정 버튼(▶)은 오늘 블록에만 (다른 날 블록을 지금 재면 기록이 그 날짜로 들어가 헷갈림)
+    var canMeasureSelectedDay: Bool { isToday }
+
+    func focusState(for entry: TimeBlockEntry) -> TimeBlockFocusState {
+        let sessions = focusSessions.filter { $0.blockId == entry.id }
+        let finished = sessions.filter { !$0.isRunning }.reduce(TimeInterval(0)) { $0 + $1.seconds() }
+        let phase: TimeBlockFocusState.Phase
+        if let running = focusTracker.running, running.blockId == entry.id {
+            phase = .running(since: running.startedAt)
+        } else if focusTracker.isPaused(blockId: entry.id) {
+            phase = .paused
+        } else {
+            phase = .idle
+        }
+        return TimeBlockFocusState(phase: phase, finishedSeconds: finished, canStart: canMeasureSelectedDay)
+    }
+
+    /// ▶ / ⏸
+    func toggleFocus(_ entry: TimeBlockEntry) {
+        do {
+            if focusTracker.isRunning(blockId: entry.id) {
+                try focusTracker.pause()
+            } else {
+                try focusTracker.start(
+                    blockId: entry.id,
+                    todoId: entry.block.todoId,
+                    plannerId: entry.block.plannerId,
+                    day: entry.block.day
+                )
+            }
+        } catch {
+            presentError(error)
+        }
+        reloadFocus()
+    }
+
+    /// ■ 측정만 끝내기 (완료 아님)
+    func endFocus(_ entry: TimeBlockEntry) {
+        do {
+            try focusTracker.finish(blockId: entry.id)
+        } catch {
+            presentError(error)
+        }
+        reloadFocus()
+    }
+
+    /// 완료와 함께 측정을 끝낼 때. 실패해도 완료는 진행한다
+    private func finishFocusQuietly(blockId: String) {
+        try? focusTracker.finish(blockId: blockId)
+        reloadFocus()
+    }
+
+    private func reloadFocus() {
+        focusTracker.refresh()
+        focusSessions = focusService.sessions(
+            day: selectedDate,
+            plannerId: PlannerService.shared.selectedPlanner?.id
+        )
     }
 
     // MARK: - 편집 시트
