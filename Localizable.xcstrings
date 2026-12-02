@@ -9081,26 +9081,6 @@
         }
       }
     },
-    "멈춤" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pause"
-          }
-        }
-      }
-    },
-    "이어서" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Resume"
-          }
-        }
-      }
-    },
     "측정 끝내기" : {
       "localizations" : {
         "en" : {
@@ -9127,6 +9107,156 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "End Now"
+          }
+        }
+      }
+    },
+    "■ 측정 끝내기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "■ Stop Tracking"
+          }
+        }
+      }
+    },
+    "■ 측정만 끝내기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "■ Stop Tracking"
+          }
+        }
+      }
+    },
+    "⏸ 멈춤" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⏸ Pause"
+          }
+        }
+      }
+    },
+    "▶ 이어서" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "▶ Resume"
+          }
+        }
+      }
+    },
+    "▶ 시작" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "▶ Start"
+          }
+        }
+      }
+    },
+    "▶ 측정 시작" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "▶ Start Tracking"
+          }
+        }
+      }
+    },
+    "시작 %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start %@"
+          }
+        }
+      }
+    },
+    "끝 %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End %@"
+          }
+        }
+      }
+    },
+    "측정 기록 %lld개" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Records (%lld)"
+          }
+        }
+      }
+    },
+    "%@ – 재는 중" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ – Tracking"
+          }
+        }
+      }
+    },
+    "+ 기록 직접 추가" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ Add Record"
+          }
+        }
+      }
+    },
+    "끝" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End"
+          }
+        }
+      }
+    },
+    "다른 측정 기록과 시간이 겹쳐요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This overlaps another record."
+          }
+        }
+      }
+    },
+    "끝은 시작보다 1분 이상 늦어야 해요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End must be at least 1 minute after start."
+          }
+        }
+      }
+    },
+    "아직 오지 않은 시각은 고를 수 없어요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can't choose a time in the future."
           }
         }
       }

@@ -79,7 +79,11 @@ struct TimeBlockView: View {
                     isToday: viewModel.canMeasureSelectedDay,
                     focus: viewModel.focusState(for: entry),
                     onToggleFocus: { viewModel.toggleFocus(entry) },
-                    onEndFocus: { viewModel.endFocus(entry) }
+                    onEndFocus: { viewModel.endFocus(entry) },
+                    sessions: viewModel.focusSessions(for: entry),
+                    onUpdateSession: { viewModel.updateFocusSession(id: $0, start: $1, end: $2) },
+                    onDeleteSession: { viewModel.deleteFocusSession(id: $0) },
+                    onAddSession: { viewModel.addFocusSession(for: entry, start: $0, end: $1) }
                 )
                 .id(entry.id)
                 .transition(.opacity.combined(with: .scale(scale: 0.96)))

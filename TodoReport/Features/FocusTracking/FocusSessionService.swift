@@ -81,6 +81,61 @@ final class FocusSessionService {
         return ended
     }
 
+    // MARK: - 기록 고치기 (편집 팝업)
+
+    /// 끝난 구간은 시작·끝, 재는 중인 구간은 시작만 바꾼다 (`end`는 무시)
+    func updateSession(id: String, start: Date, end: Date?, now: Date = .now) throws {
+        guard let item = fetchItem(id: id) else { return }
+        let newStart = Self.toMinute(start)
+        if item.endedAt == nil {
+            try validate(start: newStart, end: nil, excludingId: id, now: now)
+            item.startedAt = newStart
+        } else {
+            let newEnd = Self.toMinute(end ?? item.endedAt ?? now)
+            try validate(start: newStart, end: newEnd, excludingId: id, now: now)
+            item.startedAt = newStart
+            item.endedAt = newEnd
+        }
+        try saveContext()
+    }
+
+    func deleteSession(id: String) throws {
+        guard let item = fetchItem(id: id) else { return }
+        context.delete(item)
+        try saveContext()
+    }
+
+    /// 손으로 기록 추가 (끝난 구간만)
+    func addSession(
+        blockId: String,
+        todoId: String,
+        plannerId: String?,
+        day: Date,
+        start: Date,
+        end: Date,
+        now: Date = .now
+    ) throws {
+        let newStart = Self.toMinute(start)
+        let newEnd = Self.toMinute(end)
+        try validate(start: newStart, end: newEnd, excludingId: nil, now: now)
+        let item = FocusSessionItem(
+            plannerId: plannerId,
+            blockId: blockId,
+            todoId: todoId,
+            day: Calendar.current.startOfDay(for: day),
+            startedAt: newStart,
+            endedAt: newEnd
+        )
+        context.insert(item)
+        try saveContext()
+    }
+
+    /// 블록이 속한 날 (멈춤 표시가 지난 날 것인지 볼 때). 블록이 없으면 nil
+    func blockDay(id: String) -> Date? {
+        let descriptor = FetchDescriptor<TimeBlockItem>(predicate: #Predicate { $0.id == id })
+        return try? context.fetch(descriptor).first?.day
+    }
+
     /// 블록이 없어진 구간을 정리한다 (블록 삭제 뒤 실행 취소 기회가 지난 다음 — 앱을 새로 열 때).
     /// 재는 중인 구간은 건드리지 않는다 (재는 중 블록이 없어진 경우는 `FocusTracker`가 먼저 끝낸다)
     func purgeOrphans() {
@@ -100,6 +155,32 @@ final class FocusSessionService {
     }
 
     // MARK: - Private
+
+    private func fetchItem(id: String) -> FocusSessionItem? {
+        let descriptor = FetchDescriptor<FocusSessionItem>(predicate: #Predicate { $0.id == id })
+        return try? context.fetch(descriptor).first
+    }
+
+    /// 1분 이상, 미래 아님, 다른 구간과 안 겹침 (재는 중인 구간은 지금까지로 본다). end가 nil이면 재는 중 구간
+    private func validate(start: Date, end: Date?, excludingId: String?, now: Date) throws {
+        guard start <= now else { throw FocusSessionError.future }
+        let effectiveEnd = end ?? now
+        if let end {
+            guard end <= now.addingTimeInterval(59) else { throw FocusSessionError.future }
+            guard end.timeIntervalSince(start) >= 60 else { throw FocusSessionError.tooShort }
+        }
+        let descriptor = FetchDescriptor<FocusSessionItem>(predicate: #Predicate { $0.startedAt < effectiveEnd })
+        let candidates = (try? context.fetch(descriptor)) ?? []
+        let overlaps = candidates.contains { other in
+            other.id != excludingId && (other.endedAt ?? now) > start
+        }
+        if overlaps { throw FocusSessionError.overlap }
+    }
+
+    /// 분 단위로 맞춘다 (휠은 분까지만 고름)
+    private static func toMinute(_ date: Date) -> Date {
+        Calendar.current.dateInterval(of: .minute, for: date)?.start ?? date
+    }
 
     private func runningItem() -> FocusSessionItem? {
         var descriptor = FetchDescriptor<FocusSessionItem>(

@@ -158,7 +158,8 @@ struct TimeBlockTimelineView: View {
                 pointsPerMinute: scale,
                 onOpenMemo: { viewModel.openEditor(entry, focusesMemo: true) },
                 focus: viewModel.focusState(for: entry),
-                onToggleFocus: { viewModel.toggleFocus(entry) }
+                onToggleFocus: { viewModel.toggleFocus(entry) },
+                onEndFocus: { viewModel.endFocus(entry) }
             )
             .padding(.leading, blockLeading)
             .padding(.trailing, TimeBlockLayout.blockTrailingPadding)

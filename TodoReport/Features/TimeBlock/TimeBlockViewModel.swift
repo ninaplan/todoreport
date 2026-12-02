@@ -203,6 +203,7 @@ final class TimeBlockViewModel {
         entries = loaded
         suggestions = loadedSuggestions
         entriesDay = day
+        clearStalePause()
     }
 
     /// 앱 시작 직후엔 `isPro`가 아직 false일 수 있어 1회 확인 (Pro 사용자가 잠금 화면을 잠깐 보는 것 방지)
@@ -621,8 +622,13 @@ final class TimeBlockViewModel {
         return TimeBlockFocusState(phase: phase, finishedSeconds: finished, canStart: canMeasureSelectedDay)
     }
 
-    /// ▶ / ⏸
+    /// 오른쪽으로 밀기: ▶ 시작 · ⏸ 멈춤 · ▶ 이어서. 완료한 블록을 다시 재는 중이면 멈춤 대신 측정 끝내기
     func toggleFocus(_ entry: TimeBlockEntry) {
+        guard canMeasureSelectedDay else { return }
+        if entry.isCompleted, focusTracker.isRunning(blockId: entry.id) {
+            endFocus(entry)
+            return
+        }
         do {
             if focusTracker.isRunning(blockId: entry.id) {
                 try focusTracker.pause()
@@ -654,6 +660,74 @@ final class TimeBlockViewModel {
     private func finishFocusQuietly(blockId: String) {
         try? focusTracker.finish(blockId: blockId)
         reloadFocus()
+    }
+
+    /// 이 블록의 측정 기록 (편집 팝업 목록)
+    func focusSessions(for entry: TimeBlockEntry) -> [FocusSession] {
+        focusSessions.filter { $0.blockId == entry.id }
+    }
+
+    /// 기록 시각 고치기. 실패하면 팝업에 보여 줄 문장
+    func updateFocusSession(id: String, start: Date, end: Date?) -> String? {
+        do {
+            try focusService.updateSession(id: id, start: start, end: end)
+        } catch {
+            return focusErrorMessage(error)
+        }
+        focusTracker.recordsDidChange()
+        reloadFocus()
+        return nil
+    }
+
+    /// 기록 지우기. 재는 중인 기록이면 측정을 먼저 끝낸다
+    func deleteFocusSession(id: String) {
+        if let running = focusTracker.running, running.id == id {
+            try? focusTracker.finish(blockId: running.blockId)
+        }
+        try? focusService.deleteSession(id: id)
+        focusTracker.recordsDidChange()
+        reloadFocus()
+    }
+
+    func addFocusSession(for entry: TimeBlockEntry, start: Date, end: Date) -> String? {
+        do {
+            try focusService.addSession(
+                blockId: entry.id,
+                todoId: entry.block.todoId,
+                plannerId: entry.block.plannerId,
+                day: entry.block.day,
+                start: start,
+                end: end
+            )
+        } catch {
+            return focusErrorMessage(error)
+        }
+        focusTracker.recordsDidChange()
+        reloadFocus()
+        return nil
+    }
+
+    private func focusErrorMessage(_ error: Error) -> String {
+        switch error as? FocusSessionError {
+        case .overlap?:
+            return String(localized: "다른 측정 기록과 시간이 겹쳐요.")
+        case .tooShort?:
+            return String(localized: "끝은 시작보다 1분 이상 늦어야 해요.")
+        case .future?:
+            return String(localized: "아직 오지 않은 시각은 고를 수 없어요.")
+        case .saveFailed?, nil:
+            return String(localized: "저장하지 못했어요. 다시 시도해 주세요.")
+        }
+    }
+
+    /// 멈춤 표시는 오늘·미완료 블록에만 남긴다 (투두 탭에서 완료하거나 날이 바뀌면 지움)
+    private func clearStalePause() {
+        guard let pausedId = focusTracker.pausedBlockId else { return }
+        if let day = focusService.blockDay(id: pausedId), day != todayDate {
+            focusTracker.clearPaused()
+        } else if let entry = entries.first(where: { $0.id == pausedId }), entry.isCompleted {
+            focusTracker.clearPaused()
+        }
     }
 
     private func reloadFocus() {

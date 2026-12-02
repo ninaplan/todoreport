@@ -31,8 +31,10 @@ struct TimeBlockCardView: View {
     var onOpenMemo: () -> Void = {}
     /// 집중 측정 상태 (▶/⏸ 버튼, 흐르는 시간, 멈춤, 실제 시간)
     var focus: TimeBlockFocusState = .none
-    /// ▶ 시작·이어서 / ⏸ 멈춤
+    /// 오른쪽으로 밀기: ▶ 시작·이어서 / ⏸ 멈춤
     var onToggleFocus: () -> Void = {}
+    /// 왼쪽으로 밀기: ■ 측정 끝내기 (재는 중·멈춤일 때만)
+    var onEndFocus: () -> Void = {}
 
     @State private var completeFeedbackTrigger = 0
     @State private var moveFeedbackTrigger = 0
@@ -41,6 +43,11 @@ struct TimeBlockCardView: View {
     @GestureState private var isResizeGestureActive = false
     /// 지금 고른 모양에 메모가 보이는지 (보이면 위쪽 정렬)
     @State private var isMemoShown = false
+    /// 가로 밀기로 옮겨진 거리 (손을 떼면 0으로)
+    @State private var swipeOffset: CGFloat = 0
+    /// 실행 거리를 넘었는지 (넘는 순간 진동)
+    @State private var swipePassedThreshold = false
+    @State private var swipeFeedbackTrigger = 0
 
     private static let cornerRadius: CGFloat = 12
     private static let moveLongPressDuration: Double = 0.3
@@ -141,6 +148,9 @@ struct TimeBlockCardView: View {
 
     var body: some View {
         card
+        .offset(x: swipeOffset)
+        .background(alignment: .leading) { swipeBackground }
+        .gesture(swipeGesture)
         .frame(height: height)
         // 옮길 때 떠오른 모양은 가로로만 (세로로 커지면 위아래 블록 틈을 덮는다)
         .scaleEffect(x: isMoving ? 1.02 : 1, y: 1)
@@ -148,6 +158,91 @@ struct TimeBlockCardView: View {
         .animation(.easeOut(duration: 0.15), value: isMoving)
         .sensoryFeedback(.success, trigger: completeFeedbackTrigger)
         .sensoryFeedback(.impact(weight: .medium), trigger: moveFeedbackTrigger)
+        .sensoryFeedback(.impact(weight: .light), trigger: swipeFeedbackTrigger)
+    }
+
+    // MARK: - 가로 밀기 (집중 측정)
+
+    /// 이만큼 밀고 손을 떼면 실행
+    private static let swipeThreshold: CGFloat = 72
+    /// 할 일이 없는 방향(재고 있지 않은데 왼쪽)은 조금만 밀린다
+    private static let swipeBlockedLimit: CGFloat = 16
+
+    private var canSwipeRight: Bool { isInteractive && focus.canStart }
+    private var canSwipeLeft: Bool { isInteractive && (focus.isRunning || focus.isPaused) }
+
+    private var swipeGesture: TimeBlockHorizontalSwipeGesture {
+        TimeBlockHorizontalSwipeGesture(
+            isEnabled: isInteractive && focus.canStart,
+            onChanged: { dx in
+                // 길게 눌러 옮기는 중이면 밀기 무시
+                guard !isMoveGestureActive, !isMoving else { return }
+                let allowed: CGFloat
+                if dx > 0 {
+                    allowed = canSwipeRight ? dx : min(dx, Self.swipeBlockedLimit)
+                } else {
+                    allowed = canSwipeLeft ? dx : max(dx, -Self.swipeBlockedLimit)
+                }
+                swipeOffset = allowed
+                let passed = (dx > 0 && canSwipeRight && dx >= Self.swipeThreshold)
+                    || (dx < 0 && canSwipeLeft && -dx >= Self.swipeThreshold)
+                if passed != swipePassedThreshold {
+                    swipePassedThreshold = passed
+                    if passed { swipeFeedbackTrigger += 1 }
+                }
+            },
+            onEnded: { dx in
+                defer {
+                    swipePassedThreshold = false
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
+                        swipeOffset = 0
+                    }
+                }
+                guard !isMoveGestureActive, !isMoving else { return }
+                if dx >= Self.swipeThreshold, canSwipeRight {
+                    onToggleFocus()
+                } else if -dx >= Self.swipeThreshold, canSwipeLeft {
+                    onEndFocus()
+                }
+            }
+        )
+    }
+
+    /// 밀었을 때 카드 뒤에 드러나는 글자 (오른쪽 밀기 = 검정 ▶/⏸, 왼쪽 밀기 = 회색 ■)
+    @ViewBuilder
+    private var swipeBackground: some View {
+        let shape = RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
+        if swipeOffset > 0 {
+            shape
+                .fill(Color(.label))
+                .overlay(alignment: .leading) {
+                    Text(swipeRightTitle)
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(Color(.systemBackground))
+                        .lineLimit(1)
+                        .fixedSize()
+                        .padding(.leading, 14)
+                        .opacity(canSwipeRight ? 1 : 0)
+                }
+        } else if swipeOffset < 0 {
+            shape
+                .fill(Color(.systemGray))
+                .overlay(alignment: .trailing) {
+                    Text("■ 측정 끝내기")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                        .fixedSize()
+                        .padding(.trailing, 14)
+                        .opacity(canSwipeLeft ? 1 : 0)
+                }
+        }
+    }
+
+    private var swipeRightTitle: LocalizedStringKey {
+        if focus.isRunning { return entry.isCompleted ? "■ 측정 끝내기" : "⏸ 멈춤" }
+        if focus.isPaused { return "▶ 이어서" }
+        return "▶ 시작"
     }
 
     /// 보여 줄 모양은 숫자 기준 없이, 위에서부터 **실제로 들어가는 첫 번째**를 고른다 (ViewThatFits).
@@ -216,8 +311,11 @@ struct TimeBlockCardView: View {
             openMemo()
         }
         .accessibilityActions {
-            if focus.showsButton, isInteractive {
+            if canSwipeRight {
                 Button(focusAccessibilityActionName) { onToggleFocus() }
+            }
+            if canSwipeLeft {
+                Button(String(localized: "측정 끝내기")) { onEndFocus() }
             }
         }
     }
@@ -293,9 +391,6 @@ struct TimeBlockCardView: View {
                 .lineLimit(1)
             Spacer(minLength: 4)
             headerTrailingText(size: size)
-            if focus.showsButton, isInteractive {
-                focusButton(size: size)
-            }
         }
     }
 
@@ -303,14 +398,21 @@ struct TimeBlockCardView: View {
     @ViewBuilder
     private func headerTrailingText(size: TitleSize) -> some View {
         if let reference = focus.timerReferenceDate {
-            Text(timerInterval: reference...Date.distantFuture, countsDown: false)
-                .font(focusTimeFont(for: size))
-                .monospacedDigit()
-                .foregroundStyle(foreground)
-                .lineLimit(1)
-                .fixedSize()
+            // ● 흐르는 시간 (재는 중 표시)
+            HStack(spacing: size == .normal ? 5 : 3) {
+                Circle()
+                    .fill(foreground)
+                    .frame(width: liveDotSide(for: size), height: liveDotSide(for: size))
+                Text(timerInterval: reference...Date.distantFuture, countsDown: false)
+                    .font(focusTimeFont(for: size))
+                    .monospacedDigit()
+            }
+            .foregroundStyle(foreground)
+            .lineLimit(1)
+            .fixedSize()
         } else if focus.isPaused {
-            Text(TimeBlockFocusState.clockText(seconds: focus.finishedSeconds))
+            // ⏸ 멈춘 시간
+            Text(verbatim: "⏸ " + TimeBlockFocusState.clockText(seconds: focus.finishedSeconds))
                 .font(focusTimeFont(for: size))
                 .monospacedDigit()
                 .foregroundStyle(Color(.secondaryLabel))
@@ -334,49 +436,11 @@ struct TimeBlockCardView: View {
         }
     }
 
-    /// ▶/⏸ 원 버튼. 보이는 원은 작게, 누르는 칸은 넉넉하게 (줄 높이는 원 크기만큼만 → 작은 블록에서도 안 잘림)
-    private func focusButton(size: TitleSize) -> some View {
-        let side: CGFloat = switch size {
-        case .normal: 24
-        case .compact: 18
-        case .tiny: 14
-        }
-        let isRunning = focus.isRunning
-        let background: Color = isHighlighted ? foreground.opacity(0.22) : Color(.tertiarySystemFill)
-        let iconColor: Color = isHighlighted
-            ? foreground
-            : (status == .completed && !focus.isPaused ? Color(.secondaryLabel) : Color(.label))
-        return Button {
-            guard isInteractive else { return }
-            onToggleFocus()
-        } label: {
-            Image(systemName: isRunning ? "pause.fill" : "play.fill")
-                .font(.system(size: side * 0.42, weight: .bold))
-                .foregroundStyle(iconColor)
-                .frame(width: side, height: side)
-                .background(background, in: Circle())
-                .frame(width: side + 12, height: max(side + 12, Self.minCheckTapHeight))
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .frame(height: side)
-        .padding(.trailing, -6)
-        .accessibilityHidden(true)
-    }
-
-    private func checkSide(for size: TitleSize) -> CGFloat {
+    private func liveDotSide(for size: TitleSize) -> CGFloat {
         switch size {
-        case .normal: Self.normalCheckSide
-        case .compact: Self.compactCheckSide
-        case .tiny: Self.tinyCheckSide
-        }
-    }
-
-    private func titleFont(for size: TitleSize) -> Font {
-        switch size {
-        case .normal: .subheadline.weight(.semibold)
-        case .compact: .caption.weight(.semibold)
-        case .tiny: .caption2.weight(.semibold)
+        case .normal: 7
+        case .compact: 5
+        case .tiny: 4
         }
     }
 

@@ -82,6 +82,17 @@ final class FocusTracker {
         }
     }
 
+    /// 멈춤 표시만 지운다 (완료했거나 지난 날 블록일 때)
+    func clearPaused() {
+        setPaused(nil)
+    }
+
+    /// 측정 기록을 손으로 고친 뒤 (재는 중 구간의 시작이 바뀌었을 수 있음)
+    func recordsDidChange() {
+        running = service.runningSession()
+        changeToken += 1
+    }
+
     // MARK: - Private
 
     private func setPaused(_ blockId: String?) {
