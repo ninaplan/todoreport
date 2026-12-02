@@ -3,8 +3,8 @@
 ## [2.2.0] - 제출 예정
 
 ### 새 기능
-- 「미룬 일도 완료율에 넣기」: 켜면 다른 날로 미룬 할 일을 원래 날의 못 한 일로 셉니다. 하루 리포트·주간·월간 리포트·노션 완료율에 반영되고, 리포트 목록에는 어디로 미뤘는지 함께 보입니다. 플래너마다 따로 설정합니다 (투두 탭 ⋯ 또는 설정 → 플래너)
-- “Include Postponed in Completion”: when on, tasks moved to a later day count as not done on their original day — in the daily card, weekly and monthly reports, and the Notion completion rate. Set per planner (⋯ on the To-do tab, or Settings → Planner)
+- 「미룬 할 일 통계에 포함」: 켜면 다른 날로 미룬 할 일을 원래 날의 못 한 일로 셉니다. 하루 리포트·주간·월간 리포트·노션 완료율에 반영되고, 리포트 목록에는 어디로 미뤘는지 함께 보입니다. 플래너마다 따로 설정합니다 (투두 탭 ⋯ 또는 설정 → 플래너)
+- “Include Postponed in Stats”: when on, tasks moved to a later day count as not done on their original day — in the daily card, weekly and monthly reports, and the Notion completion rate. Set per planner (⋯ on the To-do tab, or Settings → Planner)
 
 ### 개선
 - 타임블록 블록 글자가 폰 크기·글자 크기 설정에 맞춰 잘리지 않게 보입니다

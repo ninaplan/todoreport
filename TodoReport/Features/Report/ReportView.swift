@@ -936,7 +936,7 @@ struct ReportTodoRow: View {
                 .font(.system(size: 14))
                 .foregroundStyle(todo.isCompleted ? AppTheme.shared.accent.opacity(0.55) : Color(.tertiaryLabel))
             if todo.isPostponed {
-                // 「미룬 일도 완료율에 넣기」로 들어온 줄: 흐리게 + 어디로 미뤘는지
+                // 「미룬 할 일 통계에 포함」으로 들어온 줄: 흐리게 + 어디로 미뤘는지
                 VStack(alignment: .leading, spacing: 2) {
                     Text(todo.title)
                         .font(.subheadline)

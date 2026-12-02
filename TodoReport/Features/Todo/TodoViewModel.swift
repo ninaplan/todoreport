@@ -136,7 +136,7 @@ final class TodoViewModel {
 
     var activeCategories: [Category] { categoryService.activeCategories }
 
-    /// 하루 리포트 카드·노션 「완료율_앱」. 「미룬 일도 완료율에 넣기」를 켜면 그날 미룬 일을 못 한 일로 셈
+    /// 하루 리포트 카드·노션 「완료율_앱」. 「미룬 할 일 통계에 포함」을 켜면 그날 미룬 일을 못 한 일로 셈
     var completionRate: Double {
         let total = totalCount
         guard total > 0 else { return 0 }
@@ -151,7 +151,7 @@ final class TodoViewModel {
     /// 고른 날에서 다른 날로 미룬 할 일 수 (스위치와 상관없이 셈. 반영은 켰을 때만)
     private(set) var postponedCountForSelectedDate: Int = 0
 
-    /// 지금 플래너의 「미룬 일도 완료율에 넣기」
+    /// 지금 플래너의 「미룬 할 일 통계에 포함」
     var includesPostponedInStats: Bool {
         PostponeStatsSetting.shared.isEnabled(plannerId: PlannerService.shared.selectedPlanner?.id)
     }

@@ -130,7 +130,7 @@ final class MonthlyPatternService {
             guard let date = todo.date else { continue }
             todosByDay[calendar.startOfDay(for: date), default: []].append(todo)
         }
-        // 「미룬 일도 완료율에 넣기」를 켠 플래너면 그날 미룬 일도 할 일 수에 넣는다 (못 한 일)
+        // 「미룬 할 일 통계에 포함」을 켠 플래너면 그날 미룬 일도 할 일 수에 넣는다 (못 한 일)
         var postponedByDay: [Date: Int] = [:]
         if PostponeStatsSetting.shared.isEnabled(plannerId: plannerId) {
             for entry in PostponeStatsService.shared.entries(in: start..<end, plannerId: plannerId) {

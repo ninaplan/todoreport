@@ -6,7 +6,7 @@ struct ReportTodoEntry: Identifiable {
     let title: String
     let date: Date
     let isCompleted: Bool
-    /// 「미룬 일도 완료율에 넣기」로 들어온 줄이면 실제 할 일 id. 일반 줄은 nil
+    /// 「미룬 할 일 통계에 포함」으로 들어온 줄이면 실제 할 일 id. 일반 줄은 nil
     var postponedTodoId: String? = nil
     /// 미룬 할 일의 지금 날짜 (수집함이면 nil)
     var postponedTo: Date? = nil
@@ -884,7 +884,7 @@ final class ReportService {
         items.map(\.entry)
     }
 
-    /// 할 일 + (「미룬 일도 완료율에 넣기」를 켠 플래너면) 그 기간에 미룬 일. 숨긴 카테고리는 뺀다
+    /// 할 일 + (「미룬 할 일 통계에 포함」을 켠 플래너면) 그 기간에 미룬 일. 숨긴 카테고리는 뺀다
     private func makeStatItems(todos: [TodoItem], range: Range<Date>, plannerId: String?) -> [ReportStatItem] {
         let items = todos.compactMap { ReportStatItem(todo: $0) }
         guard PostponeStatsSetting.shared.isEnabled(plannerId: plannerId) else { return items }

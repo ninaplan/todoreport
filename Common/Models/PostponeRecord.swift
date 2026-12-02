@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// 할 일을 다른 날로 미룬 기록 (그날 하루). 「미룬 일도 완료율에 넣기」를 켠 플래너의 통계에만 쓴다.
+/// 할 일을 다른 날로 미룬 기록 (그날 하루). 「미룬 할 일 통계에 포함」을 켠 플래너의 통계에만 쓴다.
 /// 기기 전용 — 노션에 올리지 않는다. 할 일 저장 칸(`TodoItem`)은 건드리지 않으려고 따로 둔다.
 @Model
 final class PostponeRecord {

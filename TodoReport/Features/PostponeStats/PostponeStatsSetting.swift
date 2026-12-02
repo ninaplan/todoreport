@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// 「미룬 일도 완료율에 넣기」 플래너별 스위치. 기본 꺼짐.
+/// 「미룬 할 일 통계에 포함」 플래너별 스위치. 기본 꺼짐.
 /// 투두 탭 ⋯ 메뉴와 설정 → 플래너가 같은 값을 쓴다. 기기에만 저장 (재설치하면 꺼짐).
 @Observable
 final class PostponeStatsSetting {
