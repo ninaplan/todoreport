@@ -209,7 +209,7 @@ struct TimeBlockCardView: View {
     }
 
     /// 밀었을 때 카드 뒤에 드러나는 색과 아이콘.
-    /// 시작·이어서 = 재는 중 카드와 같은 색 / 멈춤 = 연한 카테고리 색(없으면 연한 회색) / 측정 끝내기 = 진한 회색.
+    /// 시작·이어서 = 재는 중 카드와 같은 색 / 멈춤·왼쪽 측정 끝내기 = 연한 카테고리 색(없으면 연한 회색) / 재지 않는 블록 왼쪽 = 아주 연한 회색.
     /// 밀수록 아이콘이 커지고, 실행 거리를 넘으면 꽉 찬 크기로 바뀐다
     @ViewBuilder
     private var swipeBackground: some View {
@@ -224,10 +224,11 @@ struct TimeBlockCardView: View {
                         .opacity(canSwipeRight ? 1 : 0)
                 }
         } else if swipeOffset < 0 {
+            // 측정 끝내기 = 연한 카테고리 색(없으면 연한 회색). 재지 않는 블록은 더 연한 회색만 살짝 보임
             shape
-                .fill(Color(.systemGray))
+                .fill(canSwipeLeft ? lightCategoryBackground : Color(.systemGray6))
                 .overlay(alignment: .trailing) {
-                    swipeIcon("stop.fill", color: .white)
+                    swipeIcon("stop.fill", color: Color(.label))
                         .padding(.trailing, 16)
                         .opacity(canSwipeLeft ? 1 : 0)
                 }
@@ -244,14 +245,18 @@ struct TimeBlockCardView: View {
             .animation(.spring(response: 0.25, dampingFraction: 0.6), value: swipePassedThreshold)
     }
 
+    /// 멈춤·측정 끝내기 밀기 배경: 연한 카테고리 색 (카테고리가 없거나 「카테고리 색상 보기」를 끄면 연한 회색)
+    private var lightCategoryBackground: Color {
+        categoryColor.map { $0.opacity(0.3) } ?? Color(.systemGray5)
+    }
+
     /// 오른쪽 밀기의 동작별 아이콘·색
     private var swipeRightAction: (systemImage: String, background: Color, foreground: Color) {
         if focus.isRunning {
             // 완료한 블록을 다시 재는 중이면 멈춤 대신 측정 끝내기
             if entry.isCompleted { return ("stop.fill", Color(.systemGray), .white) }
             // 멈춤 = 연한 카테고리 색 (카테고리가 없거나 「카테고리 색상 보기」를 끄면 연한 회색)
-            let pauseBackground = categoryColor.map { $0.opacity(0.3) } ?? Color(.systemGray5)
-            return ("pause.fill", pauseBackground, Color(.label))
+            return ("pause.fill", lightCategoryBackground, Color(.label))
         }
         // 시작·이어서 = 재는 중 카드와 같은 색 (카테고리 색, 색상 보기를 껐거나 없으면 포인트 컬러)
         return ("play.fill", highlightColor, highlightColor.readableForeground)
