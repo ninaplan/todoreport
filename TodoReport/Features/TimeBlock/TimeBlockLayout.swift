@@ -23,11 +23,7 @@ enum TimeBlockLayout {
     static let railX: CGFloat = 64
     /// 블록 카드가 시작하는 x 위치
     static let blockLeading: CGFloat = 78
-    /// 블록 카드 오른쪽 여백 — 오른쪽에 실제 잰 시간 막대(형광펜) 자리를 둔다
-    static let blockTrailingPadding: CGFloat = 26
-    /// 실제 잰 시간 막대 굵기와 화면 오른쪽 끝에서 떨어진 거리
-    static let focusBarWidth: CGFloat = 5
-    static let focusBarTrailing: CGFloat = 12
+    static let blockTrailingPadding: CGFloat = 16
     /// 이어지는 블록 사이 틈 (블록 위아래 절반씩)
     static let blockGap: CGFloat = 1
     static let verticalPadding: CGFloat = 14

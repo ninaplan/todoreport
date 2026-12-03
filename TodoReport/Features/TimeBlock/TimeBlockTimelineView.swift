@@ -26,7 +26,6 @@ struct TimeBlockTimelineView: View {
             tapLayer
             rail
             blocks
-            focusBars
             if viewModel.isToday, range.contains(start: nowMinute, end: nowMinute) {
                 nowIndicator
             }
@@ -156,43 +155,13 @@ struct TimeBlockTimelineView: View {
                 onMoveChanged: { viewModel.updateMove(translationHeight: $0) },
                 onMoveEnded: { viewModel.endMove() },
                 pointsPerMinute: scale,
-                onOpenMemo: { viewModel.openEditor(entry, focusesMemo: true) },
-                focus: viewModel.focusState(for: entry),
-                onToggleFocus: { viewModel.toggleFocus(entry) },
-                onEndFocus: { viewModel.endFocus(entry) }
+                onOpenMemo: { viewModel.openEditor(entry, focusesMemo: true) }
             )
             .padding(.leading, blockLeading)
             .padding(.trailing, TimeBlockLayout.blockTrailingPadding)
             .offset(y: y(viewModel.displayStartMinute(for: entry)) + TimeBlockLayout.blockGap / 2)
             .zIndex(viewModel.movingBlockId == entry.id ? 1 : 0)
         }
-    }
-
-    // MARK: - 실제 잰 시간 (블록 오른쪽 형광펜 막대)
-
-    /// 측정 구간마다 막대 하나. 블록 밖으로 넘친 것도 그대로 칠한다. 끝난 측정은 회색, 지금 재는 구간만 포인트 컬러
-    private var focusBars: some View {
-        ZStack(alignment: .topTrailing) {
-            ForEach(viewModel.focusSessions) { session in
-                let startMinute = TimeBlockLayout.minutesSince(day: session.day, until: session.startedAt)
-                let endMinute = TimeBlockLayout.minutesSince(day: session.day, until: session.endedAt ?? now)
-                let barHeight = max(CGFloat(endMinute - startMinute) * scale, 3)
-                RoundedRectangle(cornerRadius: TimeBlockLayout.focusBarWidth / 2, style: .continuous)
-                    .fill(session.isRunning ? AppTheme.shared.accent : Color(.systemGray).opacity(0.45))
-                    .frame(width: TimeBlockLayout.focusBarWidth, height: barHeight)
-                    .padding(.trailing, TimeBlockLayout.focusBarTrailing)
-                    .offset(y: y(startMinute))
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .topTrailing)
-        .frame(height: contentHeight, alignment: .top)
-        .mask(alignment: .topLeading) {
-            Rectangle()
-                .frame(height: rangeHeight)
-                .offset(y: TimeBlockLayout.verticalPadding)
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
     }
 
     // MARK: - 레일 (세로 줄 + 블록 시작 점)

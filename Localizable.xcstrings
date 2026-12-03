@@ -1596,6 +1596,16 @@
         }
       }
     },
+    "그대로 두기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep Time"
+          }
+        }
+      }
+    },
     "금요일" : {
       "localizations" : {
         "en" : {
@@ -5732,6 +5742,16 @@
         }
       }
     },
+    "종료 시각을 지금(%@)으로 바꿀까요?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End the block now (%@)?"
+          }
+        }
+      }
+    },
     "종료 알림" : {
       "localizations" : {
         "en" : {
@@ -5888,6 +5908,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unsnooze"
+          }
+        }
+      }
+    },
+    "지금으로 바꾸기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End Now"
           }
         }
       }
@@ -7654,36 +7684,6 @@
         }
       }
     },
-    "그래도 미루기" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Move Anyway"
-          }
-        }
-      }
-    },
-    "미루면 이날 블록과 측정 기록(%@)이 지워져요." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Moving it will delete this day’s blocks and tracked time (%@)."
-          }
-        }
-      }
-    },
-    "측정한 시간이 있어요" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This Has Tracked Time"
-          }
-        }
-      }
-    },
     "다른 블록과 시간이 겹쳐요." : {
       "localizations" : {
         "en" : {
@@ -7956,6 +7956,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Block deleted."
+          }
+        }
+      }
+    },
+    "블록이 지금까지로 줄어들고, 집중한 시간도 그만큼 계산돼요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The block will be shortened to now, and your focus time will count only up to now."
           }
         }
       }
@@ -9067,216 +9077,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "개월"
-          }
-        }
-      }
-    },
-    "+%@ 넘김" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+%@ over"
-          }
-        }
-      }
-    },
-    "실제 %@ · 계획 %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Actual %1$@ · Plan %2$@"
-          }
-        }
-      }
-    },
-    "측정 멈춤" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pause Tracking"
-          }
-        }
-      }
-    },
-    "측정 이어서" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Resume Tracking"
-          }
-        }
-      }
-    },
-    "측정 시작" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start Tracking"
-          }
-        }
-      }
-    },
-    "재는 중" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tracking"
-          }
-        }
-      }
-    },
-    "집중 측정" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Focus Tracking"
-          }
-        }
-      }
-    },
-    "측정 끝내기" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stop"
-          }
-        }
-      }
-    },
-    "지금 시작" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start Now"
-          }
-        }
-      }
-    },
-    "지금 끝" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "End Now"
-          }
-        }
-      }
-    },
-    "시작 %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start %@"
-          }
-        }
-      }
-    },
-    "끝 %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "End %@"
-          }
-        }
-      }
-    },
-    "측정 기록 %lld개" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Records (%lld)"
-          }
-        }
-      }
-    },
-    "%@ – 재는 중" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ – Tracking"
-          }
-        }
-      }
-    },
-    "+ 기록 직접 추가" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ Add Record"
-          }
-        }
-      }
-    },
-    "끝" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "End"
-          }
-        }
-      }
-    },
-    "다른 측정 기록과 시간이 겹쳐요." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This overlaps another record."
-          }
-        }
-      }
-    },
-    "끝은 시작보다 1분 이상 늦어야 해요." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "End must be at least 1 minute after start."
-          }
-        }
-      }
-    },
-    "아직 오지 않은 시각은 고를 수 없어요." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You can't choose a time in the future."
-          }
-        }
-      }
-    },
-    "멈춤" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pause"
-          }
-        }
-      }
-    },
-    "이어서" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Resume"
           }
         }
       }

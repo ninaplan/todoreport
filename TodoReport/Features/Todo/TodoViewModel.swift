@@ -863,12 +863,6 @@ final class TodoViewModel {
 
     func moveToTomorrow(_ todo: Todo) {
         guard let nextDay = Calendar.current.date(byAdding: .day, value: 1, to: selectedDate) else { return }
-        confirmMoveIfMeasured(todo, to: nextDay) { [weak self] in
-            self?.applyMoveToTomorrow(todo, nextDay: nextDay)
-        }
-    }
-
-    private func applyMoveToTomorrow(_ todo: Todo, nextDay: Date) {
         var moved = todo
         TodoScheduledTime.applyingDateChange(to: &moved, newDate: nextDay)
         todos.removeAll { $0.id == todo.id }
@@ -881,12 +875,6 @@ final class TodoViewModel {
     }
 
     func changeTodoDate(_ todo: Todo, to newDate: Date) {
-        confirmMoveIfMeasured(todo, to: newDate) { [weak self] in
-            self?.applyChangeTodoDate(todo, to: newDate)
-        }
-    }
-
-    private func applyChangeTodoDate(_ todo: Todo, to newDate: Date) {
         var updated = todo
         TodoScheduledTime.applyingDateChange(to: &updated, newDate: newDate)
         updated.markLocallyModified()
@@ -907,12 +895,6 @@ final class TodoViewModel {
 
     func sendToInbox(_ todo: Todo) {
         guard !isCurrentPlannerReadOnly else { showReadOnlyAlert = true; return }
-        confirmMoveIfMeasured(todo, to: nil) { [weak self] in
-            self?.proceedSendToInbox(todo)
-        }
-    }
-
-    private func proceedSendToInbox(_ todo: Todo) {
         if todo.recurrenceId != nil {
             pendingInboxSendTodo = todo
             showSendRecurringToInboxAlert = true
@@ -973,41 +955,6 @@ final class TodoViewModel {
         }
     }
 
-    // MARK: - 측정한 할 일 미루기 확인
-
-    var showMeasuredMoveAlert: Bool = false
-    /// 확인 창에 보여 줄 잰 시간 (예: 「1시간 30분」)
-    private(set) var measuredMoveDurationText: String = ""
-    @ObservationIgnored private var pendingMeasuredMove: (() -> Void)?
-
-    /// 할 일이 원래 날에서 다른 날·수집함으로 갈 때, 그날 타임블록 측정 기록이 있으면 먼저 묻는다.
-    /// 옮기면 그날 블록과 측정 기록이 지워지기 때문 (`TimeBlockService.reconcileMovedBlocks`). 기록이 없으면 바로 진행
-    private func confirmMoveIfMeasured(_ todo: Todo, to newDate: Date?, proceed: @escaping () -> Void) {
-        guard let oldDate = todo.date else { proceed(); return }
-        if let newDate, Calendar.current.isDate(newDate, inSameDayAs: oldDate) { proceed(); return }
-        let seconds = FocusSessionService.shared.measuredSeconds(todoId: todo.id, day: oldDate)
-        guard seconds > 0 else { proceed(); return }
-        let minutes = max(Int((seconds / 60).rounded()), 1)
-        measuredMoveDurationText = Duration.seconds(minutes * 60)
-            .formatted(.units(allowed: [.hours, .minutes], width: .wide))
-        pendingMeasuredMove = proceed
-        showMeasuredMoveAlert = true
-    }
-
-    func cancelMeasuredMove() {
-        pendingMeasuredMove = nil
-    }
-
-    func confirmMeasuredMove() {
-        guard let proceed = pendingMeasuredMove else { return }
-        pendingMeasuredMove = nil
-        // 반복 할 일이면 이어서 다른 확인 창이 뜰 수 있어 이 창이 닫힌 뒤 진행
-        Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(300))
-            proceed()
-        }
-    }
-
     // MARK: - 실행 취소
 
     private func registerUndoForDelete(_ snapshot: Todo, showsBanner: Bool) {
@@ -1040,13 +987,6 @@ final class TodoViewModel {
 
     func saveTodoEdit(_ updated: Todo) {
         guard !isCurrentPlannerReadOnly else { showReadOnlyAlert = true; return }
-        let before = todos.first(where: { $0.id == updated.id }) ?? updated
-        confirmMoveIfMeasured(before, to: updated.date) { [weak self] in
-            self?.proceedSaveTodoEdit(updated)
-        }
-    }
-
-    private func proceedSaveTodoEdit(_ updated: Todo) {
         let original: Todo
         if let listed = todos.first(where: { $0.id == updated.id }) {
             original = RecurringTodoManager.shared.attachingSeries(to: listed)
@@ -1138,7 +1078,7 @@ final class TodoViewModel {
         pendingPastRecurrenceKeptEdit = nil
         // 안내 창이 닫힌 뒤 다음 창(다른 수정의 적용 범위)이 뜰 수 있게 한 박자 뒤에
         Task { @MainActor [weak self] in
-            self?.proceedSaveTodoEdit(kept)
+            self?.saveTodoEdit(kept)
         }
     }
 

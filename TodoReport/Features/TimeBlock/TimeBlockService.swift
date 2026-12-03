@@ -284,6 +284,22 @@ final class TimeBlockService {
 
     // MARK: - 할 일 (기존 TodoService 경유)
 
+    /// 진행 중 블록을 일찍 끝낸다: 종료를 지금(분 단위)으로 줄이고, 원래 종료는 `plannedEndMinute`에 남긴 뒤 완료.
+    /// 이미 줄인 적이 있으면 처음 계획한 종료를 그대로 둔다. 시작한 지 1분이 안 됐으면 1분짜리로
+    func finishBlockEarly(blockId: String, now: Date = .now) async throws {
+        guard let item = fetchItem(id: blockId) else { return }
+        let nowMinute = TimeBlockLayout.minutesSince(day: item.day, until: now)
+        let newEnd = max(item.startMinute + 1, nowMinute)
+        if newEnd < item.endMinute {
+            if item.plannedEndMinute == nil {
+                item.plannedEndMinute = item.endMinute
+            }
+            item.endMinute = newEnd
+            try saveContext()
+        }
+        try await toggleBlockCompletion(blockId: blockId)
+    }
+
     /// 완료를 푼 블록이 일찍 끝내 줄인 블록이면 원래 길이로. 비운 자리에 다른 블록이 들어와 겹치면 줄인 길이 그대로
     /// (그때는 원래 계획 값을 남겨 둔다). 저장은 부르는 쪽에서
     private func restorePlannedEndIfPossible(_ item: TimeBlockItem) {
@@ -601,7 +617,7 @@ final class TimeBlockService {
     /// 할 일이 다른 날·수집함으로 가서 숨긴 블록과 숨긴 시각.
     /// 메모리에만 둔다 — 앱을 끄면 실행 취소도 사라지므로, 다음 실행 때는 바로 지운다
     private var movedHiddenSince: [String: Date] = [:]
-    /// 숨긴 뒤 이 시간이 지나면 블록·측정 기록을 지운다. 그 안에 되돌리면 블록이 돌아온다
+    /// 숨긴 뒤 이 시간이 지나면 블록을 지운다. 그 안에 되돌리면 블록이 돌아온다
     /// (흔들어 되돌리기는 시간 제한이 없어서 1분이면 할 일만 돌아오고 블록은 없는 경우가 생김)
     static let movedBlockGraceSeconds: TimeInterval = 300
 
@@ -642,8 +658,6 @@ final class TimeBlockService {
             } else {
                 movedHiddenSince[item.id] = now
                 startedHiding = true
-                // 숨긴 블록을 재는 중이었으면 측정을 끝낸다 (화면에 없는 블록이 계속 재지지 않게)
-                try? FocusTracker.shared.finish(blockId: item.id)
             }
         }
 
@@ -664,13 +678,10 @@ final class TimeBlockService {
         let ids = items.map(\.id)
         for id in ids {
             movedHiddenSince.removeValue(forKey: id)
-            try? FocusTracker.shared.finish(blockId: id)
-            FocusSessionService.shared.deleteSessions(blockId: id)
         }
         items.forEach { context.delete($0) }
         try? context.save()
         TimeBlockNotificationManager.shared.cancel(blockIds: ids)
-        FocusTracker.shared.refresh()
     }
 
     /// 블록의 할 일이 아직 그 블록 날짜에 있는지 (= 화면에 보이는 블록)

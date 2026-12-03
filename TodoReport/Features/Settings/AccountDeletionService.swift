@@ -65,11 +65,6 @@ final class AccountDeletionService {
             step: "5d. TimeBlockItem"
         )
         try deleteAllEntities(
-            FocusSessionItem.self,
-            context: context,
-            step: "5e. FocusSessionItem"
-        )
-        try deleteAllEntities(
             PlannerItem.self,
             context: context,
             step: "6. PlannerItem"

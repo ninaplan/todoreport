@@ -12,7 +12,6 @@ enum AppGroupStore {
             TodoItem.self,
             RecurringSeries.self,
             TimeBlockItem.self,
-            FocusSessionItem.self,
             DailyReportItem.self,
             CategoryItem.self,
             SyncQueueItem.self,
