@@ -54,7 +54,7 @@ struct WhatsNewPopupView: View {
         HStack(alignment: .top, spacing: 14) {
             Image(systemName: item.symbolName)
                 .font(.title3.weight(.semibold))
-                .foregroundStyle(.primary)
+                .foregroundStyle(Color.nockOrange.opacity(0.6))
                 .frame(width: 28)
                 .padding(.top, 2)
 

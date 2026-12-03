@@ -16,7 +16,7 @@ let whatsNewReleases: [WhatsNewRelease] = [
             WhatsNewRelease.PopupItem(
                 symbolName: "calendar.badge.clock",
                 title: String(localized: "미룬 할 일 통계에 포함"),
-                description: String(localized: "켜면 다른 날로 미룬 할 일을 원래 날의 못 한 일로 세요. 투두 탭 ⋯ 또는 설정 → 플래너에서 플래너마다 켤 수 있어요.")
+                description: String(localized: "다른 날로 미룬 할 일을 원래 날의 못 한 일에 포함시켜요. 투두 탭 ⋯(메뉴) 또는 플래너 설정에서 켜고 끌 수 있어요.")
             ),
             WhatsNewRelease.PopupItem(
                 symbolName: "paintpalette",
@@ -26,7 +26,7 @@ let whatsNewReleases: [WhatsNewRelease] = [
             WhatsNewRelease.PopupItem(
                 symbolName: "repeat",
                 title: String(localized: "반복·루틴 오류 수정"),
-                description: String(localized: "반복 주기를 바꾸면 루틴이 두 줄로 나뉘거나 새 할 일이 생기지 않던 문제를 고쳤어요.")
+                description: String(localized: "반복 주기를 바꾸면 루틴이 하나 더 생기던 오류를 고쳤어요.")
             )
         ],
         popupButtonTitle: String(localized: "시작하기")
