@@ -64,32 +64,85 @@ final class RoutineStatsService {
         guard !periodDays.isEmpty else { return [] }
 
         let allSeries = (try? context.fetch(FetchDescriptor<RecurringSeries>(sortBy: [SortDescriptor(\.createdAt)]))) ?? []
-        let routines = allSeries.filter { series in
-            series.isActive && series.isRoutine && (plannerId == nil || series.plannerId == plannerId)
-        }
-        guard !routines.isEmpty else { return [] }
+        let plannerSeries = allSeries.filter { plannerId == nil || $0.plannerId == plannerId }
+        let chains = Self.makeChains(plannerSeries).filter { $0.latest.isRoutine }
+        guard !chains.isEmpty else { return [] }
 
         // 기간 + 연속 기록용 앞쪽까지 반복 할 일을 한 번에 읽음
         let lookbackStart = calendar.date(byAdding: .day, value: -Self.streakLookbackDays, to: min(today, periodStart)) ?? periodStart
         let fetchEnd = max(period.end, calendar.date(byAdding: .day, value: 1, to: today) ?? period.end)
-        let todosBySeries = fetchRoutineTodos(from: lookbackStart, to: fetchEnd, seriesIds: Set(routines.map(\.id)))
+        let allIds = Set(chains.flatMap { $0.segments.map(\.series.id) })
+        let todosBySeries = fetchRoutineTodos(from: lookbackStart, to: fetchEnd, seriesIds: allIds)
 
-        return routines.compactMap { series -> RoutineStat? in
-            guard let rule = series.decodedRule else { return nil }
-            let byDay = todosBySeries[series.id] ?? [:]
-            let days = periodDays.map { RoutineDay(date: $0, status: status(of: series, rule: rule, on: $0, today: today, todosOnDay: byDay[$0])) }
+        return chains.compactMap { chain -> RoutineStat? in
+            guard let latestRule = chain.latest.decodedRule else { return nil }
+            let days = periodDays.map { RoutineDay(date: $0, status: status(of: chain, on: $0, today: today, todosBySeries: todosBySeries)) }
             guard days.contains(where: { $0.status != .off }) else { return nil }
             return RoutineStat(
-                id: series.id,
-                title: series.title,
-                ruleText: Self.shortRuleText(rule),
+                id: chain.latest.id,
+                title: chain.latest.title,
+                ruleText: Self.shortRuleText(latestRule),
                 days: days,
-                currentStreak: streak(of: series, rule: rule, today: today, byDay: byDay)
+                currentStreak: streak(of: chain, today: today, todosBySeries: todosBySeries)
             )
         }
     }
 
+    // MARK: - 이어진 반복 묶기
+
+    /// 주기를 「이후 모두」로 바꾸면 반복이 새로 생긴다(`previousSeriesId`로 앞 반복을 가리킴).
+    /// 리포트에서는 이어진 반복들을 한 줄(루틴 하나)로 센다. 앞 반복이 없으면 반복 하나 = 한 줄 (예전과 같음)
+    private struct RoutineChain {
+        /// 켜진 반복만, 시작일 순 (그날 규칙은 그날 시작일이 가장 늦은 반복 것)
+        let segments: [(series: RecurringSeries, rule: RecurrenceRule)]
+        /// 이름·규칙 표시와 루틴 스위치 기준
+        var latest: RecurringSeries { segments[segments.count - 1].series }
+
+        func segment(on day: Date) -> (series: RecurringSeries, rule: RecurrenceRule)? {
+            let calendar = Calendar.current
+            return segments.last(where: { calendar.startOfDay(for: $0.series.originDate) <= day })
+        }
+    }
+
+    /// 이어진 반복 묶음 수 상한 (고리·잘못된 값으로 끝없이 돌지 않게)
+    private static let maxChainLength = 50
+
+    private static func makeChains(_ seriesList: [RecurringSeries]) -> [RoutineChain] {
+        let byId = Dictionary(seriesList.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let referenced = Set(seriesList.compactMap(\.previousSeriesId))
+        // 다른 반복이 앞 반복으로 가리키지 않는 것 = 묶음의 맨 끝(가장 최근). 최근에 만든 것부터
+        let heads = seriesList.filter { !referenced.contains($0.id) }.sorted { $0.createdAt > $1.createdAt }
+
+        var claimed: Set<String> = []
+        var chains: [RoutineChain] = []
+        for head in heads {
+            var members: [RecurringSeries] = []
+            var visited: Set<String> = []
+            var current: RecurringSeries? = head
+            while let series = current, !visited.contains(series.id), !claimed.contains(series.id), visited.count < maxChainLength {
+                visited.insert(series.id)
+                members.append(series)
+                current = series.previousSeriesId.flatMap { byId[$0] }
+            }
+            claimed.formUnion(visited)
+            // 꺼진 반복은 예전처럼 세지 않음 (시작한 날 바로 주기를 바꾼 반복 등 — 할 날이 하루도 없음)
+            let segments = members
+                .filter(\.isActive)
+                .compactMap { series in series.decodedRule.map { (series: series, rule: $0) } }
+                .sorted { $0.series.originDate < $1.series.originDate }
+            guard !segments.isEmpty else { continue }
+            chains.append(RoutineChain(segments: segments))
+        }
+        // 화면 순서는 예전처럼 반복을 만든 순서 (묶음은 첫 반복 기준 → 주기를 바꿔도 줄 위치가 그대로)
+        return chains.sorted { $0.segments[0].series.createdAt < $1.segments[0].series.createdAt }
+    }
+
     // MARK: - 하루 상태
+
+    private func status(of chain: RoutineChain, on day: Date, today: Date, todosBySeries: [String: [Date: [TodoItem]]]) -> RoutineDayStatus {
+        guard let segment = chain.segment(on: day) else { return .off }
+        return status(of: segment.series, rule: segment.rule, on: day, today: today, todosOnDay: todosBySeries[segment.series.id]?[day])
+    }
 
     private func status(of series: RecurringSeries, rule: RecurrenceRule, on day: Date, today: Date, todosOnDay: [TodoItem]?) -> RoutineDayStatus {
         let calendar = Calendar.current
@@ -109,18 +162,19 @@ final class RoutineStatsService {
         return .rest
     }
 
-    /// 오늘부터 거꾸로: 지킴 +1, 쉬는 날·할 날 아님·오늘 아직 = 건너뜀, 못 지킴 = 멈춤
-    private func streak(of series: RecurringSeries, rule: RecurrenceRule, today: Date, byDay: [Date: [TodoItem]]) -> Int {
+    /// 오늘부터 거꾸로: 지킴 +1, 쉬는 날·할 날 아님·오늘 아직 = 건너뜀, 못 지킴 = 멈춤. 이어진 앞 반복까지 넘어가며 셈
+    private func streak(of chain: RoutineChain, today: Date, todosBySeries: [String: [Date: [TodoItem]]]) -> Int {
         let calendar = Calendar.current
+        let firstOrigin = calendar.startOfDay(for: chain.segments[0].series.originDate)
         var count = 0
         var day = today
         for _ in 0..<Self.streakLookbackDays {
-            switch status(of: series, rule: rule, on: day, today: today, todosOnDay: byDay[day]) {
+            switch status(of: chain, on: day, today: today, todosBySeries: todosBySeries) {
             case .kept: count += 1
             case .missed: return count
             case .rest, .off, .pending, .upcoming: break
             }
-            if day <= calendar.startOfDay(for: series.originDate) { break }
+            if day <= firstOrigin { break }
             guard let previous = calendar.date(byAdding: .day, value: -1, to: day) else { break }
             day = previous
         }

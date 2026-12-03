@@ -70,7 +70,8 @@ final class RecurringTodoManager {
     }
 
     /// 기존 할 일을 새 시리즈의 시작으로 등록한다. 할 일 자체는 이미 있으므로 생성하지 않는다.
-    func adoptExistingTodoAsSeriesOrigin(_ todo: Todo) throws {
+    /// - Parameter previousSeriesId: 주기를 바꿔 이어지는 반복이면 바로 앞 반복 id (루틴 스위치도 이어받음)
+    func adoptExistingTodoAsSeriesOrigin(_ todo: Todo, continuing previousSeriesId: String? = nil) throws {
         guard SubscriptionManager.shared.isPro else {
             AppLogger.shared.error("RecurringTodo", "Pro 구독 없이 시리즈 등록 시도")
             throw RecurringTodoError.requiresPro
@@ -84,7 +85,7 @@ final class RecurringTodoManager {
             throw RecurringTodoError.missingOriginDate
         }
         let seriesId = todo.recurrenceId ?? UUID().uuidString
-        _ = try insertSeries(id: seriesId, from: todo, rule: rule, origin: origin)
+        _ = try insertSeries(id: seriesId, from: todo, rule: rule, origin: origin, previousSeriesId: previousSeriesId)
         try context.save()
         RecurringSeriesBackupStore.shared.backupAll()
     }
@@ -371,7 +372,7 @@ final class RecurringTodoManager {
 
     // MARK: - Private
 
-    private func insertSeries(id: String, from todo: Todo, rule: RecurrenceRule, origin: Date) throws -> RecurringSeries {
+    private func insertSeries(id: String, from todo: Todo, rule: RecurrenceRule, origin: Date, previousSeriesId: String? = nil) throws -> RecurringSeries {
         guard let ruleData = try? JSONEncoder().encode(rule) else {
             AppLogger.shared.error("RecurringTodo", "RecurrenceRule 인코딩 실패")
             throw RecurringTodoError.ruleEncodingFailed
@@ -391,6 +392,11 @@ final class RecurringTodoManager {
             endDate: todo.recurrenceEndDate,
             occurrenceLimit: todo.recurrenceCount
         )
+        if let previousSeriesId, previousSeriesId != id {
+            series.previousSeriesId = previousSeriesId
+            // 루틴 스위치는 앞 반복 값을 이어받고, 이번 편집에서 직접 바꿨으면 아래 applyPending이 덮어씀
+            series.routineFlag = RecurringSeries.fetch(id: previousSeriesId, in: context)?.routineFlag
+        }
         RoutineFlagService.shared.applyPending(to: series)
         context.insert(series)
         return series

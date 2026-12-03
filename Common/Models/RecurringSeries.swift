@@ -21,6 +21,8 @@ final class RecurringSeries {
     var createdAt: Date
     /// 「루틴으로 기록」 스위치. nil = 사용자가 안 고름 → 반복 규칙으로 기본값(`isRoutine` 참고). 로컬 전용
     var routineFlag: Bool? = nil
+    /// 반복 주기를 「이후 모두」로 바꿔 새로 생긴 반복이면, 바로 앞 반복 id. 루틴 리포트가 한 줄로 이어 세는 데 쓴다. 로컬 전용
+    var previousSeriesId: String? = nil
 
     init(
         id: String = UUID().uuidString,

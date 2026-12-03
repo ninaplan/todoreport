@@ -125,7 +125,8 @@ enum RecurringTodoEditHandler {
             )
             var newOrigin = updated
             newOrigin.recurrenceId = UUID().uuidString
-            try RecurringTodoManager.shared.adoptExistingTodoAsSeriesOrigin(newOrigin)
+            // 앞 반복 id를 남겨 루틴 리포트가 한 줄로 이어 세게 함
+            try RecurringTodoManager.shared.adoptExistingTodoAsSeriesOrigin(newOrigin, continuing: seriesId)
             try await TodoService.shared.updateTodo(newOrigin)
             await RecurringTodoManager.shared.materializeDue()
 

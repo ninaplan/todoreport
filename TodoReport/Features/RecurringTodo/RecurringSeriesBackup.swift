@@ -23,4 +23,6 @@ struct RecurringSeriesBackup: Codable, Equatable {
     let lastMaterializedThrough: Date?
     /// 「루틴으로 기록」 스위치(nil = 기본값). 예전 백업에는 없음 → nil로 읽힘
     let routineFlag: Bool?
+    /// 바로 앞 반복 id(주기 변경으로 이어진 반복). 예전 백업에는 없음 → nil로 읽힘
+    var previousSeriesId: String? = nil
 }

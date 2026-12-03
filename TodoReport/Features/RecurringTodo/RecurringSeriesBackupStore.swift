@@ -48,7 +48,8 @@ final class RecurringSeriesBackupStore {
                 occurrenceLimit: series.occurrenceLimit,
                 isActive: series.isActive,
                 lastMaterializedThrough: series.lastMaterializedThrough,
-                routineFlag: series.routineFlag
+                routineFlag: series.routineFlag,
+                previousSeriesId: series.previousSeriesId
             )
             if map[series.id] != entry {
                 map[series.id] = entry
@@ -118,6 +119,7 @@ final class RecurringSeriesBackupStore {
                 lastMaterializedThrough: min(backup.lastMaterializedThrough ?? yesterday, yesterday)
             )
             series.routineFlag = backup.routineFlag
+            series.previousSeriesId = backup.previousSeriesId
             context.insert(series)
             restored.append(series)
         }
