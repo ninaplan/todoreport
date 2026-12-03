@@ -103,6 +103,10 @@ final class TodoViewModel {
     private(set) var pendingDeleteTodo: Todo? = nil
 
     var showRecurringEditAlert: Bool = false
+    /// 지난 할 일에서 반복 주기 변경·반복 해제를 막았을 때 안내
+    var showPastRecurrenceChangeAlert: Bool = false
+    /// 막은 뒤 반복만 원래대로 돌린 수정 — 안내 「확인」 뒤에 저장 (다른 수정의 「이 항목만/이후 모두」 창과 겹치지 않게)
+    private var pendingPastRecurrenceKeptEdit: Todo? = nil
     private(set) var pendingRecurringEdit: RecurringEditPendingInfo? = nil
 
     var showSendRecurringToInboxAlert: Bool = false
@@ -1066,6 +1070,18 @@ final class TodoViewModel {
         }
 
         if let changeType = RecurringTodoEditHandler.detectChange(original: original, updated: updated) {
+            // 지난 할 일에서 주기 변경·반복 해제를 하면 그 뒤 할 일을 지우고 다시 만들면서
+            // 체크 기록이 사라지거나 노션과 어긋났음 → 반복은 그대로 두고, 다른 수정만 저장한 뒤 안내
+            if (changeType == .changeRule || changeType == .removeRecurrence), Self.isPastDay(original.date) {
+                var kept = updated
+                kept.recurrenceId = original.recurrenceId
+                kept.recurrenceRule = original.recurrenceRule
+                kept.recurrenceEndDate = original.recurrenceEndDate
+                kept.recurrenceCount = original.recurrenceCount
+                pendingPastRecurrenceKeptEdit = kept
+                showPastRecurrenceChangeAlert = true
+                return
+            }
             if changeType == .changeEndCondition {
                 // 종료 조건 변경은 alert 없이 시리즈 전체에 적용
                 Task {
@@ -1093,6 +1109,26 @@ final class TodoViewModel {
         var updated = todo
         updated.title = trimmed
         saveTodoEdit(updated)
+    }
+
+    private static func isPastDay(_ date: Date?) -> Bool {
+        guard let date else { return false }
+        let calendar = Calendar.current
+        return calendar.startOfDay(for: date) < calendar.startOfDay(for: .now)
+    }
+
+    func cancelPastRecurrenceChangeAlert() {
+        showPastRecurrenceChangeAlert = false
+    }
+
+    func confirmPastRecurrenceChangeAlert() {
+        showPastRecurrenceChangeAlert = false
+        guard let kept = pendingPastRecurrenceKeptEdit else { return }
+        pendingPastRecurrenceKeptEdit = nil
+        // 안내 창이 닫힌 뒤 다음 창(다른 수정의 적용 범위)이 뜰 수 있게 한 박자 뒤에
+        Task { @MainActor [weak self] in
+            self?.proceedSaveTodoEdit(kept)
+        }
     }
 
     func cancelReadOnlyAlert() {

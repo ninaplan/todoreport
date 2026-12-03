@@ -935,6 +935,14 @@ private struct TodoViewAlertsModifier: ViewModifier {
             } message: {
                 Text(viewModel.recurringEditAlertMessage)
             }
+            .alert("지난 할 일에서는 반복을 바꿀 수 없어요", isPresented: Binding(
+                get: { viewModel.showPastRecurrenceChangeAlert },
+                set: { if !$0 { viewModel.cancelPastRecurrenceChangeAlert() } }
+            )) {
+                Button("확인") { viewModel.confirmPastRecurrenceChangeAlert() }
+            } message: {
+                Text("반복 주기 변경과 반복 해제는 오늘 이후 할 일에서 해 주세요.")
+            }
             .alert("수집함으로 보내기", isPresented: $viewModel.showSendRecurringToInboxAlert) {
                 Button("이 할일만 보내기") {
                     withAnimation(.easeInOut(duration: 0.3)) {
