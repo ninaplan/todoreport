@@ -98,9 +98,15 @@ final class RoutineStatsService {
         /// 이름·규칙 표시와 루틴 스위치 기준
         var latest: RecurringSeries { segments[segments.count - 1].series }
 
+        /// 그날을 포함하는(시작일 ≤ 그날 ≤ 끝 날짜) 반복 중 가장 늦게 시작한 것. 없으면 그날 전에 시작한 마지막 반복(→ 끝난 뒤라 「할 날 아님」)
+        /// (끝난 앞 반복의 종료일을 나중에 없애 다시 돌게 한 경우, 끝난 뒷 반복 대신 다시 도는 앞 반복을 고르기 위해)
         func segment(on day: Date) -> (series: RecurringSeries, rule: RecurrenceRule)? {
             let calendar = Calendar.current
-            return segments.last(where: { calendar.startOfDay(for: $0.series.originDate) <= day })
+            let started = segments.filter { calendar.startOfDay(for: $0.series.originDate) <= day }
+            let covering = started.last(where: { segment in
+                segment.series.endDate.map { calendar.startOfDay(for: $0) >= day } ?? true
+            })
+            return covering ?? started.last
         }
     }
 

@@ -446,9 +446,6 @@ final class RecurringTodoManager {
         }
     }
 
-    /// 같은 플래너·같은 제목·같은 규칙의 활성 시리즈가 여러 개면 가장 먼저 만든 것만 남긴다.
-    /// - 나머지 시리즈는 끄고(isActive = false), 그 할 일은 남길 시리즈로 옮긴다
-    /// - 같은 날에 남길 시리즈의 할 일이 이미 있으면 겹치는 할 일은 지운다
     /// 기간(시작일 ~ 끝 날짜, 끝 날짜 없으면 계속)이 겹치는 반복끼리 묶는다. 겹침이 이어지면 한 묶음
     private static func overlappingClusters(_ seriesList: [RecurringSeries]) -> [[RecurringSeries]] {
         let calendar = Calendar.current
@@ -469,6 +466,9 @@ final class RecurringTodoManager {
         return clusters
     }
 
+    /// 같은 플래너·같은 제목·같은 규칙의 활성 시리즈가 여러 개이고 기간이 겹치면 가장 먼저 만든 것만 남긴다.
+    /// - 나머지 시리즈는 끄고(isActive = false), 그 할 일은 남길 시리즈로 옮긴다
+    /// - 같은 날에 남길 시리즈의 할 일이 이미 있으면 겹치는 할 일은 지운다
     private func mergeDuplicateSeries() async {
         guard let all = try? context.fetch(FetchDescriptor<RecurringSeries>()) else { return }
         let groups = Dictionary(grouping: all.filter(\.isActive)) { series in
