@@ -13,6 +13,8 @@ struct MonthCalendarView: View {
     @State private var displayedMonth: Date
     @State private var dotsByDay: [Date: DayCategoryDots] = [:]
     @State private var dayTodos: [Todo] = []
+    /// 미래 날짜의 반복 할 일 미리보기 (진짜 할 일은 오늘까지만 만들어서 목록에 따로 넣음 — 점은 이미 찍히고 있었음)
+    @State private var dayPreviews: [RecurringOccurrencePreview] = []
     @State private var monthShiftDirection: Int = 0
     @State private var categoryFilter: CalendarCategoryFilter = .all
     @State private var isFetchingNotion = false
@@ -43,6 +45,17 @@ struct MonthCalendarView: View {
             return dayTodos.filter { $0.categoryId == id }
         case .uncategorized:
             return dayTodos.filter { $0.categoryId == nil }
+        }
+    }
+
+    private var filteredDayPreviews: [RecurringOccurrencePreview] {
+        switch categoryFilter {
+        case .all:
+            return dayPreviews
+        case .category(let id):
+            return dayPreviews.filter { $0.categoryId == id }
+        case .uncategorized:
+            return dayPreviews.filter { $0.categoryId == nil }
         }
     }
 
@@ -443,7 +456,7 @@ struct MonthCalendarView: View {
 
     private var dayTodoList: some View {
         Group {
-            if filteredDayTodos.isEmpty {
+            if filteredDayTodos.isEmpty && filteredDayPreviews.isEmpty {
                 Text("할일 없음")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
@@ -461,11 +474,47 @@ struct MonthCalendarView: View {
                             }
                             .buttonStyle(.plain)
                         }
+                        ForEach(filteredDayPreviews) { preview in
+                            Button {
+                                if let focusedDate {
+                                    onConfirmDate(focusedDate)
+                                }
+                            } label: {
+                                previewRow(preview)
+                            }
+                            .buttonStyle(.plain)
+                        }
                     }
                 }
             }
         }
         .padding(.horizontal, 12)
+    }
+
+    /// 예정 반복 할 일 줄 — 투두 탭 예정 줄처럼 흐린 글자 + 반복 아이콘 + 「예정」
+    private func previewRow(_ preview: RecurringOccurrencePreview) -> some View {
+        HStack(spacing: 10) {
+            Circle()
+                .fill(preview.categoryId.map { color(forCategoryId: $0) } ?? Color(.tertiaryLabel))
+                .opacity(0.5)
+                .frame(width: 8, height: 8)
+
+            // NBSP로 아이콘이 다음 줄로 떨어지지 않게 (투두 탭 RecurringPreviewRow와 같은 방식)
+            Text("\(Text(verbatim: preview.title))\u{00A0}\(Text(Image(systemName: "arrow.triangle.2.circlepath")).font(.footnote).baselineOffset(1))")
+                .font(.body)
+                .foregroundStyle(Color(.secondaryLabel))
+                .lineLimit(1)
+
+            Spacer(minLength: 0)
+
+            Text("예정")
+                .font(.caption)
+                .foregroundStyle(Color(.tertiaryLabel))
+        }
+        .padding(.vertical, 10)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: "\(preview.title), \(String(localized: "예정"))"))
     }
 
     private func todoRow(_ todo: Todo) -> some View {
@@ -498,11 +547,16 @@ struct MonthCalendarView: View {
     private func loadDayTodos() async {
         guard let focusedDate else {
             dayTodos = []
+            dayPreviews = []
             return
         }
         await RecurringTodoManager.shared.materializeThrough(date: focusedDate)
         let fetched = await TodoService.shared.fetchTodos(for: focusedDate)
         dayTodos = Self.sortedLikeTodoTab(fetched)
+        dayPreviews = RecurringTodoManager.shared.previewOccurrences(
+            on: focusedDate,
+            existingTitles: Set(fetched.map(\.title))
+        )
     }
 
     private func reloadMonthDots() async {
