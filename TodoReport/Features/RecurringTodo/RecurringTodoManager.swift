@@ -449,14 +449,37 @@ final class RecurringTodoManager {
     /// 같은 플래너·같은 제목·같은 규칙의 활성 시리즈가 여러 개면 가장 먼저 만든 것만 남긴다.
     /// - 나머지 시리즈는 끄고(isActive = false), 그 할 일은 남길 시리즈로 옮긴다
     /// - 같은 날에 남길 시리즈의 할 일이 이미 있으면 겹치는 할 일은 지운다
+    /// 기간(시작일 ~ 끝 날짜, 끝 날짜 없으면 계속)이 겹치는 반복끼리 묶는다. 겹침이 이어지면 한 묶음
+    private static func overlappingClusters(_ seriesList: [RecurringSeries]) -> [[RecurringSeries]] {
+        let calendar = Calendar.current
+        let sorted = seriesList.sorted { ($0.originDate, $0.createdAt) < ($1.originDate, $1.createdAt) }
+        var clusters: [[RecurringSeries]] = []
+        var clusterEnd: Date = .distantPast
+        for series in sorted {
+            let start = calendar.startOfDay(for: series.originDate)
+            let end = series.endDate.map { calendar.startOfDay(for: $0) } ?? .distantFuture
+            if !clusters.isEmpty, start <= clusterEnd {
+                clusters[clusters.count - 1].append(series)
+                clusterEnd = max(clusterEnd, end)
+            } else {
+                clusters.append([series])
+                clusterEnd = end
+            }
+        }
+        return clusters
+    }
+
     private func mergeDuplicateSeries() async {
         guard let all = try? context.fetch(FetchDescriptor<RecurringSeries>()) else { return }
         let groups = Dictionary(grouping: all.filter(\.isActive)) { series in
             // 규칙은 JSON 바이트가 아니라 해석한 값으로 비교 (인코딩 순서가 달라도 같은 규칙이면 같게)
             "\(series.plannerId ?? "")|\(series.title)|\(String(describing: series.decodedRule))"
         }
+        // 같은 플래너·제목·규칙이어도 기간이 겹치지 않으면 중복이 아님
+        // (예: 매일 → 평일 → 다시 매일로 바꾸면 끝난 첫 「매일」과 새 「매일」이 같은 키 — 합치면 새 반복이 꺼져 할 일이 안 생겼음)
+        let clusters = groups.values.flatMap { Self.overlappingClusters($0) }
         let calendar = Calendar.current
-        for (_, group) in groups where group.count > 1 {
+        for group in clusters where group.count > 1 {
             // 시작일이 빠른 것 → 같으면 먼저 만든 것 (복원된 시리즈는 만든 시각이 같을 수 있어 시작일 우선)
             let sorted = group.sorted { ($0.originDate, $0.createdAt) < ($1.originDate, $1.createdAt) }
             guard let keeper = sorted.first else { continue }
