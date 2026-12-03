@@ -1,6 +1,6 @@
 # 투두리포트 (TodoReport) — Claude Code 컨텍스트
 
-## 현재 상황 (2026-12-02 기준)
+## 현재 상황 (2026-12-03 기준)
 
 2026-09-27 기분 기능을 bca59ff 시점으로 되돌림. 작업은 mood-wip 브랜치에 보관. 같이 사라진 작업 목록은 프로젝트 문서 mood-rollback-list.md 참고.
 
@@ -55,6 +55,13 @@
 - **미룬 할 일 통계에 포함 (2026-12-02, 브랜치 `feature/postpone-stats` → `release/2.2.0`, 무료):** 플래너별 스위치 `PostponeStatsSetting`(UserDefaults `postponeStatsIncludedPlannerIds`, 기본 꺼짐) — 투두 탭 ⋯(통계 칸 따로)·설정 → 플래너 기본 칸 두 곳, 같은 값. 기록 `PostponeRecord`(Common/Models, 스키마 두 곳, 로컬 전용) = 미루기 전 날짜 1건. `TodoService.trackPostpone` → `PostponeStatsService.recordDateChange`: 새 날짜와 그 뒤 기록 삭제(되돌리기) + 뒤로 옮기면 원래 날 기록. 반복·수집함 제외. 기록은 스위치와 상관없이 늘 남김. 지운 할 일 기록은 앱 켤 때 `purgeOrphans`(실행 취소로 돌아오면 같이 살게). 읽을 때 지금 그날에 있는 할 일은 뺌. 반영: 투두 하루 카드·노션 완료율_앱(`TodoViewModel.totalCount`), 리포트(`ReportService.makeStatItems` → `ReportStatItem`, 완료율·한 달 한눈에·카테고리·가장 빛난 날·내보내기), 나의 패턴. 목록 줄 `ReportTodoEntry.postponedTodoId/postponedTo` — 흐리게 「12월 3일로 미룸」, 탭 → 지금 날짜(수집함이면 수집함). 위젯·끝낸 할 일 수·드디어 해낸 일은 그대로
 - **블록 알림이 할 일 변경을 따라가게 (2026-12-02):** 투두 탭에서 미룬·완료·삭제한 할 일의 블록 알림이 그대로 울렸음(블록 알림은 타임블록 화면에서 바꿀 때만 맞췄음). `TodoService`가 수정·삭제·되살리기·반복 이후 삭제 뒤 `TodoChangeNotice.post`(`.todosDidChange`, 신호만) → `TimeBlockAlarmRefresher`가 그 할 일의 오늘 이후 블록 알림을 `resyncAlarms`. 앱 켤 때·다시 앞으로 올 때 `resyncAllUpcomingAlarms`(노션 pull 등 놓친 것). `sync` 규칙에 「할 일 날짜 = 블록 날짜」 추가 — 블록은 남기고 알림만 끔, 돌아오면 다시 걸림
 - **안 하기로 / 나중에:** 앱 전용 카테고리(V2-IDEAS)
+- **반복·루틴·달력 수정 (2026-12-03, `fix/routine-continuity` → `release/2.2.0`, 실기기 확인 완료):**
+  - **루틴 한 줄로 잇기:** 「이후 모두」 주기 변경은 새 반복(새 id)을 만듦 → 리포트가 반복 id 단위라 두 줄이었음. `RecurringSeries.previousSeriesId`(새 칸, 로컬 전용, iCloud 백업 포함) + 루틴 스위치 이어받기(`adoptExistingTodoAsSeriesOrigin(_:continuing:)`). `RoutineStatsService`가 이어진 반복을 묶음(`RoutineChain`: 꺼진 반복 제외, 그날을 포함하는 반복의 규칙, 연속 기록 이어짐, 고리·50개 상한, 줄 순서는 첫 반복 기준). 이미 갈라진 두 줄은 그대로(이번 주·12월 지나면 사라짐) — 이어 붙이기 (나)는 「다음 할 일」
+  - **중복 정리는 기간이 겹칠 때만 (`overlappingClusters`):** 매일 → 평일 → 매일이면 끝난 첫 매일과 새 매일이 같은 키라 새 반복이 꺼지고 이후 할 일이 안 생겼음. 이미 꺼진 반복은 종료일을 없애면 앞 반복이 다시 돎
+  - **달력 목록 예정 줄:** 점은 `previewCategoryDots`(예정 포함), 목록은 진짜 할 일만이라 미래 날짜가 「할일 없음」이었음(2.0.0부터) → `previewOccurrences`를 흐린 예정 줄로 추가, 필터 적용, 누르면 그 날짜로
+  - **지난 할 일 반복 주기 변경·해제 막기:** 「이후 모두」가 그 뒤 할 일을 지우고(완료 포함) 다시 만들며 노션과 어긋났음(니나 테스트: 앱에만 남은 수·목 → 노션 휴지통 페이지 500). 반복은 원래대로 두고 안내, 확인 뒤 다른 수정만 저장(`pendingPastRecurrenceKeptEdit`, 두 alert 겹침 방지). 지난 할 일에 반복을 새로 켜는 건 막지 않음(과거 할 일이 체크 안 된 채 만들어짐 — 기록은 안 지움)
+  - **인라인 제목 → 「자세히」:** 반복 할 일은 제목을 먼저 저장하면 범위 선택 창과 편집 시트가 동시에 떠서 시트가 안 열리고 이후 편집이 막혔음(원래 버그) → 반복 할 일은 시트 저장 때 한 번에
+  - 문자열: 「지난 할 일은 반복 주기를 바꿀 수 없어요」 / 「오늘 이후 할 일에서 바꿔 주세요.」 / 「반복 주기는 그대로 두고, 다른 수정만 저장할게요.」(en 포함)
 - **미룬 할 일의 블록 정리 (2026-12-03, `fix/timeblock-moved-blocks` → `release/2.2.0`):** 할 일을 다른 날·수집함으로 옮기면 블록은 숨겼다가 **5분 뒤 블록·측정 기록·알림 삭제**(`TimeBlockService.reconcileMovedBlocks`, 숨긴 시각은 메모리 `movedHiddenSince` — SwiftData 칸 추가 안 함). 5분 안에 되돌리면 블록도 돌아옴(그 자리를 새 블록이 차지했으면 새 블록 우선, 돌아온 블록 삭제). 앱 새로 켤 때는 바로 삭제(`deleteUntrackedNow`). 정리 시점: `todosDidChange`·포그라운드·타임블록 화면 로드(노션 변경 포함). 겹침 검사(`validate`)는 보이는 블록만 — 숨은 블록 때문에 「다른 블록과 시간이 겹쳐요」가 뜨던 버그. 측정 기록이 있는 할 일을 투두 탭에서 미루면 확인 창 「측정한 시간이 있어요」/「그래도 미루기」(`TodoViewModel.confirmMoveIfMeasured`, `FocusSessionService.measuredSeconds`). 5분인 이유: 흔들어 되돌리기는 시간 제한이 없어 1분이면 할 일만 돌아오는 경우가 생김. 「미루기」 키는 수집함 Snooze라 새 버튼은 「그래도 미루기」
 
 ### 리포트 개편·내보내기·루틴 (2.1.0 예정, 2026-11-28~29, 브랜치 `feature/report-revamp`)

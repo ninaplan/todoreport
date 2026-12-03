@@ -23,6 +23,16 @@
 - Fixed the delete confirmation disappearing in the category editor
 - 투두 탭에서 할 일을 미루거나 완료·삭제해도 그 할 일의 타임블록 알림이 울리던 문제
 - Fixed time block alerts still firing after the task was postponed, completed, or deleted on the To-do tab
+- 반복 주기를 바꾸면 루틴 리포트에 같은 루틴이 두 줄로 나뉘던 문제 — 이제 한 줄로 이어서 셉니다
+- 반복 주기를 바꿨다가 원래대로 돌리면 이후 반복 할 일이 생기지 않던 문제
+- 달력에서 미래 날짜에 점은 있는데 목록에 반복 할 일이 안 보이던 문제
+- 반복 할 일 제목을 바로 고친 뒤 「자세히」를 누르면 편집 화면이 열리지 않던 문제
+- 지난 할 일에서는 반복 주기를 바꾸거나 해제할 수 없게 했습니다 (기록이 사라지거나 노션과 어긋나던 문제)
+- Fixed a routine splitting into two rows in reports after changing its repeat
+- Fixed repeating tasks no longer appearing after changing the repeat and changing it back
+- Fixed upcoming repeating tasks missing from the calendar list even though dots were shown
+- Fixed the edit screen not opening after editing a repeating task's title inline and tapping More
+- The repeat of a past task can no longer be changed or stopped, which could remove records or get out of sync with Notion
 
 ## [2.1.0] - 제출 예정
 
