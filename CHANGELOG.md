@@ -1,20 +1,24 @@
 # Changelog
 
-## [2.2.0] - 제출 예정
+## [2.2.0] - 2026-12-04
 
 ### 새 기능
 - 「미룬 할 일 통계에 포함」: 켜면 다른 날로 미룬 할 일을 원래 날의 못 한 일로 셉니다. 하루 리포트·주간·월간 리포트·노션 완료율에 반영되고, 리포트 목록에는 어디로 미뤘는지 함께 보입니다. 플래너마다 따로 설정합니다 (투두 탭 ⋯ 또는 설정 → 플래너)
 - “Include Postponed in Stats”: when on, tasks moved to a later day count as not done on their original day — in the daily card, weekly and monthly reports, and the Notion completion rate. Set per planner (⋯ on the To-do tab, or Settings → Planner)
+- 리포트 색 고르기: 완료율·기분·루틴 카드의 색을 플래너마다 고를 수 있습니다 (카드 범례 앞 「Tap」)
+- Report colors: choose colors for the completion, mood, and routine cards per planner (tap “Tap” next to the legend)
 
 ### 개선
 - 타임블록 블록 글자가 폰 크기·글자 크기 설정에 맞춰 잘리지 않게 보입니다
 - 「하루 한눈에 보기」가 화면에 꼭 맞게 펼쳐지고, 일과 시간을 바꿔도 다시 맞춰집니다
 - 노션에서 지운 카테고리는 앱에서도 정리됩니다
+- 리포트 화면을 정리했습니다: 「가장 빛난 날」 달력 배지, 나의 패턴 요일을 주간 플래너 칸 모양으로, 루틴 표시 크기 조정
 - 영어에서 리포트 기간의 월 이름을 짧게 표시합니다
 - 타임블록 제안 블록 글자 크기를 진짜 블록과 맞추고, 많이 줄여도 작은 글씨로 이름이 보입니다
 - Time block text now fits on every screen size and text size without being cut off
 - Day at a Glance now fills the screen and refits when you change your day span
 - Categories deleted in Notion are now removed in the app too
+- Reports refreshed: a calendar badge for your best day, weekday patterns shown as planner cells, and resized routine views
 - Month names in report periods are now abbreviated in English
 - Suggested block text now matches regular blocks, and names stay visible in a smaller size when zoomed out
 
@@ -22,7 +26,9 @@
 - 카테고리 편집 화면에서 「영구 삭제」를 누르면 확인 창이 바로 사라지던 문제
 - Fixed the delete confirmation disappearing in the category editor
 - 투두 탭에서 할 일을 미루거나 완료·삭제해도 그 할 일의 타임블록 알림이 울리던 문제
+- 할 일을 미룬 뒤 비워진 시간에 새 블록을 넣으면 「다른 블록과 시간이 겹쳐요」가 뜨던 문제
 - Fixed time block alerts still firing after the task was postponed, completed, or deleted on the To-do tab
+- Fixed an overlap error when adding a block where a postponed task's block used to be
 - 반복 주기를 바꾸면 루틴 리포트에 같은 루틴이 두 줄로 나뉘던 문제 — 이제 한 줄로 이어서 셉니다
 - 반복 주기를 바꿨다가 원래대로 돌리면 이후 반복 할 일이 생기지 않던 문제
 - 달력에서 미래 날짜에 점은 있는데 목록에 반복 할 일이 안 보이던 문제

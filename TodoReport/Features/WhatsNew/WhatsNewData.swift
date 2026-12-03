@@ -2,6 +2,36 @@ import Foundation
 
 let whatsNewReleases: [WhatsNewRelease] = [
     WhatsNewRelease(
+        id: "2.2.0",
+        symbolName: "calendar.badge.clock",
+        items: [
+            String(localized: "미룬 할 일 통계에 포함"),
+            String(localized: "리포트 색 고르기"),
+            String(localized: "반복·루틴 오류 수정")
+        ],
+        showsPopup: true,
+        popupTitle: String(localized: "새로 추가된 기능"),
+        popupSubtitle: String(localized: "미룬 할 일도 리포트에 셀 수 있어요"),
+        popupItems: [
+            WhatsNewRelease.PopupItem(
+                symbolName: "calendar.badge.clock",
+                title: String(localized: "미룬 할 일 통계에 포함"),
+                description: String(localized: "켜면 다른 날로 미룬 할 일을 원래 날의 못 한 일로 세요. 투두 탭 ⋯ 또는 설정 → 플래너에서 플래너마다 켤 수 있어요.")
+            ),
+            WhatsNewRelease.PopupItem(
+                symbolName: "paintpalette",
+                title: String(localized: "리포트 색 고르기"),
+                description: String(localized: "완료율·기분·루틴 카드의 색을 플래너마다 고를 수 있어요. 카드의 「Tap」을 눌러 보세요.")
+            ),
+            WhatsNewRelease.PopupItem(
+                symbolName: "repeat",
+                title: String(localized: "반복·루틴 오류 수정"),
+                description: String(localized: "반복 주기를 바꾸면 루틴이 두 줄로 나뉘거나 새 할 일이 생기지 않던 문제를 고쳤어요.")
+            )
+        ],
+        popupButtonTitle: String(localized: "시작하기")
+    ),
+    WhatsNewRelease(
         id: "2.1.0",
         symbolName: "chart.bar.doc.horizontal",
         items: [
