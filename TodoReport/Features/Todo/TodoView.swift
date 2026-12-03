@@ -731,7 +731,9 @@ struct TodoView: View {
         var toEdit = todo
         if !trimmed.isEmpty {
             toEdit.title = trimmed
-            if trimmed != todo.title {
+            // 반복 할 일은 제목을 먼저 저장하면 「이 항목만/이후 모두」 창이 편집 화면과 동시에 떠서
+            // 편집 화면이 안 열리고 이후 편집도 막혔음 → 편집 화면 「저장」 때 한 번에 저장
+            if trimmed != todo.title, todo.recurrenceId == nil {
                 viewModel.updateTodoTitle(todo, title: trimmed)
             }
         }
@@ -935,13 +937,13 @@ private struct TodoViewAlertsModifier: ViewModifier {
             } message: {
                 Text(viewModel.recurringEditAlertMessage)
             }
-            .alert("지난 할 일에서는 반복을 바꿀 수 없어요", isPresented: Binding(
+            .alert("지난 할 일은 반복 주기를 바꿀 수 없어요", isPresented: Binding(
                 get: { viewModel.showPastRecurrenceChangeAlert },
                 set: { if !$0 { viewModel.cancelPastRecurrenceChangeAlert() } }
             )) {
                 Button("확인") { viewModel.confirmPastRecurrenceChangeAlert() }
             } message: {
-                Text("반복 주기 변경과 반복 해제는 오늘 이후 할 일에서 해 주세요.")
+                Text(viewModel.pastRecurrenceChangeAlertMessage)
             }
             .alert("수집함으로 보내기", isPresented: $viewModel.showSendRecurringToInboxAlert) {
                 Button("이 할일만 보내기") {

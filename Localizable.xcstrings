@@ -7218,22 +7218,32 @@
         }
       }
     },
-    "지난 할 일에서는 반복을 바꿀 수 없어요" : {
+    "지난 할 일은 반복 주기를 바꿀 수 없어요" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Can't Change Repeat on a Past Task"
+            "value" : "Can't Change the Repeat of a Past Task"
           }
         }
       }
     },
-    "반복 주기 변경과 반복 해제는 오늘 이후 할 일에서 해 주세요." : {
+    "오늘 이후 할 일에서 바꿔 주세요." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Change or stop the repeat from today's or a later task."
+            "value" : "Change it from today's or a later task."
+          }
+        }
+      }
+    },
+    "반복 주기는 그대로 두고, 다른 수정만 저장할게요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The repeat stays the same. Only your other changes will be saved."
           }
         }
       }

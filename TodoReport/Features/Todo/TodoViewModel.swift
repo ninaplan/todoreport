@@ -107,6 +107,8 @@ final class TodoViewModel {
     var showPastRecurrenceChangeAlert: Bool = false
     /// 막은 뒤 반복만 원래대로 돌린 수정 — 안내 「확인」 뒤에 저장 (다른 수정의 「이 항목만/이후 모두」 창과 겹치지 않게)
     private var pendingPastRecurrenceKeptEdit: Todo? = nil
+    /// 막은 수정에 반복 주기 말고 다른 수정도 있었는지 (안내 문구용)
+    private(set) var pastRecurrenceKeptHasOtherChanges = false
     private(set) var pendingRecurringEdit: RecurringEditPendingInfo? = nil
 
     var showSendRecurringToInboxAlert: Bool = false
@@ -1079,6 +1081,9 @@ final class TodoViewModel {
                 kept.recurrenceEndDate = original.recurrenceEndDate
                 kept.recurrenceCount = original.recurrenceCount
                 pendingPastRecurrenceKeptEdit = kept
+                pastRecurrenceKeptHasOtherChanges =
+                    RecurringTodoEditHandler.detectChange(original: original, updated: kept) != nil
+                    || original.date != kept.date
                 showPastRecurrenceChangeAlert = true
                 return
             }
@@ -1115,6 +1120,12 @@ final class TodoViewModel {
         guard let date else { return false }
         let calendar = Calendar.current
         return calendar.startOfDay(for: date) < calendar.startOfDay(for: .now)
+    }
+
+    var pastRecurrenceChangeAlertMessage: String {
+        pastRecurrenceKeptHasOtherChanges
+            ? String(localized: "반복 주기는 그대로 두고, 다른 수정만 저장할게요.")
+            : String(localized: "오늘 이후 할 일에서 바꿔 주세요.")
     }
 
     func cancelPastRecurrenceChangeAlert() {
