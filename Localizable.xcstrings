@@ -9166,7 +9166,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose colors for the completion, mood, and routine cards for each planner. Tap “Tap” on a card to try it."
+            "value" : "Pick your own colors for the Completion, Mood, and Routine cards, set for each planner. Look for “Tap” on a card to get started."
           }
         }
       }
@@ -9176,7 +9176,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Postponed tasks count as not done on their original day. Turn it on or off from ⋯ (menu) on the To-do tab or in planner settings."
+            "value" : "Tasks you move to a later day now count as unfinished on the day they were planned. Turn it on from the ⋯ menu in the To-do tab or in planner settings."
           }
         }
       }
@@ -9186,7 +9186,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fixed an extra routine appearing after changing a repeat."
+            "value" : "Changing how often a task repeats no longer creates a duplicate routine."
           }
         }
       }
