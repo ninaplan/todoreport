@@ -21,10 +21,24 @@
 - **v2.0.0 출시 완료 (2026-11-25 제출, 빌드 35, App Store 배포됨 · nock.kr 업데이트 내역·개인정보처리방침·이용약관·사용설명서 반영 2026-11-26).** 1.18 내용 + 타임블록 추가 작업(일과 시간·핀치 확대·블록 팝업 편집·일찍 끝내기·할 일까지 삭제) + 카테고리 꾸미기(아이콘 페이지·검색, 색 세트·커스텀) + 리포트 순서·「완료율」 통일. WhatsNew 2.0.0 팝업 4개(타임블록·집중한 시간·카테고리 꾸미기·포인트 컬러). 제출 문구·심사 메모: 프로젝트 문서 `claude/release-1.18-copy.md`(2.0.0 내용으로 갱신됨)
 - **v2.1.0 제출 완료 (빌드 36, 2026-11-30 출시 확인).** main 기준(`cbfb1c9`)으로 빌드. 아래 2.1.0 섹션들 내용. ⚠️ 2.1.0/36 버전 변경을 main에 커밋하지 않아 다른 브랜치로 따라갔었음 → 제출 직후 버전 변경은 main에 바로 커밋할 것
 - **v2.2.0 (빌드 37) 2026-12-04 제출 완료, 브랜치 `release/2.2.0` → main 병합(fast-forward)**: 미룬 할 일 통계·리포트 색 고르기·리포트 정리·블록 글자 맞춤·하루 한눈에 보기·카테고리·반복/루틴/달력·블록 알림 수정(아래 전용 섹션). **타임트래커는 빠짐**(`feature/timetracker-v2`). WhatsNew 2.2.0 팝업(3항목, 팝업 아이콘 `nockOrange.opacity(0.6)` — 모든 버전 팝업 공통). 제출 문구: 프로젝트 문서 `claude/release-2.2.0-copy.md`
+- **v2.2.1 (빌드 38) 2026-12-06 제출 준비, 브랜치 `release/2.2.1`**: 영어 사용자 대응(아래 2.2.1 섹션). 서버 같이 배포됨(`todoreport-backend` `6451aec`). WhatsNew 팝업 없음. 제출 후 `release/2.2.1` → main 병합할 것
 - (지난 기록) **v2.1.0 개발 중 (브랜치 `feature/undo` → 그 위에 `feature/timeblock-suggest`, 둘 다 main 미병합):** 실행 취소(빠른 삭제는 확인 창 없이 + 「실행 취소」 배너, 흔들어서 되돌리기) + 할 일 순서 바꾸기(⋯ 「순서 바꾸기」) + FAB 그라데이션 + 위젯 완료 원 연하게 + **타임블록 제안 블록·⋯ 메뉴 정리**(아래 전용 섹션). 2026-11-26 실기기 테스트 완료. 투두 탭·수집함 스와이프 삭제 확인 창이 없어진 건 릴리스 노트에 꼭 적기
   - 그 위에 **`feature/report-revamp`** (2026-11-28~29, main 미병합): 월간·주간 리포트 개편 + 리포트 내보내기 + 루틴 + 말투 통일(아래 전용 섹션). **2.1.0 제출은 이 브랜치 기준.** 제출 문구: 프로젝트 문서 `claude/release-2.1.0-copy.md`, CHANGELOG [2.1.0] 초안
   - 그 아래 **`feature/rating-label`** (2026-11-27~28, main 미병합): 별점 이름 바꾸기 + 플래너 설정 정리 + 타임블록 잠금 카드 깜빡임 수정 + 리포트 탭 정리(아래 전용 섹션). 실기기 테스트 완료
 - **버전 규칙 (2.0.0부터):** 세 자리. 버그만 고치면 2.0.1, 기능 추가면 2.1.0. WhatsNew `id`도 같은 문자열. 앱·위젯 두 타깃 마케팅 버전이 같아야 함 (2.0.0 때 위젯이 2.0.2로 잘못 들어갔던 적 있음). 마케팅 버전·빌드 번호는 Xcode에서만
+
+### 2.2.1 영어 사용자 대응 (2026-12-06, 브랜치 `release/2.2.1`)
+- 목표: 영어 사용자가 다운받고 쓰는 데 걸림 없게
+- **노션에 쓰는 글자도 앱 언어를 따름.** 기준은 `NotionContentLanguage` (`APIClient.swift`) = `Locale.current` 언어 코드가 ko면 "ko", 아니면 "en". 앱 날짜 표시(`AppDateFormat`)·설정 「언어」와 같은 기준. ⚠️ `Bundle.main.preferredLocalizations`로 바꾸지 말 것(처음에 그걸 썼다가 영어 앱인데 주간 제목이 한국어로 저장됨)
+- 모든 서버 요청에 `X-Content-Language: ko|en` 헤더 (`APIClient.buildRequest`). 일간 리포트 제목·주간 리뷰 날짜·주간/월간 본문 소제목은 서버가 이 헤더로 만듦
+- 주간·월간 제목은 앱이 만듦 (`ReportViewModel.notionTitle`): en `Weekly Report (Nov 30 - Dec 6)` / `Monthly Report (December 2026)`, ko는 예전 그대로. 일간 en은 `Mon, Dec 7 Daily Report`
+- 기존 리포트는 제목이 아니라 날짜 속성으로 찾음(끝 날짜 있으면 기간 리포트) → 제목 언어가 바뀌어도 중복 생성 없음. 앱은 「리포트 유형」 속성을 안 채움
+- 저장 때 로그 1줄: `노션 제목=… lang=… locale=… bundle=…` (`ReportViewModel.preparePendingSave`) — 언어 문제 추적용
+- 영어 속성 이름 자동 연결 (`NotionPropDefaultNames`, `TodoPropsMappingAutoFill.swift`): Done, Date, Notes/Memo, Category, Daily Report, Daily Review/Review, Rating, Period Rate, important. 한국어 이름은 그대로 인식
+- 「기간완료율」 속성 이름은 그대로 (니나 결정 2026-12-06). 영어 앱이 자동으로 만들 땐 `Period Rate`. 템플릿에도 같은 이름이어야 칸이 두 개로 안 생김(서버 add-property는 같은 이름이 있으면 그걸 씀)
+- 영어로 바뀐 문구: 노션 저장 오류(`APIError`), 오류 신고·피드백 메일(`SupportMailKind`·`SupportMailView`), 위젯 미리보기 예시 할 일. 앱 화면 문구 871개는 원래 전부 번역돼 있었음
+- 노션 템플릿(니나 적용): 주간/월간 뷰 필터는 이름에 「주간 OR Weekly」「월간 OR Monthly」, 완료율 안내 수식은 제목에 "Report" 있으면 영어 문구
+- 서버만 미리 확인하는 법: 서버 폴더에서 `npx vercel`(`--prod` 없이) → Preview 주소 → Vercel Deployment Protection의 Vercel Authentication 잠깐 끄기 → 디버그 빌드 설정 → 개발자 옵션 → 백엔드 URL 적용. 끝나면 「프로덕션으로 초기화」·보호 다시 켜기
 
 ### 2.2.0 (2026-11-30~12-01, 브랜치 `release/2.2.0`)
 
