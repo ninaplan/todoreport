@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.2.1] - 2026-12-06
+
+### 개선
+- 영어 사용자: 노션에 만드는 리포트 제목이 앱 언어를 따라갑니다 (예: "Mon, Dec 7 Daily Report", "Weekly Report (Nov 30 - Dec 6)", "Monthly Report (December 2026)"). 주간·월간 본문 소제목도 영어로 저장됩니다
+- Notion report titles and weekly/monthly section headings now follow the app language (e.g. "Mon, Dec 7 Daily Report")
+- 영어 템플릿 속성 이름(Done, Date, Notes, Category, Daily Report, Daily Review, Rating, Period Rate)도 자동 연결됩니다
+- English Notion property names (Done, Date, Notes, Category, Daily Report, Daily Review, Rating, Period Rate) are now connected automatically
+- 영어 앱에서 오류 알림, 오류 신고·피드백 메일, 위젯 미리보기가 영어로 보입니다
+- Error alerts, bug report and feedback emails, and widget previews are now in English for English users
+
 ## [2.2.0] - 2026-12-04
 
 ### 새 기능

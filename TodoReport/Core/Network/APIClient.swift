@@ -74,6 +74,8 @@ private extension APIClient {
             ?? NotionAuthManager.shared.accessToken
             ?? ""
         request.setValue("Bearer \(resolvedToken)", forHTTPHeaderField: "Authorization")
+        // 노션에 새로 만드는 리포트 제목 언어 (서버가 읽음. 없으면 서버는 한국어)
+        request.setValue(NotionContentLanguage.current, forHTTPHeaderField: "X-Content-Language")
 
         if let body {
             request.httpBody = try JSONEncoder().encode(body)
@@ -142,8 +144,17 @@ enum APIError: LocalizedError {
         switch self {
         case .invalidURL:              return String(localized: "잘못된 URL이에요.")
         case .invalidResponse:         return String(localized: "응답을 처리할 수 없어요.")
-        case .httpError(let code):     return "서버 오류 (\(code))"
-        case .decodingFailed(let err): return "데이터 파싱 실패: \(err.localizedDescription)"
+        case .httpError(let code):     return String(localized: "서버 오류 (\(code))")
+        case .decodingFailed(let err): return String(localized: "데이터 파싱 실패: \(err.localizedDescription)")
         }
     }
+}
+
+/// 노션에 쓰는 리포트 제목 언어. 앱 언어가 한국어면 "ko", 아니면 "en".
+/// 앱 날짜 표시(AppDateFormat)·설정 「언어」와 같은 기준(Locale.current)을 써서 셋이 항상 같게.
+enum NotionContentLanguage {
+    static var current: String {
+        Locale.current.language.languageCode?.identifier == "ko" ? "ko" : "en"
+    }
+    static var isKorean: Bool { current == "ko" }
 }

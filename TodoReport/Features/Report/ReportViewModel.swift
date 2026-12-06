@@ -384,6 +384,8 @@ final class ReportViewModel {
 
         pendingPeriod = period
         pendingNotionTitle = notionTitleText
+        // 노션 제목 언어 확인용 (영어 앱인데 한국어로 저장되는 문제 추적, 2026-12-06)
+        AppLogger.shared.info("ReportVM", "노션 제목=\(notionTitleText) lang=\(NotionContentLanguage.current) locale=\(Locale.current.identifier) bundle=\(Bundle.main.preferredLocalizations.first ?? "nil")")
         pendingChartData = chartData
         return period
     }
@@ -657,6 +659,16 @@ final class ReportViewModel {
         }
     }
 
+    /// 노션 영어 제목용 날짜 포맷 (폰 지역과 상관없이 영어 월 이름 고정)
+    private func englishTitleFormatter(_ format: String) -> DateFormatter {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.calendar = calendar
+        f.timeZone = calendar.timeZone
+        f.dateFormat = format
+        return f
+    }
+
     private func notionTitle(for period: DateInterval, type: ReportPeriod) -> String {
         switch type {
         case .weekly:
@@ -667,8 +679,17 @@ final class ReportViewModel {
             let sd = startComps.day   ?? 0
             let em = endComps.month   ?? 0
             let ed = endComps.day     ?? 0
+            // 영어 폰: "Weekly Report (Nov 30 - Dec 6)"
+            if !NotionContentLanguage.isKorean {
+                let f = englishTitleFormatter("MMM d")
+                return "Weekly Report (\(f.string(from: period.start)) - \(f.string(from: lastDay)))"
+            }
             return "주간 리포트 (\(sm)월 \(sd)일 - \(em)월 \(ed)일)"
         case .monthly:
+            // 영어 폰: "Monthly Report (December 2026)"
+            if !NotionContentLanguage.isKorean {
+                return "Monthly Report (\(englishTitleFormatter("MMMM yyyy").string(from: period.start)))"
+            }
             let comps = calendar.dateComponents([.year, .month], from: period.start)
             return "월간 리포트 (\(comps.year ?? 2026)년 \(comps.month ?? 1)월)"
         }

@@ -29,17 +29,17 @@ struct WidgetTodoItem: Codable, Identifiable {
 private func placeholderData() -> WidgetSnapshotData {
     WidgetSnapshotData(
         date: .now,
-        plannerName: "내 플래너",
+        plannerName: String(localized: "내 플래너"),
         completionRate: 0.5,
         completedCount: 3,
         totalCount: 6,
         todos: [
-            WidgetTodoItem(id: "1", title: "운동하기", isCompleted: true,  isPinned: false),
-            WidgetTodoItem(id: "2", title: "책 읽기 30분", isCompleted: true,  isPinned: false),
-            WidgetTodoItem(id: "3", title: "일기 쓰기", isCompleted: true,  isPinned: false),
-            WidgetTodoItem(id: "4", title: "물 2L 마시기", isCompleted: false, isPinned: true),
-            WidgetTodoItem(id: "5", title: "저녁 요리", isCompleted: false, isPinned: false),
-            WidgetTodoItem(id: "6", title: "영어 공부", isCompleted: false, isPinned: false),
+            WidgetTodoItem(id: "1", title: String(localized: "운동하기"), isCompleted: true,  isPinned: false),
+            WidgetTodoItem(id: "2", title: String(localized: "책 읽기 30분"), isCompleted: true,  isPinned: false),
+            WidgetTodoItem(id: "3", title: String(localized: "일기 쓰기"), isCompleted: true,  isPinned: false),
+            WidgetTodoItem(id: "4", title: String(localized: "물 2L 마시기"), isCompleted: false, isPinned: true),
+            WidgetTodoItem(id: "5", title: String(localized: "저녁 요리"), isCompleted: false, isPinned: false),
+            WidgetTodoItem(id: "6", title: String(localized: "영어 공부"), isCompleted: false, isPinned: false),
         ]
     )
 }

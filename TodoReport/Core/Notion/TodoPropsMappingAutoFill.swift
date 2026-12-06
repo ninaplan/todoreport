@@ -11,10 +11,10 @@ enum TodoPropsMappingPolicy {
 enum TodoPropsMappingAutoFill {
 
     /// 리포트 relation 자동 매핑에만 사용하는 정확한 속성명 (first fallback 금지)
-    private static let reportRelationExactNames = ["데일리 리포트"]
+    private static let reportRelationExactNames = ["데일리 리포트", "Daily Report"]
 
     /// isPinned checkbox 자동 매핑 alias (순서대로 exact match, 영문은 대소문자 무시)
-    private static let isPinnedAliasNames = ["중요", "상단고정", "고정", "pin", "pinned"]
+    private static let isPinnedAliasNames = ["중요", "상단고정", "고정", "pin", "pinned", "important"]
 
     static func apply(
         mapping: inout TodoPropsMapping,
@@ -129,7 +129,7 @@ enum TodoPropsMappingAutoFill {
         resolveCheckbox(
             name: &mapping.completed,
             id: &mapping.completedPropId,
-            defaultNames: ["완료"],
+            defaultNames: ["완료", "Done"],
             properties: properties,
             preserveIfMissing: false
         )
@@ -175,7 +175,7 @@ enum TodoPropsMappingAutoFill {
         resolveCheckbox(
             name: &mapping.completed,
             id: &mapping.completedPropId,
-            defaultNames: ["완료"],
+            defaultNames: ["완료", "Done"],
             properties: properties,
             preserveIfMissing: true
         )
@@ -383,7 +383,7 @@ enum TodoPropsMappingAutoFill {
             return false
         }
 
-        if let exact = typed.first(where: { $0.name == defaultName }) {
+        if let exact = typed.first(where: { NotionPropDefaultNames.matches($0.name, defaultName: defaultName) }) {
             name = exact.name
             id = exact.id
             return true
@@ -664,7 +664,7 @@ enum ReportPropsMappingAutoFill {
             return false
         }
 
-        if let exact = typed.first(where: { $0.name == defaultName }) {
+        if let exact = typed.first(where: { NotionPropDefaultNames.matches($0.name, defaultName: defaultName) }) {
             name = exact.name
             id = exact.id
             return true
@@ -698,5 +698,27 @@ enum ReportPropsMappingAutoFill {
         }
         id = prop.id
         return true
+    }
+}
+
+// MARK: - 기본 속성 이름 (한국어 + 영어 템플릿)
+
+/// 자동 연결 때 찾는 기본 이름. 한국어 이름은 예전 그대로, 영어 템플릿 이름을 추가로 인식 (2026-12-06)
+enum NotionPropDefaultNames {
+    private static let englishAliases: [String: [String]] = [
+        "날짜": ["Date"],
+        "메모": ["Notes", "Memo"],
+        "카테고리": ["Category"],
+        "하루 리뷰": ["Daily Review", "Review"],
+        "별점": ["Rating"],
+        "완료율": ["Period Rate"],
+    ]
+
+    /// 한국어 기본 이름과 정확히 같거나, 영어 별칭과 대소문자 무시하고 같으면 true
+    static func matches(_ propertyName: String, defaultName: String) -> Bool {
+        if propertyName == defaultName { return true }
+        return (englishAliases[defaultName] ?? []).contains {
+            propertyName.caseInsensitiveCompare($0) == .orderedSame
+        }
     }
 }

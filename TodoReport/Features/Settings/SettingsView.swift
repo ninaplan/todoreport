@@ -490,17 +490,17 @@ enum SupportMailKind: Identifiable {
 
     var subject: String {
         switch self {
-        case .errorReport: return "투두리포트 오류 신고"
-        case .feedback:    return "피드백 및 기능 제안"
+        case .errorReport: return String(localized: "투두리포트 오류 신고")
+        case .feedback:    return String(localized: "피드백 및 기능 제안")
         }
     }
 
     var bodyPrefix: String {
         switch self {
         case .errorReport:
-            return "아래에 증상이나 재현 방법을 적어 주세요:\n\n\n"
+            return String(localized: "아래에 증상이나 재현 방법을 적어 주세요:") + "\n\n\n"
         case .feedback:
-            return "아래에 피드백이나 기능 제안 내용을 적어 주세요:\n\n\n"
+            return String(localized: "아래에 피드백이나 기능 제안 내용을 적어 주세요:") + "\n\n\n"
         }
     }
 
@@ -540,14 +540,19 @@ struct SupportMailView: UIViewControllerRepresentable {
         formatter.timeZone = TimeZone(identifier: "Asia/Seoul")
         let timestamp = formatter.string(from: Date())
 
-        var body = kind.bodyPrefix +
-                   "---\n" +
-                   "Debug info:\n" +
-                   "- 앱 버전: \(version) (\(build))\n" +
-                   "- 기기: \(device), iOS \(os)\n" +
-                   "- 로케일: \(locale)\n" +
-                   "- 시간대: \(timezone)\n" +
-                   "- 타임스탬프: \(timestamp)\n"
+        // 줄마다 따로 붙임 (긴 + 연결은 Swift 컴파일 시간 초과 위험)
+        let appVersionLabel = String(localized: "앱 버전")
+        let deviceLabel = String(localized: "기기")
+        let localeLabel = String(localized: "로케일")
+        let timezoneLabel = String(localized: "시간대")
+        let timestampLabel = String(localized: "타임스탬프")
+        var body = kind.bodyPrefix
+        body += "---\nDebug info:\n"
+        body += "- \(appVersionLabel): \(version) (\(build))\n"
+        body += "- \(deviceLabel): \(device), iOS \(os)\n"
+        body += "- \(localeLabel): \(locale)\n"
+        body += "- \(timezoneLabel): \(timezone)\n"
+        body += "- \(timestampLabel): \(timestamp)\n"
 
         if kind.includesLogs {
             let logContent: String
@@ -555,9 +560,10 @@ struct SupportMailView: UIViewControllerRepresentable {
                let content = try? String(contentsOf: url, encoding: .utf8) {
                 logContent = content
             } else {
-                logContent = "(로그 없음)"
+                logContent = String(localized: "(로그 없음)")
             }
-            body += "\n---\n로그:\n\(logContent)"
+            let logLabel = String(localized: "로그")
+            body += "\n---\n\(logLabel):\n\(logContent)"
         }
 
         mail.setMessageBody(body, isHTML: false)

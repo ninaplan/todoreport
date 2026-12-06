@@ -479,7 +479,8 @@ final class ReportService {
         do {
             let response: AddPropResponse = try await APIClient.shared.post(
                 "/api/notion/databases/\(dbId)/add-property",
-                body: AddPropBody(propertyName: "기간완료율", type: "number", format: "percent"),
+                // 영어 앱이면 영어 이름 (영어 템플릿 「Period Rate」와 같게 → 이미 있으면 서버가 그 속성을 그대로 씀)
+                body: AddPropBody(propertyName: NotionContentLanguage.isKorean ? "기간완료율" : "Period Rate", type: "number", format: "percent"),
                 token: token
             )
             var updated = planner
