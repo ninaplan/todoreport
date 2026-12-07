@@ -4,6 +4,8 @@ import SwiftUI
 @Observable
 final class TodoViewModel {
     private(set) var todos: [Todo] = []
+    /// 그날 할 일 묶음 (`TodoViewModel+Bundle`). 이름·개수는 화면에서 `todos`로 다시 계산한다
+    var bundles: [TodoBundleInfo] = []
     private(set) var isLoading: Bool = false
 
     var plannerName: String { PlannerService.shared.selectedPlanner?.name ?? "내 플래너" }
@@ -184,7 +186,7 @@ final class TodoViewModel {
         }
     }
 
-    private var todosForSelectedDate: [Todo] {
+    var todosForSelectedDate: [Todo] {
         todos.filter {
             guard let date = $0.date else { return false }
             return Calendar.current.isDate(date, inSameDayAs: selectedDate)
@@ -244,42 +246,50 @@ final class TodoViewModel {
 
     // MARK: - 순서 바꾸기
 
-    /// 목록에서 끌어 옮김 (`filteredTodos` 기준 위치). 고정·일반 묶음 안에서만 움직이고, 완료는 옮기지 않는다.
-    /// 묶음 밖으로 끌면 묶음 맨 앞/맨 뒤에 놓인다. 위아래 이웃 키의 가운데 값을 줘서 이 할 일 1개만 저장한다
-    func moveTodos(from source: IndexSet, to destination: Int) {
-        guard !isCurrentPlannerReadOnly else { showReadOnlyAlert = true; return }
-        let visible = filteredTodos
-        guard source.count == 1, let sourceIndex = source.first, visible.indices.contains(sourceIndex) else { return }
-        let moving = visible[sourceIndex]
-        guard !moving.isCompleted else { return }
-
-        var reordered = visible
-        reordered.remove(at: sourceIndex)
-        let insertIndex = min(destination > sourceIndex ? destination - 1 : destination, reordered.count)
-        reordered.insert(moving, at: insertIndex)
-
-        func isSameGroup(_ todo: Todo) -> Bool {
-            !todo.isCompleted && todo.isPinned == moving.isPinned && todo.id != moving.id
-        }
-        let previous = reordered[..<insertIndex].last(where: isSameGroup)
-        let next = reordered[(insertIndex + 1)...].first(where: isSameGroup)
-        let newOrder: Double
-        switch (previous, next) {
-        case let (prev?, nxt?): newOrder = (prev.listSortKey + nxt.listSortKey) / 2
-        case let (prev?, nil): newOrder = prev.listSortKey + 60
-        case let (nil, nxt?): newOrder = nxt.listSortKey - 60
-        case (nil, nil): return
-        }
-        guard newOrder != moving.listSortKey else { return }
-
-        guard let index = todos.firstIndex(where: { $0.id == moving.id }) else { return }
-        todos[index].manualSortOrder = newOrder
+    /// 할 일 하나의 손으로 정한 순서 저장 (묶음이 섞인 순서 바꾸기 `moveRows`에서 씀)
+    func applyManualSortOrder(todoId: String, order: Double) {
+        guard let index = todos.firstIndex(where: { $0.id == todoId }) else { return }
+        todos[index].manualSortOrder = order
         do {
-            try service.setManualSortOrder(id: moving.id, order: newOrder)
+            try service.setManualSortOrder(id: todoId, order: order)
         } catch {
             AppLogger.shared.error("TodoViewModel", "순서 저장 실패 \(error.localizedDescription)")
         }
         updateWidget()
+    }
+
+    /// 고정 풀기 (할 일을 묶음에 넣을 때 — 묶음 안에서는 할 일 고정이 의미 없음)
+    func unpinTodo(id todoId: String) {
+        guard let index = todos.firstIndex(where: { $0.id == todoId }), todos[index].isPinned else { return }
+        todos[index].isPinned = false
+        todos[index].markLocallyModified()
+        let updated = todos[index]
+        Task { try? await service.updateTodo(updated) }
+        updateWidget()
+    }
+
+    /// 새 할 일을 그날에 만들고 저장이 끝날 때까지 기다린다 (바로 묶음에 넣으려고). 만든 할 일 id
+    @MainActor
+    func addTodoAndWait(title: String) async -> String? {
+        guard !isCurrentPlannerReadOnly else { showReadOnlyAlert = true; return nil }
+        let trimmed = title.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty else { return nil }
+        let todo = Todo(
+            title: trimmed,
+            date: selectedDate,
+            categoryId: defaultCategoryIdForNewTodo,
+            plannerId: PlannerService.shared.selectedPlanner?.id,
+            localModifiedAt: .now
+        )
+        todos.append(todo)
+        updateWidget()
+        do {
+            try await service.saveTodo(todo)
+        } catch {
+            showTodoSaveFailedAlert = true
+            return nil
+        }
+        return todo.id
     }
 
     private func matchesCategoryFilter(_ todo: Todo) -> Bool {
@@ -449,6 +459,7 @@ final class TodoViewModel {
         guard Calendar.current.isDate(selectedDate, inSameDayAs: date) else { return }
         refreshPostponedCount(for: date)
         applyTodosUpdate(fetched, animated: animated)
+        refreshBundles()
         recurringPreviews = RecurringTodoManager.shared.previewOccurrences(
             on: date,
             existingTitles: Set(fetched.map(\.title))

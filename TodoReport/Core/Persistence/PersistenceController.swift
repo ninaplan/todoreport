@@ -39,6 +39,7 @@ final class PersistenceController {
             TodoItem.self,
             RecurringSeries.self,
             TimeBlockItem.self,
+            TodoBundleItem.self,
             DailyReportItem.self,
             CategoryItem.self,
             SyncQueueItem.self,

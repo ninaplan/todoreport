@@ -4,6 +4,7 @@ import SwiftUI
 /// 위: ✕ · 할 일 이름(바로 고치기) · ✓ / 시작·종료 줄: [종 | 시각] 알약, 시각을 누르면 아래에 휠
 /// / 카테고리 칩 / 메모 (여러 줄) / 삭제 (블록만 또는 할 일까지)
 /// 이름·카테고리·메모는 할 일 자체를 바꾼다 → 투두 탭·노션에도 반영
+/// 묶음 블록이면 이름·카테고리는 묶음 것, 메모 자리에 묶은 할 일 체크 목록(체크는 바로 저장), 삭제는 블록만
 struct TimeBlockEditPopup: View {
     let entry: TimeBlockEntry
     /// 일과 시간. 고른 시각을 그날 화면의 분으로 바꿀 때 쓴다 (범위가 새벽까지면 01:00 = 다음 날)
@@ -16,6 +17,17 @@ struct TimeBlockEditPopup: View {
     let onDelete: () -> Void
     /// 할 일까지 삭제 (반복이면 이번 것만 / 이후 모두)
     let onDeleteTodo: (TimeBlockTodoDeleteScope) -> Void
+    /// 묶음 블록 안 할 일 체크 (할 일 id)
+    let onToggleBundleTodo: (String) -> Void
+    /// 「＋ 할 일 추가」 목록 (그날 할 일 중 묶음에 없는 것)
+    let bundleAddableTodos: [TodoBundleTodo]
+    /// 「＋ 할 일 추가」를 펼칠 때 목록 불러오기
+    let onRequestBundleAddables: () -> Void
+    let onAddBundleTodo: (String) -> Void
+    /// 새 할 일을 만들어 묶음에 넣기 (제목)
+    let onAddNewBundleTodo: (String) -> Void
+    /// 묶음에서 빼기 (할 일은 그대로)
+    let onRemoveBundleTodo: (String) -> Void
     let onClose: () -> Void
 
     @State private var start: Date
@@ -30,6 +42,9 @@ struct TimeBlockEditPopup: View {
     @FocusState private var isMemoFocused: Bool
     /// 삭제 선택 창 (블록만 / 할 일까지)
     @State private var showDeleteOptions = false
+    /// 묶음 「＋ 할 일 추가」 펼침
+    @State private var showsBundleAdd = false
+    @State private var newBundleTodoTitle = ""
 
     private enum TimeField {
         case start
@@ -44,6 +59,12 @@ struct TimeBlockEditPopup: View {
         onSave: @escaping (TimeBlockEditResult) -> Void,
         onDelete: @escaping () -> Void,
         onDeleteTodo: @escaping (TimeBlockTodoDeleteScope) -> Void,
+        onToggleBundleTodo: @escaping (String) -> Void = { _ in },
+        bundleAddableTodos: [TodoBundleTodo] = [],
+        onRequestBundleAddables: @escaping () -> Void = {},
+        onAddBundleTodo: @escaping (String) -> Void = { _ in },
+        onAddNewBundleTodo: @escaping (String) -> Void = { _ in },
+        onRemoveBundleTodo: @escaping (String) -> Void = { _ in },
         onClose: @escaping () -> Void
     ) {
         self.entry = entry
@@ -53,12 +74,19 @@ struct TimeBlockEditPopup: View {
         self.onSave = onSave
         self.onDelete = onDelete
         self.onDeleteTodo = onDeleteTodo
+        self.onToggleBundleTodo = onToggleBundleTodo
+        self.bundleAddableTodos = bundleAddableTodos
+        self.onRequestBundleAddables = onRequestBundleAddables
+        self.onAddBundleTodo = onAddBundleTodo
+        self.onAddNewBundleTodo = onAddNewBundleTodo
+        self.onRemoveBundleTodo = onRemoveBundleTodo
         self.onClose = onClose
         _start = State(initialValue: TimeBlockLayout.date(day: entry.block.day, minute: entry.block.startMinute))
         _end = State(initialValue: TimeBlockLayout.date(day: entry.block.day, minute: entry.block.endMinute))
         _startAlarm = State(initialValue: entry.block.alarmEnabled)
         _endAlarm = State(initialValue: entry.block.endAlarmEnabled)
-        _title = State(initialValue: entry.title)
+        // 묶음은 직접 쓴 이름만 칸에 넣고, 기본 이름은 연한 안내로 (비워 두면 기본 이름을 계속 따라감)
+        _title = State(initialValue: entry.bundle.map { $0.customTitle ?? "" } ?? entry.title)
         _categoryId = State(initialValue: entry.categoryId)
         _memo = State(initialValue: entry.memo ?? "")
     }
@@ -70,7 +98,11 @@ struct TimeBlockEditPopup: View {
     private var isTimeValid: Bool { endMinute > startMinute }
     private var trimmedTitle: String { title.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var trimmedMemo: String { memo.trimmingCharacters(in: .whitespacesAndNewlines) }
-    private var isValid: Bool { isTimeValid && !trimmedTitle.isEmpty }
+    private var isBundle: Bool { entry.bundle != nil }
+    /// 묶음은 이름을 비워도 된다 (기본 이름)
+    private var isValid: Bool { isTimeValid && (isBundle || !trimmedTitle.isEmpty) }
+    /// 처음 연 이름 (묶음은 직접 쓴 이름, 없으면 빈 글)
+    private var initialTitle: String { entry.bundle.map { $0.customTitle ?? "" } ?? entry.title }
     private var accent: Color { AppTheme.shared.accent }
 
     /// 처음 연 값과 달라졌는지 → 저장 ✓를 진하게
@@ -79,7 +111,7 @@ struct TimeBlockEditPopup: View {
             || endMinute != entry.block.endMinute
             || startAlarm != entry.block.alarmEnabled
             || endAlarm != entry.block.endAlarmEnabled
-            || trimmedTitle != entry.title
+            || trimmedTitle != initialTitle
             || categoryId != entry.categoryId
             || trimmedMemo != (entry.memo ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
     }
@@ -115,7 +147,11 @@ struct TimeBlockEditPopup: View {
                                     .onTapGesture { expandedTime = nil }
                             }
                         }
-                    memoField
+                    if let bundle = entry.bundle {
+                        bundleChecklist(bundle)
+                    } else {
+                        memoField
+                    }
                 }
                 .padding(16)
                 // 휠 밖 빈 곳·글자를 누르면 휠 닫기 (휠·알약·입력칸은 자기 탭을 먼저 받는다)
@@ -138,7 +174,7 @@ struct TimeBlockEditPopup: View {
         HStack(spacing: 12) {
             circleButton(systemName: "xmark", label: "닫기", isProminent: false, action: onClose)
             // 탭하면 바로 이름을 고칠 수 있다 (할 일 이름 = 투두 탭과 같음)
-            TextField("할 일 이름", text: $title, axis: .vertical)
+            TextField(titlePlaceholder, text: $title, axis: .vertical)
                 .font(.headline)
                 .lineLimit(1...2)
                 .multilineTextAlignment(.center)
@@ -160,6 +196,10 @@ struct TimeBlockEditPopup: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
+    }
+
+    private var titlePlaceholder: String {
+        entry.bundle?.defaultTitle ?? String(localized: "할 일 이름")
     }
 
     private func circleButton(
@@ -230,18 +270,179 @@ struct TimeBlockEditPopup: View {
         }
         .buttonStyle(.plain)
         .padding(.bottom, 8)
-        .confirmationDialog("무엇을 삭제할까요?", isPresented: $showDeleteOptions, titleVisibility: .visible) {
-            Button("블록만 삭제", role: .destructive) { onDelete() }
-            if entry.recurrenceId != nil {
-                Button("이 할 일만 삭제", role: .destructive) { onDeleteTodo(.single) }
-                Button("이후 반복 모두 삭제", role: .destructive) { onDeleteTodo(.allFuture) }
+        .confirmationDialog(
+            isBundle ? Text("묶음 블록을 삭제할까요?") : Text("무엇을 삭제할까요?"),
+            isPresented: $showDeleteOptions,
+            titleVisibility: .visible
+        ) {
+            if isBundle {
+                Button("묶음 블록 삭제", role: .destructive) { onDelete() }
             } else {
-                Button("할 일까지 삭제", role: .destructive) { onDeleteTodo(.single) }
+                deleteOptionButtons
             }
             Button("취소", role: .cancel) {}
         } message: {
-            Text("할 일을 삭제하면 투두 탭과 노션에서도 지워져요.")
+            if isBundle {
+                Text("묶음 블록을 지워도 할 일과 묶음은 그대로 남아요.")
+            } else {
+                Text("할 일을 삭제하면 투두 탭과 노션에서도 지워져요.")
+            }
         }
+    }
+
+    @ViewBuilder
+    private var deleteOptionButtons: some View {
+        Button("블록만 삭제", role: .destructive) { onDelete() }
+        if entry.recurrenceId != nil {
+            Button("이 할 일만 삭제", role: .destructive) { onDeleteTodo(.single) }
+            Button("이후 반복 모두 삭제", role: .destructive) { onDeleteTodo(.allFuture) }
+        } else {
+            Button("할 일까지 삭제", role: .destructive) { onDeleteTodo(.single) }
+        }
+    }
+
+    // MARK: - 묶음 블록 할 일 목록 (체크·추가·빼기는 바로 저장 → 투두 탭·노션에도)
+
+    private static let bundleSectionMaxHeight: CGFloat = 260
+    private static let bundleRowHeight: CGFloat = 36
+
+    private func bundleChecklist(_ bundle: TodoBundleInfo) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text("할 일")
+                Spacer()
+                if let progress = bundle.progressText {
+                    Text(verbatim: progress)
+                        .font(.subheadline)
+                        .monospacedDigit()
+                        .foregroundStyle(Color(.secondaryLabel))
+                }
+            }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(bundle.todos) { todo in
+                        bundleTodoRow(todo, canRemove: true)
+                    }
+                    bundleAddToggle
+                    if showsBundleAdd {
+                        ForEach(bundleAddableTodos) { addableRow($0) }
+                        newBundleTodoRow
+                    }
+                }
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .frame(maxHeight: Self.bundleSectionMaxHeight)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// ○ 체크 · 이름 · ⊖ 빼기 (2개에서 빼면 묶음이 풀려 남은 할 일의 블록이 됨)
+    private func bundleTodoRow(_ todo: TodoBundleTodo, canRemove: Bool) -> some View {
+        HStack(spacing: 8) {
+            Button {
+                expandedTime = nil
+                onToggleBundleTodo(todo.id)
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: todo.isCompleted ? "checkmark.circle.fill" : "circle")
+                        .foregroundStyle(todo.isCompleted ? accent.opacity(0.55) : Color(.tertiaryLabel))
+                    Text(todo.title)
+                        .font(.subheadline)
+                        .foregroundStyle(todo.isCompleted ? Color(.secondaryLabel) : Color(.label))
+                        .strikethrough(todo.isCompleted, color: Color(.secondaryLabel))
+                        .lineLimit(1)
+                    Spacer(minLength: 0)
+                }
+                .frame(height: Self.bundleRowHeight)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .sensoryFeedback(.success, trigger: todo.isCompleted) { _, done in done }
+            .accessibilityValue(todo.isCompleted ? Text("완료됨") : Text(""))
+            if canRemove {
+                Button {
+                    onRemoveBundleTodo(todo.id)
+                } label: {
+                    Image(systemName: "minus.circle")
+                        .foregroundStyle(Color(.tertiaryLabel))
+                        .frame(width: 32, height: Self.bundleRowHeight)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("묶음에서 빼기"))
+            }
+        }
+    }
+
+    /// 「＋ 할 일 추가」 — 누르면 그날 할 일 목록과 새 할 일 칸이 펼쳐진다
+    private var bundleAddToggle: some View {
+        Button {
+            expandedTime = nil
+            if !showsBundleAdd { onRequestBundleAddables() }
+            withAnimation(.easeOut(duration: 0.18)) {
+                showsBundleAdd.toggle()
+            }
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "plus")
+                Text("할 일 추가")
+                Spacer(minLength: 0)
+                Image(systemName: showsBundleAdd ? "chevron.up" : "chevron.down")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Color(.tertiaryLabel))
+            }
+            .font(.subheadline)
+            .foregroundStyle(accent)
+            .frame(height: Self.bundleRowHeight)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func addableRow(_ todo: TodoBundleTodo) -> some View {
+        Button {
+            onAddBundleTodo(todo.id)
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "plus.circle")
+                    .foregroundStyle(accent)
+                Text(todo.title)
+                    .font(.subheadline)
+                    .foregroundStyle(todo.isCompleted ? Color(.secondaryLabel) : Color(.label))
+                    .strikethrough(todo.isCompleted, color: Color(.secondaryLabel))
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+            }
+            .padding(.leading, 8)
+            .frame(height: Self.bundleRowHeight)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// 새 할 일 만들어 바로 넣기
+    private var newBundleTodoRow: some View {
+        HStack(spacing: 8) {
+            TextField("새 할 일", text: $newBundleTodoTitle)
+                .font(.subheadline)
+                .submitLabel(.done)
+                .onSubmit(submitNewBundleTodo)
+            if !newBundleTodoTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                Button("추가", action: submitNewBundleTodo)
+                    .font(.subheadline)
+                    .buttonStyle(.borderless)
+                    .tint(accent)
+            }
+        }
+        .padding(.leading, 8)
+        .frame(height: Self.bundleRowHeight)
+    }
+
+    private func submitNewBundleTodo() {
+        let trimmed = newBundleTodoTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        newBundleTodoTitle = ""
+        onAddNewBundleTodo(trimmed)
     }
 
     // MARK: - 메모 (할 일 메모 = 투두 탭·노션과 같음)

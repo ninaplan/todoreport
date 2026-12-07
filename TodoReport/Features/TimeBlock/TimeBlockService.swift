@@ -8,9 +8,9 @@ final class TimeBlockService {
     static let shared = TimeBlockService()
     private init() {}
 
-    private var context: ModelContext { PersistenceController.shared.context }
+    var context: ModelContext { PersistenceController.shared.context }
 
-    private var currentPlannerId: String? { PlannerService.shared.selectedPlanner?.id }
+    var currentPlannerId: String? { PlannerService.shared.selectedPlanner?.id }
 
     // MARK: - 조회
 
@@ -20,18 +20,23 @@ final class TimeBlockService {
         let blocks = fetchBlocks(day: dayStart)
         guard !blocks.isEmpty else { return [] }
 
+        // 묶음 블록은 할 일 하나에 매이지 않아 아래 정리 규칙 대신 `bundleEntries`가 따로 정리한다
+        let bundleBlocks = blocks.filter(\.isBundle)
+        let todoBlocks = blocks.filter { !$0.isBundle }
+
         let todos = await TodoService.shared.fetchTodos(for: dayStart)
         let todoById = Dictionary(todos.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        removeBlocksOfDeletedTodos(blocks.filter { todoById[$0.todoId] == nil })
+        removeBlocksOfDeletedTodos(todoBlocks.filter { todoById[$0.todoId] == nil })
         // 노션 등에서 다른 날로 옮겨진 할 일의 블록도 숨김 → 5분 뒤 삭제 흐름에 태운다
-        let movedTodoIds = blocks.filter { todoById[$0.todoId] == nil }.map(\.todoId)
+        let movedTodoIds = todoBlocks.filter { todoById[$0.todoId] == nil }.map(\.todoId)
         if !movedTodoIds.isEmpty {
             reconcileMovedBlocks(todoIds: movedTodoIds)
         }
-        let reconciled = clearStaleBlockCompletion(blocks, todoById: todoById)
+        let reconciled = clearStaleBlockCompletion(todoBlocks, todoById: todoById)
 
         let categories = categoryInfoById()
-        return reconciled.compactMap { block in
+        let bundledEntries = bundleEntries(bundleBlocks, categories: categories)
+        let todoEntries: [TimeBlockEntry] = reconciled.compactMap { block in
             guard let todo = todoById[block.todoId] else { return nil }
             let category = todo.categoryId.flatMap { categories[$0] }
             return TimeBlockEntry(
@@ -46,6 +51,7 @@ final class TimeBlockService {
                 recurrenceId: todo.recurrenceId
             )
         }
+        return (todoEntries + bundledEntries).sorted { $0.block.startMinute < $1.block.startMinute }
     }
 
     /// 블록 고르기 창 목록. 이미 넣은 할 일도 포함한다 (여러 블록에 넣을 수 있음).
@@ -55,8 +61,10 @@ final class TimeBlockService {
         var startsByTodo: [String: [Int]] = [:]
         var minutesByTodo: [String: Int] = [:]
         for block in fetchBlocks(day: dayStart) {
-            startsByTodo[block.todoId, default: []].append(block.startMinute)
-            minutesByTodo[block.todoId, default: 0] += block.durationMinutes
+            for todoId in todoIds(placedIn: block) {
+                startsByTodo[todoId, default: []].append(block.startMinute)
+                minutesByTodo[todoId, default: 0] += block.durationMinutes
+            }
         }
         return todos.map { todo in
             TimeBlockTodoOption(
@@ -75,7 +83,7 @@ final class TimeBlockService {
     func fetchSuggestions(for day: Date) async -> [TimeBlockSuggestion] {
         let dayStart = Calendar.current.startOfDay(for: day)
         let todos = await TodoService.shared.fetchTodos(for: dayStart)
-        let placedTodoIds = Set(fetchBlocks(day: dayStart).map(\.todoId))
+        let placedTodoIds = Set(fetchBlocks(day: dayStart).flatMap { todoIds(placedIn: $0) })
 
         var result: [TimeBlockSuggestion] = todos.compactMap { todo in
             guard todo.recurrenceId != nil, !todo.isCompleted,
@@ -302,7 +310,7 @@ final class TimeBlockService {
 
     /// 완료를 푼 블록이 일찍 끝내 줄인 블록이면 원래 길이로. 비운 자리에 다른 블록이 들어와 겹치면 줄인 길이 그대로
     /// (그때는 원래 계획 값을 남겨 둔다). 저장은 부르는 쪽에서
-    private func restorePlannedEndIfPossible(_ item: TimeBlockItem) {
+    func restorePlannedEndIfPossible(_ item: TimeBlockItem) {
         guard !item.isCompleted, let planned = item.plannedEndMinute, planned > item.endMinute else { return }
         let others = fetchBlocks(day: item.day).filter { $0.id != item.id }
         guard !others.contains(where: { $0.overlaps(start: item.startMinute, end: planned) }) else { return }
@@ -314,6 +322,10 @@ final class TimeBlockService {
     /// 할 일 완료·취소는 투두 탭 체크와 같은 경로: 로컬 저장 → 알림 재예약 → SyncQueue(노션) → 위젯
     func toggleBlockCompletion(blockId: String) async throws {
         guard let item = fetchItem(id: blockId) else { return }
+        if item.isBundleBlock {
+            try await toggleBundleAll(item)
+            return
+        }
         let todoId = item.todoId
         let day = item.day
         let todoDescriptor = FetchDescriptor<TodoItem>(predicate: #Predicate { $0.id == todoId })
@@ -371,7 +383,7 @@ final class TimeBlockService {
     }
 
     /// 할 일 하나를 읽어 고친 뒤 `TodoService.updateTodo`로 저장. change가 false면 저장하지 않음
-    private func updateTodo(id: String, change: (inout Todo) -> Bool) async throws {
+    func updateTodo(id: String, change: (inout Todo) -> Bool) async throws {
         if PlannerService.shared.selectedPlanner?.isReadOnly == true {
             throw TimeBlockError.readOnlyPlanner
         }
@@ -425,7 +437,8 @@ final class TimeBlockService {
             .filter { plannerId == nil || $0.plannerId == plannerId || $0.plannerId == nil }
         guard !blocks.isEmpty else { return .empty }
 
-        let todoIds = Array(Set(blocks.map(\.todoId)))
+        let bundleById = TodoBundleService.shared.categoryIds(ids: blocks.compactMap(\.bundleId))
+        let todoIds = Array(Set(blocks.map(\.todoId) + bundleById.values.flatMap { $0.todoIds }))
         let todoDescriptor = FetchDescriptor<TodoItem>(predicate: #Predicate { todoIds.contains($0.id) })
         let todoById = Dictionary(
             ((try? context.fetch(todoDescriptor)) ?? []).map { ($0.id, $0) },
@@ -445,12 +458,24 @@ final class TimeBlockService {
         }
 
         for block in blocks {
-            guard let todo = todoById[block.todoId] else { continue }
+            // 묶음 블록은 블록 하나로 세고, 카테고리는 묶음 카테고리
+            let categoryId: String?
+            let isTodoDone: Bool
+            if let bundleId = block.bundleId {
+                guard let bundle = bundleById[bundleId] else { continue }
+                categoryId = bundle.categoryId
+                let bundleTodos = bundle.todoIds.compactMap { todoById[$0] }
+                isTodoDone = !bundleTodos.isEmpty && bundleTodos.allSatisfy(\.isCompleted)
+            } else {
+                guard let todo = todoById[block.todoId] else { continue }
+                categoryId = todo.categoryId
+                isTodoDone = todo.isCompleted
+            }
             let minutes = max(block.endMinute - block.startMinute, 0)
-            let key = todo.categoryId.flatMap { categoryById[$0] != nil ? $0 : nil } ?? TimeBlockUsageSummary.uncategorizedKey
+            let key = categoryId.flatMap { categoryById[$0] != nil ? $0 : nil } ?? TimeBlockUsageSummary.uncategorizedKey
             plannedByCategory[key, default: 0] += minutes
             let bucketIndex = ranges.firstIndex(where: { $0.contains(block.day) })
-            let isDone = todo.isCompleted || block.isCompleted
+            let isDone = isTodoDone || block.isCompleted
             if let bucketIndex {
                 bucketPlanned[bucketIndex][key, default: 0] += minutes
                 placed.append(.init(
@@ -513,9 +538,9 @@ final class TimeBlockService {
         )
     }
 
-    // MARK: - Private
+    // MARK: - 내부 도우미 (묶음 블록 확장 `TimeBlockService+Bundle`에서도 씀)
 
-    private func fetchBlocks(day dayStart: Date) -> [TimeBlock] {
+    func fetchBlocks(day dayStart: Date) -> [TimeBlock] {
         let plannerId = currentPlannerId
         let descriptor = FetchDescriptor<TimeBlockItem>(
             predicate: #Predicate { $0.day == dayStart },
@@ -527,13 +552,13 @@ final class TimeBlockService {
             .map { TimeBlock(item: $0) }
     }
 
-    private func fetchItem(id: String) -> TimeBlockItem? {
+    func fetchItem(id: String) -> TimeBlockItem? {
         let descriptor = FetchDescriptor<TimeBlockItem>(predicate: #Predicate { $0.id == id })
         return try? context.fetch(descriptor).first
     }
 
     /// 겹침 금지·범위 검사
-    private func validate(day dayStart: Date, startMinute: Int, endMinute: Int, excludingId: String?) throws {
+    func validate(day dayStart: Date, startMinute: Int, endMinute: Int, excludingId: String?) throws {
         // 끝은 다음 날 새벽까지 허용 (일과 시간이 자정을 넘는 경우). 블록 길이는 24시간 이하
         guard startMinute >= 0,
               endMinute <= TimeBlockDayRange.latestEndMinute,
@@ -597,7 +622,7 @@ final class TimeBlockService {
         }
     }
 
-    private func categoryInfoById() -> [String: (colorHex: String, icon: String)] {
+    func categoryInfoById() -> [String: (colorHex: String, icon: String)] {
         let plannerId = currentPlannerId
         let items = (try? context.fetch(FetchDescriptor<CategoryItem>())) ?? []
         var map: [String: (colorHex: String, icon: String)] = [:]
@@ -607,7 +632,7 @@ final class TimeBlockService {
         return map
     }
 
-    private func fetchTodo(id: String) -> Todo? {
+    func fetchTodo(id: String) -> Todo? {
         let descriptor = FetchDescriptor<TodoItem>(predicate: #Predicate { $0.id == id })
         return (try? context.fetch(descriptor).first)?.toTodo()
     }
@@ -686,6 +711,7 @@ final class TimeBlockService {
 
     /// 블록의 할 일이 아직 그 블록 날짜에 있는지 (= 화면에 보이는 블록)
     private func isTodoOnBlockDay(_ block: TimeBlock) -> Bool {
+        if block.isBundle { return true }
         guard let date = fetchTodo(id: block.todoId)?.date else { return false }
         return Calendar.current.isDate(date, inSameDayAs: block.day)
     }
@@ -714,6 +740,10 @@ final class TimeBlockService {
             predicate: #Predicate { todoIds.contains($0.todoId) && $0.day >= today }
         )
         ((try? context.fetch(descriptor)) ?? []).forEach { syncAlarm(for: $0) }
+        // 묶음에 든 할 일이면 그 묶음 블록도
+        for bundleId in TodoBundleService.shared.bundleIds(containingAny: todoIds) {
+            syncAlarms(ofBundle: bundleId, from: today)
+        }
     }
 
     /// 오늘 이후 모든 블록 알림을 다시 맞춘다 (앱 켤 때·다시 앞으로 올 때 — 노션에서 바뀐 할 일 등 놓친 것 정리)
@@ -723,11 +753,15 @@ final class TimeBlockService {
         ((try? context.fetch(descriptor)) ?? []).forEach { syncAlarm(for: $0) }
     }
 
-    private func syncAlarm(for item: TimeBlockItem) {
+    func syncAlarm(for item: TimeBlockItem) {
+        if item.isBundleBlock {
+            syncBundleAlarm(for: item)
+            return
+        }
         TimeBlockNotificationManager.shared.sync(block: TimeBlock(item: item), todo: fetchTodo(id: item.todoId))
     }
 
-    private func saveContext() throws {
+    func saveContext() throws {
         do {
             try context.save()
         } catch {
@@ -736,7 +770,7 @@ final class TimeBlockService {
         }
     }
 
-    private func refreshWidgetIfToday(_ date: Date?) async {
+    func refreshWidgetIfToday(_ date: Date?) async {
         guard let date, Calendar.current.isDateInToday(date) else { return }
         await WidgetDataProvider.shared.refreshTodayFromStore()
     }

@@ -40,6 +40,10 @@ final class TimeBlockViewModel {
     // 빈 칸 → 할 일 고르기 시트
     private(set) var pickerRequest: TimeBlockSlotRequest?
     private(set) var todoOptions: [TimeBlockTodoOption] = []
+    /// 고르기 창 맨 위에 보여 줄 그날 묶음들 (투두 탭 묶음 포함)
+    private(set) var bundleOptions: [TodoBundleInfo] = []
+    /// 묶음 편집 팝업 「＋ 할 일 추가」 목록 (그날 할 일 중 묶음에 없는 것)
+    private(set) var bundleAddableTodos: [TodoBundleTodo] = []
 
     // 블록 탭 → 시간 편집 시트
     private(set) var editingEntry: TimeBlockEntry?
@@ -196,6 +200,16 @@ final class TimeBlockViewModel {
         entries = loaded
         suggestions = loadedSuggestions
         entriesDay = day
+        // 묶음 블록 팝업에서 할 일을 체크하면 팝업의 목록도 새 값으로 (팝업은 같은 id라 입력 중인 이름은 그대로)
+        if let editing = editingEntry {
+            // 묶음이 풀려 일반 블록이 됐으면 팝업을 닫는다 (팝업 칸이 묶음 기준이라)
+            if let fresh = loaded.first(where: { $0.id == editing.id }),
+               (fresh.bundle == nil) == (editing.bundle == nil) {
+                if fresh != editing { editingEntry = fresh }
+            } else {
+                editingEntry = nil
+            }
+        }
     }
 
     /// 앱 시작 직후엔 `isPro`가 아직 false일 수 있어 1회 확인 (Pro 사용자가 잠금 화면을 잠깐 보는 것 방지)
@@ -309,7 +323,9 @@ final class TimeBlockViewModel {
     /// 제안 블록끼리 겹치면 앞의 것(시각 → 이름 순, `suggestions`가 이미 이 순서)만. 나머지는 고르기 창에서 넣는다
     var visibleSuggestions: [TimeBlockSuggestion] {
         guard showsSuggestions else { return [] }
-        let placedTodoIds = Set(entries.map(\.block.todoId))
+        let placedTodoIds = Set(entries.flatMap { entry in
+            entry.bundle.map { $0.todos.map(\.id) } ?? [entry.block.todoId]
+        })
         var shown: [TimeBlockSuggestion] = []
         for suggestion in suggestions {
             let start = suggestion.startMinute
@@ -363,12 +379,14 @@ final class TimeBlockViewModel {
         guard let range = freeRange(startingNear: minute) else { return }
         pickerRequest = TimeBlockSlotRequest(day: selectedDate, startMinute: range.start, endMinute: range.end)
         todoOptions = []
+        bundleOptions = service.fetchBundleOptions(for: selectedDate)
         Task { todoOptions = await service.fetchTodoOptions(for: selectedDate) }
     }
 
     func dismissPicker() {
         pickerRequest = nil
         todoOptions = []
+        bundleOptions = []
     }
 
     func placeTodo(_ option: TimeBlockTodoOption) {
@@ -376,6 +394,40 @@ final class TimeBlockViewModel {
         do {
             try service.createBlock(
                 todoId: option.id,
+                day: request.day,
+                startMinute: request.startMinute,
+                endMinute: request.endMinute
+            )
+            dismissPicker()
+            Task { await reload() }
+        } catch {
+            presentError(error)
+        }
+    }
+
+    /// 고르기 창 「묶음 블록 만들기」 → 고른 할 일들로 묶음을 만들어(투두 탭에도 생김) 블록에
+    func createBundleInSlot(todoIds: [String]) {
+        guard let request = pickerRequest else { return }
+        do {
+            try service.createBundleBlock(
+                todoIds: todoIds,
+                day: request.day,
+                startMinute: request.startMinute,
+                endMinute: request.endMinute
+            )
+            dismissPicker()
+            Task { await reload() }
+        } catch {
+            presentError(error)
+        }
+    }
+
+    /// 고르기 창 맨 위 묶음 → 그 묶음을 블록에
+    func placeBundle(_ bundle: TodoBundleInfo) {
+        guard let request = pickerRequest else { return }
+        do {
+            try service.placeBundle(
+                bundleId: bundle.id,
                 day: request.day,
                 startMinute: request.startMinute,
                 endMinute: request.endMinute
@@ -564,7 +616,9 @@ final class TimeBlockViewModel {
             categoryColorHex: old.categoryColorHex,
             categoryIcon: old.categoryIcon,
             categoryId: old.categoryId,
-            memo: old.memo
+            memo: old.memo,
+            recurrenceId: old.recurrenceId,
+            bundle: old.bundle
         )
     }
 
@@ -628,6 +682,61 @@ final class TimeBlockViewModel {
         }
     }
 
+    /// 묶음 블록 안 할 일 하나 체크 (카드·편집 팝업)
+    func toggleBundleTodo(_ entry: TimeBlockEntry, todoId: String) {
+        Task {
+            do {
+                try await service.toggleBundleTodo(blockId: entry.id, todoId: todoId)
+            } catch {
+                presentError(error)
+            }
+            await reload()
+        }
+    }
+
+    // MARK: - 묶음 블록 할 일 추가·빼기 (편집 팝업, 묶음 자체가 바뀜 → 투두 탭에도)
+
+    func loadBundleAddableTodos() {
+        guard let entry = editingEntry, entry.bundle != nil else { return }
+        Task { bundleAddableTodos = await service.fetchAddableTodos(blockId: entry.id) }
+    }
+
+    func addTodoToEditingBundle(todoId: String) {
+        guard let entry = editingEntry else { return }
+        do {
+            try service.addTodoToBundle(blockId: entry.id, todoId: todoId)
+        } catch {
+            presentError(error)
+        }
+        bundleAddableTodos.removeAll { $0.id == todoId }
+        Task { await reload() }
+    }
+
+    func addNewTodoToEditingBundle(title: String) {
+        guard let entry = editingEntry else { return }
+        Task {
+            do {
+                try await service.addNewTodoToBundle(blockId: entry.id, title: title)
+            } catch {
+                presentError(error)
+            }
+            await reload()
+        }
+    }
+
+    func removeTodoFromEditingBundle(todoId: String) {
+        guard let entry = editingEntry else { return }
+        do {
+            try service.removeTodoFromBundle(blockId: entry.id, todoId: todoId)
+        } catch {
+            presentError(error)
+        }
+        Task {
+            await reload()
+            bundleAddableTodos = await service.fetchAddableTodos(blockId: entry.id)
+        }
+    }
+
     // MARK: - 편집 시트
 
     func openEditor(_ entry: TimeBlockEntry, focusesMemo: Bool = false) {
@@ -649,6 +758,7 @@ final class TimeBlockViewModel {
 
     func dismissEditor() {
         editingEntry = nil
+        bundleAddableTodos = []
     }
 
     func saveEdit(_ result: TimeBlockEditResult) {
@@ -662,6 +772,16 @@ final class TimeBlockViewModel {
             dismissEditor()
         } catch {
             presentError(error)
+            return
+        }
+        if entry.bundle != nil {
+            // 묶음은 이름·카테고리가 묶음 것 (할 일은 그대로)
+            do {
+                try service.updateBundleDetails(blockId: entry.id, title: result.title, categoryId: result.categoryId)
+            } catch {
+                presentError(error)
+            }
+            Task { await reload() }
             return
         }
         let oldMemo = (entry.memo ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
@@ -805,6 +925,13 @@ final class TimeBlockViewModel {
     }
 
     private func presentError(_ error: Error) {
+        if let bundleError = error as? TodoBundleError {
+            errorMessage = bundleError == .readOnlyPlanner
+                ? String(localized: "읽기 전용 플래너에는 할 일을 추가할 수 없어요.")
+                : String(localized: "저장하지 못했어요. 다시 시도해 주세요.")
+            showErrorAlert = true
+            return
+        }
         switch error as? TimeBlockError {
         case .overlap?:
             errorMessage = String(localized: "다른 블록과 시간이 겹쳐요.")

@@ -63,6 +63,34 @@ final class TimeBlockNotificationManager {
         }
     }
 
+    /// 묶음 블록 알림. 제목은 묶음 이름, 묶은 할 일을 모두 끝냈으면(`isDone`) 없음
+    func syncBundle(block: TimeBlock, title: String, isDone: Bool) {
+        let startId = Self.identifier(for: block.id)
+        let endId = Self.endIdentifier(for: block.id)
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [startId, endId])
+        guard !isDone, !block.isCompleted else { return }
+        let startDate = TimeBlockLayout.date(day: block.day, minute: block.startMinute)
+        let endDate = TimeBlockLayout.date(day: block.day, minute: block.endMinute)
+        let startText = startDate.formatted(date: .omitted, time: .shortened)
+        let endText = endDate.formatted(date: .omitted, time: .shortened)
+        if block.alarmEnabled, startDate > .now {
+            add(
+                identifier: startId,
+                title: title,
+                body: String(localized: "\(startText) – \(endText) 블록을 시작할 시간이에요."),
+                fireDate: startDate
+            )
+        }
+        if block.endAlarmEnabled, endDate > .now {
+            add(
+                identifier: endId,
+                title: title,
+                body: String(localized: "\(startText) – \(endText) 블록이 끝날 시간이에요."),
+                fireDate: endDate
+            )
+        }
+    }
+
     /// 블록 알림(시작·종료)만 전부 취소. 계정 삭제용 — 할 일·리포트 알림은 건드리지 않는다
     func cancelAll() {
         let prefix = Self.identifierPrefix

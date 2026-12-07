@@ -17,6 +17,10 @@ struct TimeBlock: Identifiable, Equatable {
 
     var durationMinutes: Int { endMinute - startMinute }
 
+    /// 할 일 묶음을 넣은 블록이면 묶음 id (`TodoBundleItem`)
+    var bundleId: String? { TimeBlockBundle.bundleId(fromTodoId: todoId) }
+    var isBundle: Bool { bundleId != nil }
+
     /// 다른 블록과 시간이 겹치는지 (끝과 시작이 맞닿는 것은 겹침 아님)
     func overlaps(start: Int, end: Int) -> Bool {
         start < endMinute && end > startMinute

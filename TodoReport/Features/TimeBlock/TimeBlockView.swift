@@ -82,6 +82,12 @@ struct TimeBlockView: View {
                     onSave: { viewModel.saveEdit($0) },
                     onDelete: { viewModel.deleteEditingBlock() },
                     onDeleteTodo: { viewModel.deleteEditingTodo($0) },
+                    onToggleBundleTodo: { viewModel.toggleBundleTodo(entry, todoId: $0) },
+                    bundleAddableTodos: viewModel.bundleAddableTodos,
+                    onRequestBundleAddables: { viewModel.loadBundleAddableTodos() },
+                    onAddBundleTodo: { viewModel.addTodoToEditingBundle(todoId: $0) },
+                    onAddNewBundleTodo: { viewModel.addNewTodoToEditingBundle(title: $0) },
+                    onRemoveBundleTodo: { viewModel.removeTodoFromEditingBundle(todoId: $0) },
                     onClose: { viewModel.dismissEditor() }
                 )
                 .id(entry.id)
@@ -92,6 +98,9 @@ struct TimeBlockView: View {
                     options: viewModel.todoOptions,
                     onPick: { viewModel.placeTodo($0) },
                     onCreate: { viewModel.createTodoInSlot(title: $0) },
+                    bundles: viewModel.bundleOptions,
+                    onPickBundle: { viewModel.placeBundle($0) },
+                    onCreateBundle: { viewModel.createBundleInSlot(todoIds: $0) },
                     onClose: { viewModel.dismissPicker() }
                 )
                 .transition(.opacity.combined(with: .scale(scale: 0.96)))

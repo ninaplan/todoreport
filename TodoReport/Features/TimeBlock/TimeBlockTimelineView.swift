@@ -155,7 +155,8 @@ struct TimeBlockTimelineView: View {
                 onMoveChanged: { viewModel.updateMove(translationHeight: $0) },
                 onMoveEnded: { viewModel.endMove() },
                 pointsPerMinute: scale,
-                onOpenMemo: { viewModel.openEditor(entry, focusesMemo: true) }
+                onOpenMemo: { viewModel.openEditor(entry, focusesMemo: true) },
+                onToggleBundleTodo: { viewModel.toggleBundleTodo(entry, todoId: $0) }
             )
             .padding(.leading, blockLeading)
             .padding(.trailing, TimeBlockLayout.blockTrailingPadding)

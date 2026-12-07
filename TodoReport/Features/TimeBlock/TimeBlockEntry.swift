@@ -15,6 +15,8 @@ struct TimeBlockEntry: Identifiable, Equatable {
     var memo: String? = nil
     /// 반복 할 일이면 시리즈 id (삭제할 때 「이후 모두」를 물을지)
     var recurrenceId: String? = nil
+    /// 묶음 블록이면 묶은 할 일들. 이때 title·categoryId는 묶음 것, memo·recurrenceId는 nil
+    var bundle: TodoBundleInfo? = nil
 
     var id: String { block.id }
 

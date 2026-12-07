@@ -1,0 +1,305 @@
+import Foundation
+import SwiftData
+
+/// 할 일 묶음 창구 (투두 탭·타임블록 공통).
+/// - 묶음은 기기 전용(`TodoBundleItem`). 할 일 완료·생성은 `TodoService` 공개 API만 → 노션·알림·위젯 경로가 투두 탭과 같다
+/// - 그날을 떠난(다른 날·수집함으로 옮긴, 지운) 할 일은 읽을 때 묶음에서 빼고, 하나만 남으면 묶음을 푼다
+///   (묶음은 늘 2개 이상. 풀리면 `TodoBundleNotice` → 타임블록 묶음 블록은 남은 할 일의 블록이 됨)
+final class TodoBundleService {
+    static let shared = TodoBundleService()
+    private init() {}
+
+    private var context: ModelContext { PersistenceController.shared.context }
+    private var store: TodoBundleStore { TodoBundleStore.shared }
+    private var currentPlannerId: String? { PlannerService.shared.selectedPlanner?.id }
+
+    // MARK: - 조회
+
+    /// 묶음 하나 (정리 후). 없거나 비었으면 nil
+    func info(id: String) -> TodoBundleInfo? {
+        guard let item = store.fetch(id: id) else { return nil }
+        let todos = cleanedTodos(item)
+        saveQuietly()
+        guard !todos.isEmpty else { return nil }
+        return makeInfo(item, todos: todos)
+    }
+
+    /// 그날 묶음들 (정리 후, 만든 순서)
+    func infos(day: Date) -> [TodoBundleInfo] {
+        let dayStart = Calendar.current.startOfDay(for: day)
+        let items = store.fetch(day: dayStart, plannerId: currentPlannerId)
+        let result: [TodoBundleInfo] = items.compactMap { item in
+            let todos = cleanedTodos(item)
+            return todos.isEmpty ? nil : makeInfo(item, todos: todos)
+        }
+        saveQuietly()
+        return result
+    }
+
+    /// 이 할 일들 중 하나라도 든 묶음 id
+    func bundleIds(containingAny todoIds: [String]) -> [String] {
+        store.bundleIds(containingAny: todoIds)
+    }
+
+    /// 묶음 카테고리 (리포트 집계용, 정리 없이 읽기만)
+    func categoryIds(ids: [String]) -> [String: (categoryId: String?, todoIds: [String])] {
+        store.fetch(ids: ids).mapValues { ($0.categoryId, $0.todoIds) }
+    }
+
+    // MARK: - 만들기·고치기
+
+    /// 고른 할 일들로 묶음을 만든다. 이름이 비었거나 기본 이름과 같으면 기본 이름.
+    /// 카테고리는 가장 많은 카테고리 (같으면 먼저 고른 할 일 것, 모두 미분류면 미분류)
+    /// - Returns: 묶음 id (할 일이 2개 미만이면 nil)
+    @discardableResult
+    func create(todoIds: [String], title: String, day: Date) throws -> String? {
+        try checkWritable()
+        let dayStart = Calendar.current.startOfDay(for: day)
+        let todos = todoIds.compactMap { fetchTodo(id: $0) }.filter { isOnDay($0, dayStart) }
+        guard todos.count >= TodoBundle.minimumTodoCount else { return nil }
+        // 한 할 일은 한 묶음에만 → 다른 묶음에서 옮겨 온다
+        detach(todoIds: todos.map(\.id), day: dayStart, except: nil)
+        let item = TodoBundleItem(
+            plannerId: currentPlannerId,
+            day: dayStart,
+            customTitle: customTitle(from: title, todos: todos),
+            categoryId: mostCommonCategoryId(todos),
+            todoIds: todos.map(\.id)
+        )
+        // 처음 자리는 묶은 할 일 중 가장 앞 자리
+        item.sortOrder = todos.map(\.listSortKey).min()
+        store.insert(item)
+        try save()
+        return item.id
+    }
+
+    /// 이름·카테고리 고치기 (할 일은 그대로)
+    func update(id: String, title: String, categoryId: String?) throws {
+        guard let item = store.fetch(id: id) else { return }
+        let todos = cleanedTodos(item)
+        let newTitle = customTitle(from: title, todos: todos)
+        guard newTitle != item.customTitle || categoryId != item.categoryId else { return }
+        item.customTitle = newTitle
+        item.categoryId = categoryId
+        try save()
+    }
+
+    /// 그날 할 일을 묶음 끝에 넣는다 (이미 있으면 그대로). 다른 묶음에 있던 할 일은 옮겨 온다
+    func add(todoId: String, to id: String) throws {
+        try add(todoIds: [todoId], to: id)
+    }
+
+    func add(todoIds: [String], to id: String) throws {
+        try checkWritable()
+        guard let item = store.fetch(id: id) else { return }
+        let newIds = todoIds.filter { todoId in
+            !item.todoIds.contains(todoId) && (fetchTodo(id: todoId).map { isOnDay($0, item.day) } ?? false)
+        }
+        guard !newIds.isEmpty else { return }
+        detach(todoIds: newIds, day: item.day, except: id)
+        item.todoIds.append(contentsOf: newIds)
+        try save()
+    }
+
+    /// 새 할 일을 그날에 만들고 묶음에 넣는다 (할 일 생성은 투두 탭과 같은 `TodoService.saveTodo`)
+    func addNewTodo(title: String, to id: String) async throws {
+        let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        try checkWritable()
+        guard let item = store.fetch(id: id) else { return }
+        let todo = Todo(
+            title: trimmed,
+            date: item.day,
+            plannerId: item.plannerId ?? currentPlannerId,
+            localModifiedAt: .now
+        )
+        try await TodoService.shared.saveTodo(todo)
+        try add(todoId: todo.id, to: id)
+    }
+
+    /// 투두 탭 고정
+    func setPinned(id: String, pinned: Bool) throws {
+        try checkWritable()
+        guard let item = store.fetch(id: id), item.isPinned != pinned else { return }
+        item.isPinned = pinned
+        try save()
+    }
+
+    /// 투두 탭 목록 자리 (순서 바꾸기)
+    func setSortOrder(id: String, order: Double) throws {
+        try checkWritable()
+        guard let item = store.fetch(id: id) else { return }
+        item.sortOrder = order
+        try save()
+    }
+
+    /// 묶음 안 순서 바꾸기. `visibleOrder`는 화면에 보이던 할 일의 새 순서 —
+    /// 안 보이던 할 일(필터·완료 숨김)은 원래 자리 순서대로 그 뒤에 둔다
+    func reorderTodos(id: String, visibleOrder: [String]) throws {
+        try checkWritable()
+        guard let item = store.fetch(id: id) else { return }
+        let visible = visibleOrder.filter { item.todoIds.contains($0) }
+        let hidden = item.todoIds.filter { !visible.contains($0) }
+        let newIds = visible + hidden
+        guard newIds != item.todoIds else { return }
+        item.todoIds = newIds
+        try save()
+    }
+
+    /// 묶음에서 빼기 (할 일은 그대로). 하나만 남으면 묶음이 풀린다
+    func remove(todoId: String, from id: String) throws {
+        guard let item = store.fetch(id: id) else { return }
+        item.todoIds.removeAll { $0 == todoId }
+        if item.todoIds.count < TodoBundle.minimumTodoCount {
+            dissolve(item, remainingTodoId: item.todoIds.first)
+        }
+        try save()
+    }
+
+    /// 묶음 풀기 (할 일은 그대로, 이 묶음을 넣은 블록은 지워짐)
+    func delete(id: String) throws {
+        guard let item = store.fetch(id: id) else { return }
+        dissolve(item, remainingTodoId: nil)
+        try save()
+    }
+
+    // MARK: - 완료 (투두 탭 체크와 같은 경로)
+
+    func toggleTodo(id todoId: String) async throws {
+        try checkWritable()
+        guard var todo = fetchTodo(id: todoId) else { return }
+        todo.isCompleted.toggle()
+        todo.completedAt = todo.isCompleted ? .now : nil
+        todo.markLocallyModified()
+        try await TodoService.shared.updateTodo(todo)
+    }
+
+    /// 묶음 전체: 하나라도 남았으면 모두 완료, 모두 완료였으면 모두 취소.
+    /// - Returns: 바꾼 뒤 모두 완료인지
+    @discardableResult
+    func toggleAll(id: String) async throws -> Bool {
+        try checkWritable()
+        guard let item = store.fetch(id: id) else { return false }
+        let todos = cleanedTodos(item)
+        saveQuietly()
+        guard !todos.isEmpty else { return false }
+        let target = !todos.allSatisfy(\.isCompleted)
+        for var todo in todos where todo.isCompleted != target {
+            todo.isCompleted = target
+            todo.completedAt = target ? .now : nil
+            todo.markLocallyModified()
+            try await TodoService.shared.updateTodo(todo)
+        }
+        return target
+    }
+
+    // MARK: - Private
+
+    /// 그날 다른 묶음에서 이 할 일들을 뺀다 (비면 그 묶음은 지움). 저장은 부르는 쪽에서
+    private func detach(todoIds: [String], day: Date, except: String?) {
+        let ids = Set(todoIds)
+        for item in store.fetch(day: day, plannerId: currentPlannerId) where item.id != except {
+            guard !ids.isDisjoint(with: item.todoIds) else { continue }
+            item.todoIds.removeAll { ids.contains($0) }
+            if item.todoIds.count < TodoBundle.minimumTodoCount {
+                dissolve(item, remainingTodoId: item.todoIds.first)
+            }
+        }
+    }
+
+    /// 그날에 아직 있는 할 일만 남긴다 (묶은 순서). 바뀌면 칸을 고치고, 하나 이하면 묶음을 풀고 빈 목록. 저장은 부르는 쪽에서
+    private func cleanedTodos(_ item: TodoBundleItem) -> [Todo] {
+        let todos = item.todoIds.compactMap { fetchTodo(id: $0) }.filter { isOnDay($0, item.day) }
+        guard todos.count >= TodoBundle.minimumTodoCount else {
+            dissolve(item, remainingTodoId: todos.first?.id)
+            return []
+        }
+        let ids = todos.map(\.id)
+        if ids != item.todoIds {
+            item.todoIds = ids
+        }
+        return todos
+    }
+
+    /// 묶음 기록을 지우고 알린다 (타임블록이 바로 블록을 정리). 저장은 부르는 쪽에서
+    private func dissolve(_ item: TodoBundleItem, remainingTodoId: String?) {
+        let id = item.id
+        store.delete(item)
+        TodoBundleNotice.postDissolved(bundleId: id, remainingTodoId: remainingTodoId)
+    }
+
+    private func makeInfo(_ item: TodoBundleItem, todos: [Todo]) -> TodoBundleInfo {
+        TodoBundleInfo(
+            id: item.id,
+            customTitle: item.customTitle,
+            categoryId: item.categoryId,
+            todos: todos.map { TodoBundleTodo(id: $0.id, title: $0.title, isCompleted: $0.isCompleted) },
+            isPinned: item.isPinned,
+            sortOrder: item.sortOrder
+        )
+    }
+
+    private func isOnDay(_ todo: Todo, _ day: Date) -> Bool {
+        guard let date = todo.date else { return false }
+        return Calendar.current.isDate(date, inSameDayAs: day)
+    }
+
+    /// 빈 이름·기본 이름과 같은 이름은 nil (= 기본 이름을 계속 따라감)
+    private func customTitle(from title: String, todos: [Todo]) -> String? {
+        let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        return trimmed == TodoBundle.defaultTitle(todoTitles: todos.map(\.title)) ? nil : trimmed
+    }
+
+    /// 가장 많은 카테고리. 같으면 먼저 나온 것. 미분류는 세지 않는다
+    private func mostCommonCategoryId(_ todos: [Todo]) -> String? {
+        var counts: [String: Int] = [:]
+        var order: [String] = []
+        for todo in todos {
+            guard let id = todo.categoryId else { continue }
+            if counts[id] == nil { order.append(id) }
+            counts[id, default: 0] += 1
+        }
+        var best: String?
+        var bestCount = 0
+        for id in order {
+            let count = counts[id] ?? 0
+            if count > bestCount {
+                best = id
+                bestCount = count
+            }
+        }
+        return best
+    }
+
+    private func fetchTodo(id: String) -> Todo? {
+        let descriptor = FetchDescriptor<TodoItem>(predicate: #Predicate { $0.id == id })
+        return (try? context.fetch(descriptor).first)?.toTodo()
+    }
+
+    private func checkWritable() throws {
+        if PlannerService.shared.selectedPlanner?.isReadOnly == true {
+            throw TodoBundleError.readOnlyPlanner
+        }
+    }
+
+    private func save() throws {
+        do {
+            try context.save()
+        } catch {
+            context.rollback()
+            throw TodoBundleError.saveFailed
+        }
+    }
+
+    private func saveQuietly() {
+        guard context.hasChanges else { return }
+        try? context.save()
+    }
+}
+
+enum TodoBundleError: Error, Equatable {
+    /// 읽기 전용(구독 만료) 플래너
+    case readOnlyPlanner
+    case saveFailed
+}

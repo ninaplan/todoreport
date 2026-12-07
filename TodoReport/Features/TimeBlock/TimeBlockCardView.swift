@@ -5,6 +5,7 @@ import SwiftUI
 /// - 평소: 흰 카드(카테고리 색상 보기 켜면 연한 카테고리 색) + 완료 체크 원 + 오른쪽 시작 시각
 /// - 진행 중: 진한 카테고리 색(없거나 색상 보기 끄면 포인트 컬러) 그라데이션 + 「진행 중 · N분 남음」
 /// - 완료 = 연한 글자 + 줄긋기, 지남·미완료 = 연한 글자
+/// - 묶음 블록: 제목 옆 「2/5」, 높이가 넉넉하면 메모 자리에 할 일 체크 목록 (들어가는 만큼, 나머지는 「외 N개」)
 struct TimeBlockCardView: View {
     let entry: TimeBlockEntry
     let status: TimeBlockStatus
@@ -29,6 +30,8 @@ struct TimeBlockCardView: View {
     var pointsPerMinute: CGFloat = TimeBlockLayout.pointsPerMinute
     /// 메모·「+ 메모 추가」 탭 → 팝업을 메모 칸에 커서를 둔 채로 연다
     var onOpenMemo: () -> Void = {}
+    /// 묶음 블록 안 할 일 체크 (할 일 id)
+    var onToggleBundleTodo: (String) -> Void = { _ in }
 
     @State private var completeFeedbackTrigger = 0
     @State private var moveFeedbackTrigger = 0
@@ -148,7 +151,13 @@ struct TimeBlockCardView: View {
     /// 1. 제목 + 길이 줄 + 메모(3 → 2 → 1줄)  2. 제목 + 길이 줄  3. 제목(보통)  4. 제목(작은 모양)  5. 제목(아주 작은 모양)  6. 색만
     private var card: some View {
         ViewThatFits(in: .vertical) {
-            if memoText != nil {
+            if let bundle = entry.bundle {
+                // 할 일이 모두 들어가면 전부, 아니면 앞에서부터 3 → 2 → 1줄 + 「외 N개」
+                bundleListLayout(bundle, maxRows: bundle.todos.count)
+                if bundle.todos.count > 3 { bundleListLayout(bundle, maxRows: 3) }
+                if bundle.todos.count > 2 { bundleListLayout(bundle, maxRows: 2) }
+                if bundle.todos.count > 1 { bundleListLayout(bundle, maxRows: 1) }
+            } else if memoText != nil {
                 memoLayout(lineLimit: 3)
                 memoLayout(lineLimit: 2)
                 memoLayout(lineLimit: 1)
@@ -245,6 +254,56 @@ struct TimeBlockCardView: View {
         .preference(key: TimeBlockCardMemoShownKey.self, value: true)
     }
 
+    /// 묶음 블록: 제목 + 길이 줄 + 할 일 체크 목록 (앞에서부터 maxRows줄, 나머지는 「외 N개」)
+    private func bundleListLayout(_ bundle: TodoBundleInfo, maxRows: Int) -> some View {
+        let shown = Array(bundle.todos.prefix(maxRows))
+        let hiddenCount = bundle.todos.count - shown.count
+        return VStack(alignment: .leading, spacing: 4) {
+            headerRow(size: .normal)
+            VStack(alignment: .leading, spacing: 6) {
+                durationRow
+                VStack(alignment: .leading, spacing: 2) {
+                    ForEach(shown) { bundleTodoRow($0) }
+                    if hiddenCount > 0 {
+                        Text("외 \(hiddenCount)개")
+                            .font(.caption)
+                            .foregroundStyle(secondaryForeground)
+                    }
+                }
+            }
+            .padding(.leading, Self.detailLeadingInset)
+        }
+        .padding(.horizontal, 10)
+        .padding(.top, Self.memoTopPadding)
+        .padding(.bottom, 8)
+        // 메모와 같이 위쪽 정렬
+        .preference(key: TimeBlockCardMemoShownKey.self, value: true)
+    }
+
+    /// 묶음 안 할 일 한 줄. 원·글자를 누르면 그 할 일만 완료/취소 (블록 탭과 따로)
+    private func bundleTodoRow(_ todo: TodoBundleTodo) -> some View {
+        let tint: Color = isCurrent ? foreground : (categoryColor ?? AppTheme.shared.accent)
+        return Button {
+            guard isInteractive else { return }
+            completeFeedbackTrigger += 1
+            onToggleBundleTodo(todo.id)
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: todo.isCompleted ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 13, weight: .regular))
+                    .foregroundStyle(todo.isCompleted ? tint.opacity(0.55) : (isCurrent ? foreground.opacity(0.8) : Color(.tertiaryLabel)))
+                Text(todo.title)
+                    .font(.footnote)
+                    .foregroundStyle(todo.isCompleted ? secondaryForeground : foreground)
+                    .strikethrough(todo.isCompleted, color: secondaryForeground)
+                    .lineLimit(1)
+            }
+            .frame(maxWidth: .infinity, minHeight: 20, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
     /// 2. 제목 + 길이 줄 (진행 중이면 남은 시간)
     private func detailLayout(verticalPadding: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -267,11 +326,17 @@ struct TimeBlockCardView: View {
     private func headerRow(size: TitleSize) -> some View {
         HStack(spacing: 6) {
             completionButton(side: checkSide(for: size))
-            Text(entry.title)
+            titleText
                 .font(titleFont(for: size))
                 .strikethrough(status == .completed, color: foreground)
                 .foregroundStyle(foreground)
-                .lineLimit(1)
+            if let progress = entry.bundle?.progressText {
+                Text(verbatim: progress)
+                    .font(size == .tiny ? .caption2 : .caption)
+                    .monospacedDigit()
+                    .foregroundStyle(secondaryForeground)
+                    .fixedSize()
+            }
             Spacer(minLength: 4)
             Text(startText)
                 .font(size == .tiny ? .caption2 : .caption)
@@ -279,6 +344,17 @@ struct TimeBlockCardView: View {
                 .foregroundStyle(secondaryForeground)
                 .lineLimit(1)
                 .fixedSize()
+        }
+    }
+
+    /// 묶음은 기본 이름이 길어도 「외 N개」가 보이게
+    @ViewBuilder
+    private var titleText: some View {
+        if let bundle = entry.bundle {
+            TodoBundleTitleText(bundle: bundle)
+        } else {
+            Text(entry.title)
+                .lineLimit(1)
         }
     }
 
@@ -376,13 +452,14 @@ struct TimeBlockCardView: View {
     /// 완료 체크 원 (투두 탭과 같은 모양)
     private func completionButton(side: CGFloat) -> some View {
         let isDone = status == .completed
+        let symbol = isDone ? "checkmark.circle.fill" : "circle"
         let tint: Color = isCurrent ? foreground : (categoryColor ?? AppTheme.shared.accent)
         return Button {
             guard isInteractive else { return }
             completeFeedbackTrigger += 1
             onToggleComplete()
         } label: {
-            Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
+            Image(systemName: symbol)
                 .font(.system(size: side - 2, weight: .regular))
                 .foregroundStyle(isDone ? tint.opacity(0.55) : (isCurrent ? foreground : Color(.tertiaryLabel)))
                 .frame(width: side + 8, height: max(side + 8, Self.minCheckTapHeight))
@@ -453,6 +530,9 @@ struct TimeBlockCardView: View {
 
     private var accessibilityText: String {
         var base = "\(entry.title), \(startText) – \(endText)"
+        if let bundle = entry.bundle {
+            base += ", " + String(localized: "묶음 블록 \(bundle.doneCount)/\(bundle.todos.count)")
+        }
         if let memoText {
             base += ", \(memoText)"
         }

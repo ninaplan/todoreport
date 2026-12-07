@@ -8,6 +8,7 @@ final class TimeBlockAlarmRefresher {
     static let shared = TimeBlockAlarmRefresher()
 
     private var observer: NSObjectProtocol?
+    private var bundleObserver: NSObjectProtocol?
 
     private init() {}
 
@@ -24,6 +25,18 @@ final class TimeBlockAlarmRefresher {
                 // 다른 날·수집함으로 간 할 일의 블록은 숨김(5분 뒤 삭제), 돌아왔으면 다시 보이게
                 TimeBlockService.shared.reconcileMovedBlocks(todoIds: ids)
                 TimeBlockService.shared.resyncAlarms(todoIds: ids)
+            }
+        }
+        // 할 일 묶음이 풀리면 그 묶음 블록을 바로 정리 (같은 스레드에서 — 화면이 다시 읽기 전에 끝나야 함)
+        bundleObserver = NotificationCenter.default.addObserver(
+            forName: TodoBundleNotice.didDissolve,
+            object: nil,
+            queue: nil
+        ) { note in
+            guard let bundleId = note.userInfo?[TodoBundleNotice.bundleIdKey] as? String else { return }
+            let remaining = note.userInfo?[TodoBundleNotice.remainingTodoIdKey] as? String
+            MainActor.assumeIsolated {
+                TimeBlockService.shared.handleBundleDissolved(bundleId: bundleId, remainingTodoId: remaining)
             }
         }
         // 앱을 새로 켜면 실행 취소 기회가 없으므로, 다른 날로 간 할 일의 블록은 바로 지운다

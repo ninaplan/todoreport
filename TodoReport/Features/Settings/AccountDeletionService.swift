@@ -65,6 +65,11 @@ final class AccountDeletionService {
             step: "5d. TimeBlockItem"
         )
         try deleteAllEntities(
+            TodoBundleItem.self,
+            context: context,
+            step: "5d2. TodoBundleItem"
+        )
+        try deleteAllEntities(
             PlannerItem.self,
             context: context,
             step: "6. PlannerItem"

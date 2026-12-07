@@ -8,6 +8,17 @@ struct TodoView: View {
     @State private var isAddingTodo: Bool = false
     /// ⋯ 「순서 바꾸기」 — 켜면 줄 오른쪽 손잡이로 끌어 옮긴다 (길게 눌러 끌기는 메뉴와 부딪혀 폐기)
     @State private var isReordering = false
+    /// ⋯ 「할 일 묶기」·묶음 줄 「할 일 추가」 — 할 일을 골라 묶는 모드 (nil이면 평소)
+    @State private var bundleSelection: TodoBundleSelectionMode? = nil
+    /// 고르는 중인 할 일 id (고른 순서대로 — 기본 이름 「첫 할 일 외 N개」의 첫 할 일)
+    @State private var selectedBundleTodoIds: [String] = []
+    /// 접은 묶음 (기본은 펼침)
+    @State private var collapsedBundleIds: Set<String> = []
+    /// 묶음 이름 입력 창 (새로 묶을 때·이름 바꿀 때)
+    @State private var bundleNamePrompt: TodoBundleNamePrompt? = nil
+    @State private var bundleNameDraft = ""
+    /// 고르기 모드 맨 위 「새 할 일」 입력
+    @State private var bundleNewTodoTitle = ""
     @State private var showPlannerSheet: Bool = false
     @State private var showQuickCapture: Bool = false
     @State private var changingDateTodo: Todo? = nil
@@ -70,11 +81,33 @@ struct TodoView: View {
                     }
                 ))
                 .modifier(TodoViewAlertsModifier(viewModel: viewModel))
+                .alert(
+                    bundleNamePromptIsRename ? Text("묶음 이름 바꾸기") : Text("묶음 이름"),
+                    isPresented: Binding(
+                        get: { bundleNamePrompt != nil },
+                        set: { if !$0 { bundleNamePrompt = nil } }
+                    )
+                ) {
+                    TextField(bundleNamePlaceholder, text: $bundleNameDraft)
+                    Button("취소", role: .cancel) { bundleNamePrompt = nil }
+                    Button {
+                        confirmBundleName()
+                    } label: {
+                        bundleNamePromptIsRename ? Text("저장") : Text("묶기")
+                    }
+                } message: {
+                    Text("비워 두면 「첫 할 일 외 N개」로 정해져요.")
+                }
                 .sensoryFeedback(.impact, trigger: hapticImpactTrigger)
                 .sensoryFeedback(.success, trigger: hapticSuccessTrigger)
                 .sensoryFeedback(.warning, trigger: hapticWarningTrigger)
                 .onAppear { refreshInboxBadge() }
         }
+    }
+
+    private var bundleNamePromptIsRename: Bool {
+        if case .rename? = bundleNamePrompt { return true }
+        return false
     }
 
     private func refreshInboxBadge() {
@@ -104,15 +137,8 @@ struct TodoView: View {
             }
             .tint(.primary)
         }
-        if isReordering {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("완료") {
-                    withAnimation { isReordering = false }
-                }
-                .fontWeight(.semibold)
-                .tint(.primary)
-            }
-        } else {
+        // 순서 바꾸기·할 일 묶기 중에는 오른쪽 위 버튼을 숨긴다 (완료·묶기는 아래 가운데 바)
+        if !isInMode {
         ToolbarItem(placement: .topBarTrailing) {
             Button {
                 showInboxSheet = true
@@ -173,6 +199,11 @@ struct TodoView: View {
                         Label("순서 바꾸기", systemImage: "arrow.up.arrow.down")
                     }
                     Button {
+                        startBundleSelection(.create)
+                    } label: {
+                        Label("할 일 묶기", systemImage: "square.stack")
+                    }
+                    Button {
                         showCategorySheet = true
                     } label: {
                         Label("카테고리 설정", systemImage: "tag")
@@ -194,11 +225,15 @@ struct TodoView: View {
                     .environment(\.editMode, .constant(isReordering ? .active : .inactive))
                     // 「실행 취소」 배너 — 오른쪽 아래 + 버튼(48pt + 여백 20) 왼쪽에, 버튼과 세로 가운데를 맞춘다
                     .undoBannerHost(.todo, trailingInset: 80, bottomInset: 20)
-                if !isReordering {
+                if !isInMode {
                     FloatingCaptureButton {
                         showQuickCapture = true
                     }
                 }
+            }
+            .overlay(alignment: .bottom) {
+                modeBottomBar
+                    .animation(.easeOut(duration: 0.2), value: isInMode)
             }
 
             if showCalendarOpenHint {
@@ -373,7 +408,10 @@ struct TodoView: View {
                 if tab != .todo {
                     cleanupInlineAddingOnTabLeave()
                     isReordering = false
+                    endBundleSelection()
                 } else {
+                    // 타임블록에서 만든·고친 묶음 반영
+                    viewModel.refreshBundles()
                     presentTodoHintsIfNeeded()
                     consumePendingTodoNavigation(proxy: proxy)
                 }
@@ -399,6 +437,16 @@ struct TodoView: View {
                 resetTodoNavigationToRoot()
             }
             // 투두 탭을 다시 탭 → 오늘로 + 목록 맨 위로
+            // 날짜를 넘기면 고르던 것은 취소 (다른 날 할 일은 묶을 수 없음)
+            .onChange(of: viewModel.selectedDate) { _, _ in
+                endBundleSelection()
+            }
+            // 검색·리포트에서 접힌 묶음 안 할 일로 오면 펼친다
+            .onChange(of: highlightedTodoId) { _, id in
+                guard let id,
+                      let bundle = viewModel.bundles.first(where: { $0.todos.contains { $0.id == id } }) else { return }
+                collapsedBundleIds.remove(bundle.id)
+            }
             .onChange(of: tabCoordinator.todoReselectToken) { _, _ in
                 viewModel.goToToday()
                 withAnimation { proxy.scrollTo(Self.listTopId, anchor: .top) }
@@ -665,20 +713,30 @@ struct TodoView: View {
             .listRowSeparator(.hidden)
         } else {
             Section {
-                todoRows(for: viewModel.filteredTodos)
-                // 미래 날짜: 아직 만들어지지 않은 반복 할 일 미리보기 (탭하면 안내만)
-                ForEach(viewModel.visibleRecurringPreviews) { preview in
-                    RecurringPreviewRow(preview: preview)
-                        .contentShape(Rectangle())
-                        .onTapGesture { viewModel.tapRecurringPreview() }
-                        .daySlide(viewModel.daySlide)
-                        .listRowInsets(TodoListRowSpacing.listRowInsets)
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
+                if bundleSelection != nil {
+                    // 할 일 묶기·묶음에 추가: □로 고르기만
+                    bundleSelectionRows
+                } else if isReordering {
+                    // 묶음은 펼친 모양 그대로: 묶음 줄을 끌면 묶음 전체, 안쪽 할 일은 그 묶음 안에서만
+                    reorderRowsView
+                } else {
+                    groupedTodoRows
                 }
-                addTodoRow
-                    .daySlide(viewModel.daySlide)
-                    .id("addTodoRow")
+                if !isInMode {
+                    // 미래 날짜: 아직 만들어지지 않은 반복 할 일 미리보기 (탭하면 안내만)
+                    ForEach(viewModel.visibleRecurringPreviews) { preview in
+                        RecurringPreviewRow(preview: preview)
+                            .contentShape(Rectangle())
+                            .onTapGesture { viewModel.tapRecurringPreview() }
+                            .daySlide(viewModel.daySlide)
+                            .listRowInsets(TodoListRowSpacing.listRowInsets)
+                            .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
+                    }
+                    addTodoRow
+                        .daySlide(viewModel.daySlide)
+                        .id("addTodoRow")
+                }
                 if viewModel.emptyStateKind == .notionPullHint {
                     emptyTodoListHint
                         .daySlide(viewModel.daySlide)
@@ -743,46 +801,348 @@ struct TodoView: View {
         hapticImpactTrigger.toggle()
     }
 
+    /// 「순서 바꾸기」 목록 (묶음 포함, `TodoViewModel.moveRows`)
     @ViewBuilder
-    private func todoRows(for todos: [Todo]) -> some View {
-        ForEach(todos) { todo in
-            TodoInteractiveRow(
-                todo: todo,
-                showMemo: viewModel.showMemo,
-                showScheduledTime: viewModel.showScheduledTime,
-                isInlineEditing: inlineEditingTodoId == todo.id,
-                isReordering: isReordering,
-                onCheckboxTap: {
-                    withAnimation(.easeInOut(duration: 0.3)) {
-                        viewModel.toggleTodo(todo)
-                    }
-                    hapticSuccessTrigger.toggle()
-                },
-                onStartInlineEdit: { inlineEditingTodoId = todo.id },
-                onCommitInlineEdit: { draft in commitInlineTitleEdit(todo: todo, draft: draft) },
-                onOpenDetailFromInline: { draft in openDetailFromInline(todo: todo, draft: draft) },
-                onAction: { performRowAction($0, for: todo) }
-            )
-            // 순서 바꾸는 동안 체크·제목 고치기·메뉴는 막는다 (손잡이는 줄 밖이라 그대로 동작)
-            .allowsHitTesting(!isReordering)
-            // 완료한 할 일·제목 고치는 중에는 끌어 옮기지 않음
-            .moveDisabled(todo.isCompleted || inlineEditingTodoId != nil)
-            // 날짜를 넘길 때 줄마다 옆에서 밀려 들어옴 (Section에 붙이면 할 일 줄까지 안 닿아서 줄에 직접)
-            .daySlide(viewModel.daySlide)
-            .id(todo.id)
-            .listRowInsets(TodoListRowSpacing.listRowInsets)
-            .listRowBackground(
-                highlightedTodoId == todo.id
-                    ? AppTheme.shared.accent.opacity(0.14)
-                    : Color.clear
-            )
+    private var reorderRowsView: some View {
+        let rows = viewModel.reorderRows
+        ForEach(rows) { row in
+            switch row {
+            case .todo(let todo):
+                todoRow(todo, bundle: nil)
+            case .header(let info):
+                bundleHeaderRow(info)
+                    .moveDisabled(row.isMoveDisabled)
+            case .child(let todo, let bundleId):
+                todoRow(todo, bundle: viewModel.bundles.first { $0.id == bundleId })
+            }
         }
-        // 「순서 바꾸기」 중에만 끌어 옮기기. 평소에 켜 두면 길게 누르기 메뉴와 부딪힌다
-        .onMove(perform: isReordering ? { source, destination in
-            viewModel.moveTodos(from: source, to: destination)
-        } : nil)
-        // 같은 날 추가·삭제는 기존처럼 페이드, 날짜가 바뀐 직후엔 끄고 슬라이드만 (둘이 겹치면 슬라이드가 안 보임)
-        .animation(viewModel.daySlide.isRecent ? nil : .easeInOut(duration: 0.3), value: todos.map(\.id))
+        .onMove { source, destination in
+            // 묶음에 넣거나 빼면 진동 (끄는 동안엔 들여쓰기가 안 보여서 놓은 뒤 알려 줌)
+            if viewModel.moveRows(from: source, to: destination) {
+                hapticImpactTrigger.toggle()
+            }
+        }
+        .animation(.easeInOut(duration: 0.3), value: rows.map(\.id))
+    }
+
+    /// 할 일 한 줄. 묶음 안 할 일이면 들여 쓰고 길게 누르기 메뉴에 「묶음에서 빼기」
+    private func todoRow(_ todo: Todo, bundle: TodoBundleInfo?) -> some View {
+        TodoInteractiveRow(
+            todo: todo,
+            showMemo: viewModel.showMemo,
+            showScheduledTime: viewModel.showScheduledTime,
+            isInlineEditing: inlineEditingTodoId == todo.id,
+            isReordering: isReordering,
+            onCheckboxTap: {
+                withAnimation(.easeInOut(duration: 0.3)) {
+                    viewModel.toggleTodo(todo)
+                }
+                hapticSuccessTrigger.toggle()
+            },
+            onStartInlineEdit: { inlineEditingTodoId = todo.id },
+            onCommitInlineEdit: { draft in commitInlineTitleEdit(todo: todo, draft: draft) },
+            onOpenDetailFromInline: { draft in openDetailFromInline(todo: todo, draft: draft) },
+            onAction: { performRowAction($0, for: todo) },
+            onRemoveFromBundle: removeFromBundleAction(todo: todo, bundle: bundle)
+        )
+        .padding(.leading, bundle == nil ? 0 : Self.bundleChildIndent)
+        // 순서 바꾸는 동안 체크·제목 고치기·메뉴는 막는다 (손잡이는 줄 밖이라 그대로 동작)
+        .allowsHitTesting(!isReordering)
+        // 완료한 할 일·제목 고치는 중에는 끌어 옮기지 않음
+        .moveDisabled(todo.isCompleted || inlineEditingTodoId != nil)
+        // 날짜를 넘길 때 줄마다 옆에서 밀려 들어옴 (Section에 붙이면 할 일 줄까지 안 닿아서 줄에 직접)
+        .daySlide(viewModel.daySlide)
+        .id(todo.id)
+        .listRowInsets(TodoListRowSpacing.listRowInsets)
+        .listRowBackground(
+            highlightedTodoId == todo.id
+                ? AppTheme.shared.accent.opacity(0.14)
+                : Color.clear
+        )
+    }
+
+    // MARK: - 할 일 묶음
+
+    /// 묶음 안 할 일의 「묶음에서 빼기」. 2개짜리에서 빼면 묶음이 풀린다
+    private func removeFromBundleAction(todo: Todo, bundle: TodoBundleInfo?) -> (() -> Void)? {
+        guard let bundle else { return nil }
+        let model = viewModel
+        return {
+            withAnimation(.easeInOut(duration: 0.3)) {
+                model.removeFromBundle(todoId: todo.id, bundleId: bundle.id)
+            }
+        }
+    }
+
+    /// 묶음 안 할 일 들여쓰기 (체크 원 너비 정도)
+    private static let bundleChildIndent: CGFloat = 26
+
+    private var isInMode: Bool { isReordering || bundleSelection != nil }
+
+    /// 평소 목록: 묶음은 묶음 줄 + (펼쳤으면) 그 안 할 일
+    @ViewBuilder
+    private var groupedTodoRows: some View {
+        let entries = viewModel.listEntries
+        ForEach(entries) { entry in
+            switch entry {
+            case .todo(let todo):
+                todoRow(todo, bundle: nil)
+            case .bundle(let info, let children):
+                bundleHeaderRow(info)
+                if !collapsedBundleIds.contains(info.id) {
+                    ForEach(children) { child in
+                        todoRow(child, bundle: info)
+                    }
+                }
+            }
+        }
+        .animation(viewModel.daySlide.isRecent ? nil : .easeInOut(duration: 0.3), value: entries.map(\.id))
+    }
+
+    private func bundleHeaderRow(_ info: TodoBundleInfo) -> some View {
+        TodoBundleHeaderRow(
+            bundle: info,
+            isExpanded: isReordering || !collapsedBundleIds.contains(info.id),
+            onToggleAll: {
+                withAnimation(.easeInOut(duration: 0.3)) {
+                    viewModel.toggleBundle(info)
+                }
+                hapticSuccessTrigger.toggle()
+            },
+            onToggleExpanded: {
+                withAnimation(.easeInOut(duration: 0.2)) {
+                    if collapsedBundleIds.contains(info.id) {
+                        collapsedBundleIds.remove(info.id)
+                    } else {
+                        collapsedBundleIds.insert(info.id)
+                    }
+                }
+            }
+        )
+        .contentShape(Rectangle())
+        .allowsHitTesting(!isReordering)
+        .modifier(TodoBundleHeaderMenuModifier(enabled: !isReordering) {
+            Button {
+                withAnimation(.easeInOut(duration: 0.3)) {
+                    viewModel.toggleBundlePin(info)
+                }
+                hapticImpactTrigger.toggle()
+            } label: {
+                if info.isPinned {
+                    Label("고정 해제", systemImage: "pin.slash")
+                } else {
+                    Label("고정", systemImage: "pin")
+                }
+            }
+            Button {
+                bundleNameDraft = info.customTitle ?? ""
+                bundleNamePrompt = .rename(bundleId: info.id)
+            } label: {
+                Label("이름 바꾸기", systemImage: "pencil")
+            }
+            Button {
+                startBundleSelection(.add(bundleId: info.id))
+            } label: {
+                Label("할 일 추가", systemImage: "plus")
+            }
+            Button {
+                withAnimation(.easeInOut(duration: 0.3)) {
+                    viewModel.dissolveBundle(id: info.id)
+                }
+            } label: {
+                Label("묶음 풀기", systemImage: "square.stack.3d.up.slash")
+            }
+        })
+        // 할 일 줄과 같게 오른쪽으로 밀면 고정
+        .swipeActions(edge: .leading, allowsFullSwipe: true) {
+            if !isReordering {
+                Button {
+                    withAnimation(.easeInOut(duration: 0.3)) {
+                        viewModel.toggleBundlePin(info)
+                    }
+                    hapticImpactTrigger.toggle()
+                } label: {
+                    if info.isPinned {
+                        Label("고정 해제", systemImage: "pin.slash")
+                    } else {
+                        Label("고정", systemImage: "pin")
+                    }
+                }
+                .labelStyle(.iconOnly)
+                .tint(info.isPinned ? .gray : Color(red: 1, green: 0.584, blue: 0))
+            }
+        }
+        .daySlide(viewModel.daySlide)
+        .id("bundle-" + info.id)
+        .listRowInsets(TodoListRowSpacing.listRowInsets)
+        .listRowBackground(Color.clear)
+    }
+
+    /// 할 일 → 들어 있는 묶음 이름 (고르기 목록 이름표)
+    private var bundleTitleByTodoId: [String: String] {
+        var map: [String: String] = [:]
+        for bundle in viewModel.bundles {
+            for todo in bundle.todos where map[todo.id] == nil {
+                map[todo.id] = bundle.displayTitle
+            }
+        }
+        return map
+    }
+
+    /// 고르기 모드 목록: 안 묶인 할 일 먼저, 다른 묶음에 든 할 일·완료한 할 일은 아래로 (흐리게).
+    /// 묶음에 추가할 땐 이미 그 묶음에 든 할 일은 뺀다
+    private var selectableTodos: [Todo] {
+        var list = viewModel.filteredTodos
+        if case .add(let bundleId)? = bundleSelection {
+            let inBundle = viewModel.todoIds(inBundle: bundleId)
+            list = list.filter { !inBundle.contains($0.id) }
+        }
+        let bundled = bundleTitleByTodoId
+        let primary = list.filter { !$0.isCompleted && bundled[$0.id] == nil }
+        let secondary = list.filter { $0.isCompleted || bundled[$0.id] != nil }
+        return primary + secondary
+    }
+
+    @ViewBuilder
+    private var bundleSelectionRows: some View {
+        bundleNewTodoRow
+            .listRowInsets(TodoListRowSpacing.listRowInsets)
+            .listRowBackground(Color.clear)
+        let bundled = bundleTitleByTodoId
+        ForEach(selectableTodos) { todo in
+            TodoBundleSelectRow(
+                todo: todo,
+                isSelected: selectedBundleTodoIds.contains(todo.id),
+                bundleTitle: bundled[todo.id],
+                isDimmed: todo.isCompleted || bundled[todo.id] != nil
+            ) {
+                if selectedBundleTodoIds.contains(todo.id) {
+                    selectedBundleTodoIds.removeAll { $0 == todo.id }
+                } else {
+                    selectedBundleTodoIds.append(todo.id)
+                }
+            }
+            .listRowInsets(TodoListRowSpacing.listRowInsets)
+            .listRowBackground(Color.clear)
+        }
+    }
+
+    /// 고르기 모드 맨 위 「새 할 일」 — 만들면 바로 고른 상태
+    private var bundleNewTodoRow: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "plus.square")
+                .font(.title3)
+                .foregroundStyle(AppTheme.shared.accent)
+            TextField("새 할 일", text: $bundleNewTodoTitle)
+                .submitLabel(.done)
+                .onSubmit(submitBundleNewTodo)
+            if !bundleNewTodoTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                Button("추가", action: submitBundleNewTodo)
+                    .buttonStyle(.borderless)
+                    .tint(AppTheme.shared.accent)
+            }
+        }
+        .padding(.vertical, 8)
+    }
+
+    private func submitBundleNewTodo() {
+        let title = bundleNewTodoTitle
+        guard !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        bundleNewTodoTitle = ""
+        Task {
+            guard let id = await viewModel.addTodoAndWait(title: title) else { return }
+            selectedBundleTodoIds.append(id)
+            hapticSuccessTrigger.toggle()
+        }
+    }
+
+    /// 아래 가운데 모드 바 (순서 바꾸기 「완료」 / 할 일 묶기 「묶기」·「추가」)
+    @ViewBuilder
+    private var modeBottomBar: some View {
+        if isReordering {
+            TodoModeBottomBar(
+                message: "끌어서 순서를 바꿔요",
+                actionTitle: Text("완료")
+            ) {
+                withAnimation { isReordering = false }
+            }
+            .transition(.move(edge: .bottom).combined(with: .opacity))
+        } else if let mode = bundleSelection {
+            let count = selectedBundleTodoIds.count
+            let isCreate = mode == .create
+            TodoModeBottomBar(
+                message: isCreate ? "할 일을 2개 이상 골라 주세요." : "넣을 할 일을 골라 주세요.",
+                onCancel: { endBundleSelection() },
+                actionTitle: isCreate ? Text("묶기 (\(count))") : Text("추가 (\(count))"),
+                isActionEnabled: count >= (isCreate ? TodoBundle.minimumTodoCount : 1)
+            ) {
+                finishBundleSelection(mode)
+            }
+            .transition(.move(edge: .bottom).combined(with: .opacity))
+        }
+    }
+
+    private func startBundleSelection(_ mode: TodoBundleSelectionMode) {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        inlineEditingTodoId = nil
+        selectedBundleTodoIds = []
+        bundleNewTodoTitle = ""
+        withAnimation {
+            isReordering = false
+            bundleSelection = mode
+        }
+    }
+
+    private func endBundleSelection() {
+        guard bundleSelection != nil else { return }
+        withAnimation {
+            bundleSelection = nil
+        }
+        selectedBundleTodoIds = []
+    }
+
+    private func finishBundleSelection(_ mode: TodoBundleSelectionMode) {
+        let ids = selectedBundleTodoIds
+        endBundleSelection()
+        switch mode {
+        case .create:
+            // 이름은 창에서 (비우면 「첫 할 일 외 N개」)
+            bundleNameDraft = ""
+            bundleNamePrompt = .create(todoIds: ids)
+        case .add(let bundleId):
+            withAnimation(.easeInOut(duration: 0.3)) {
+                viewModel.addToBundle(todoIds: ids, bundleId: bundleId)
+                collapsedBundleIds.remove(bundleId)
+            }
+            hapticSuccessTrigger.toggle()
+        }
+    }
+
+    /// 이름 창 안내 글자 = 지금 기본 이름
+    private var bundleNamePlaceholder: String {
+        switch bundleNamePrompt {
+        case .create(let ids)?:
+            let titles = ids.compactMap { id in viewModel.todos.first { $0.id == id }?.title }
+            return TodoBundle.defaultTitle(todoTitles: titles)
+        case .rename(let bundleId)?:
+            return viewModel.bundles.first { $0.id == bundleId }?.defaultTitle ?? ""
+        case nil:
+            return ""
+        }
+    }
+
+    private func confirmBundleName() {
+        guard let prompt = bundleNamePrompt else { return }
+        bundleNamePrompt = nil
+        switch prompt {
+        case .create(let ids):
+            withAnimation(.easeInOut(duration: 0.3)) {
+                viewModel.createBundle(todoIds: ids, title: bundleNameDraft)
+            }
+            hapticSuccessTrigger.toggle()
+        case .rename(let bundleId):
+            viewModel.renameBundle(id: bundleId, title: bundleNameDraft)
+        }
     }
 
     private var addTodoRow: some View {
@@ -991,6 +1351,8 @@ private struct TodoInteractiveRow: View {
     let onCommitInlineEdit: (String) -> Void
     let onOpenDetailFromInline: (String) -> Void
     let onAction: (TodoRowActionKind) -> Void
+    /// 묶음 안 할 일이면 길게 누르기 메뉴에 「묶음에서 빼기」
+    var onRemoveFromBundle: (() -> Void)? = nil
 
     var body: some View {
         TodoRow(
@@ -1008,7 +1370,8 @@ private struct TodoInteractiveRow: View {
         .modifier(TodoRowContextMenuModifier(
             enabled: !isInlineEditing && !isReordering,
             todo: todo,
-            onAction: onAction
+            onAction: onAction,
+            onRemoveFromBundle: onRemoveFromBundle
         ))
         .swipeActions(edge: .leading, allowsFullSwipe: true) {
             ForEach(TodoRowActionCatalog.leadingSwipeActions(for: todo)) { action in
@@ -1209,12 +1572,29 @@ private struct FilterChip: View {
     }
 }
 
+// MARK: - 묶음 줄 메뉴
+
+/// 「순서 바꾸기」 중에는 길게 누르기 메뉴를 끈다 (끌기와 부딪힘 — 할 일 줄과 같음)
+private struct TodoBundleHeaderMenuModifier<MenuItems: View>: ViewModifier {
+    let enabled: Bool
+    @ViewBuilder let menuItems: () -> MenuItems
+
+    func body(content: Content) -> some View {
+        if enabled {
+            content.contextMenu { menuItems() }
+        } else {
+            content
+        }
+    }
+}
+
 // MARK: - 투두 행 컨텍스트 메뉴
 
 private struct TodoRowContextMenuModifier: ViewModifier {
     let enabled: Bool
     let todo: Todo
     let onAction: (TodoRowActionKind) -> Void
+    var onRemoveFromBundle: (() -> Void)? = nil
 
     func body(content: Content) -> some View {
         Group {
@@ -1225,6 +1605,12 @@ private struct TodoRowContextMenuModifier: ViewModifier {
                             onAction(action.kind)
                         } label: {
                             Label(action.title, systemImage: action.systemImage)
+                        }
+                    }
+                    if let onRemoveFromBundle {
+                        Divider()
+                        Button(action: onRemoveFromBundle) {
+                            Label("묶음에서 빼기", systemImage: "minus.circle")
                         }
                     }
                 }
