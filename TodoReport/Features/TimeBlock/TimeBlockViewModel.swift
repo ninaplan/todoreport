@@ -22,8 +22,6 @@ final class TimeBlockViewModel {
     private(set) var showsSuggestions: Bool
     /// 제안 블록 후보 (`entriesDay` 날짜 것). 화면에는 `visibleSuggestions`로 거른 것만
     private(set) var suggestions: [TimeBlockSuggestion] = []
-    /// 미래 날짜 제안 블록 탭 → 「반복 할 일은 그날 만들어집니다.」
-    private(set) var showSuggestionPreviewInfo = false
 
     // 이동 (블록 길게 누른 뒤 드래그)
     private(set) var movingBlockId: String?
@@ -346,10 +344,10 @@ final class TimeBlockViewModel {
         suggestion.startMinute + snapMinutes
     }
 
-    /// 오늘·지난 날 → 바로 진짜 블록. 미래(예정) → 안내만 (아직 할 일이 없어 블록에 넣을 수 없음)
+    /// 오늘·지난 날 → 바로 진짜 블록. 미래(예정) → 그날 할 일 하나만 만들고 블록에 넣는다
     func tapSuggestion(_ suggestion: TimeBlockSuggestion) {
         guard let todoId = suggestion.todoId else {
-            showSuggestionPreviewInfo = true
+            Task { await createFutureBlock(from: suggestion) }
             return
         }
         do {
@@ -365,12 +363,27 @@ final class TimeBlockViewModel {
         }
     }
 
-    func cancelSuggestionPreviewInfo() {
-        showSuggestionPreviewInfo = false
-    }
-
-    func confirmSuggestionPreviewInfo() {
-        showSuggestionPreviewInfo = false
+    /// 미래 제안 블록: 반복 할 일을 그날 하나만 만든 뒤(`createFutureOccurrence`, 사이 날짜는 그대로 예정) 블록으로
+    private func createFutureBlock(from suggestion: TimeBlockSuggestion) async {
+        let day = entriesDay
+        do {
+            guard let todo = try await RecurringTodoManager.shared.createFutureOccurrence(
+                seriesId: suggestion.id,
+                on: day
+            ) else {
+                await reload()
+                return
+            }
+            try service.createBlock(
+                todoId: todo.id,
+                day: day,
+                startMinute: suggestion.startMinute,
+                endMinute: suggestionEndMinute(for: suggestion)
+            )
+        } catch {
+            presentError(error)
+        }
+        await reload()
     }
 
     // MARK: - 빈 칸 탭 → 고르기

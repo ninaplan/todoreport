@@ -835,6 +835,26 @@
         }
       }
     },
+    "만들기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create"
+          }
+        }
+      }
+    },
+    "미리 만들면 지금 완료하거나 수정할 수 있어요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Once created, you can complete or edit it right away."
+          }
+        }
+      }
+    },
     "색 바꾸기" : {
       "localizations" : {
         "en" : {
@@ -851,6 +871,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Completion Color"
+          }
+        }
+      }
+    },
+    "이 반복 할 일을 미리 만들까요?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create This Repeating To-Do Early?"
           }
         }
       }
@@ -7538,16 +7568,6 @@
         }
       }
     },
-    "그날이 되면 탭해서 블록으로 넣을 수 있어요." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On that day, tap it to add it as a block."
-          }
-        }
-      }
-    },
     "기기 설정에서 투두리포트 알림을 허용해야 저장 알림을 받을 수 있어요." : {
       "localizations" : {
         "en" : {
@@ -7850,16 +7870,6 @@
         }
       }
     },
-    "미리 완료하거나 수정할 수 없어요." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You can't complete or edit them in advance."
-          }
-        }
-      }
-    },
     "반복 할 일, 카테고리 필터가 새로 생겼어요" : {
       "localizations" : {
         "en" : {
@@ -7876,16 +7886,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Repeating to-dos is a Pro feature."
-          }
-        }
-      }
-    },
-    "반복 할 일은 그날 만들어져요." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Repeating to-dos are created on their day."
           }
         }
       }

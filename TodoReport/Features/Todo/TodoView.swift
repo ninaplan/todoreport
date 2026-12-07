@@ -425,13 +425,14 @@ struct TodoView: View {
                     )
                 }
             }
-            .alert("반복 할 일은 그날 만들어져요.", isPresented: Binding(
-                get: { viewModel.showRecurringPreviewInfo },
-                set: { if !$0 { viewModel.cancelRecurringPreviewInfo() } }
+            .alert("이 반복 할 일을 미리 만들까요?", isPresented: Binding(
+                get: { viewModel.showRecurringPreviewCreateAlert },
+                set: { if !$0 { viewModel.dismissRecurringPreviewCreateAlert() } }
             )) {
-                Button("확인", role: .cancel) { viewModel.confirmRecurringPreviewInfo() }
+                Button("취소", role: .cancel) { viewModel.cancelRecurringPreviewCreate() }
+                Button("만들기") { viewModel.confirmRecurringPreviewCreate() }
             } message: {
-                Text("미리 완료하거나 수정할 수 없어요.")
+                Text("미리 만들면 지금 완료하거나 수정할 수 있어요.")
             }
             .onChange(of: tabCoordinator.todoRootResetToken) { _, _ in
                 resetTodoNavigationToRoot()
@@ -727,7 +728,7 @@ struct TodoView: View {
                     ForEach(viewModel.visibleRecurringPreviews) { preview in
                         RecurringPreviewRow(preview: preview)
                             .contentShape(Rectangle())
-                            .onTapGesture { viewModel.tapRecurringPreview() }
+                            .onTapGesture { viewModel.tapRecurringPreview(preview) }
                             .daySlide(viewModel.daySlide)
                             .listRowInsets(TodoListRowSpacing.listRowInsets)
                             .listRowBackground(Color.clear)

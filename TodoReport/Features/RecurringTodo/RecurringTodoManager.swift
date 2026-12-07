@@ -128,6 +128,39 @@ final class RecurringTodoManager {
         return previews.sorted { ($0.scheduledTime ?? .distantFuture, $0.title) < ($1.scheduledTime ?? .distantFuture, $1.title) }
     }
 
+    /// 미래 날짜의 반복 할 일을 **그날 하나만** 미리 만든다 (투두 탭 「예정」 줄·타임블록 제안 블록 탭).
+    /// `lastMaterializedThrough`는 건드리지 않는다 → 사이 날짜는 그대로 「예정」으로 남고,
+    /// 그날이 오면 `materialize`가 이미 있는 날로 보고 건너뛴다.
+    /// 이미 있으면 그 할 일을 돌려준다. 만들 수 없으면(반복 꺼짐·규칙에 안 맞음·읽기 전용) nil
+    func createFutureOccurrence(seriesId: String, on date: Date) async throws -> Todo? {
+        let calendar = Calendar.current
+        let day = calendar.startOfDay(for: date)
+        guard day > calendar.startOfDay(for: .now) else { return nil }
+        let seriesList = try context.fetch(FetchDescriptor<RecurringSeries>())
+        guard let series = seriesList.first(where: { $0.id == seriesId }) else { return nil }
+        guard !isPlannerReadOnly(series.plannerId) else { return nil }
+        if let existing = try existingOccurrence(of: series, on: day) { return existing }
+        guard let existingDates = existingOccurrenceDates(seriesId: series.id) else {
+            throw RecurringTodoError.storeFetchFailed
+        }
+        guard series.shouldPreviewOccurrence(on: day, existingOccurrenceDates: existingDates) else { return nil }
+        if let created = try await saveOccurrence(of: series, on: day) {
+            AppLogger.shared.info("RecurringTodo", "미래 할 일 미리 만듦 series:\(series.id)")
+            return copy(created, attaching: series)
+        }
+        // 같은 날·같은 제목 할 일이 있어 그 할 일을 반복에 연결한 경우
+        return try existingOccurrence(of: series, on: day)
+    }
+
+    private func existingOccurrence(of series: RecurringSeries, on day: Date) throws -> Todo? {
+        let calendar = Calendar.current
+        let items = try context.fetch(FetchDescriptor<TodoItem>())
+        guard let match = items.first(where: {
+            $0.recurrenceId == series.id && $0.date.map { calendar.startOfDay(for: $0) } == day
+        }) else { return nil }
+        return match.toTodo(series: series)
+    }
+
     /// 해당 월에서 아직 TodoItem이 없는 활성 시리즈 매칭 날짜의 카테고리 점.
     func previewCategoryDots(forMonthContaining date: Date) -> [Date: DayCategoryDots] {
         let calendar = Calendar.current

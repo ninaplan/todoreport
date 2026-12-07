@@ -45,8 +45,9 @@ final class TodoViewModel {
     private(set) var navigationRevealTodoId: String?
     /// 미래 날짜의 반복 할 일 미리보기 (저장 안 함). 오늘·과거는 빈 배열
     private(set) var recurringPreviews: [RecurringOccurrencePreview] = []
-    /// 미리보기를 탭했을 때 안내
-    private(set) var showRecurringPreviewInfo = false
+    /// 미리보기를 탭 → 미리 만들지 묻는 창
+    private(set) var showRecurringPreviewCreateAlert = false
+    private var pendingRecurringPreview: (preview: RecurringOccurrencePreview, day: Date)?
     /// 목록이 실제로 불러와진 날짜. 바뀌는 순간 목록이 좌우로 슬라이드된다 (불러온 뒤라 깜박임 없음)
     private(set) var loadedDay: Date?
     /// 날짜가 바뀌는 순간 바뀌는 슬라이드 신호. 목록과 같은 순간에 바뀌어야
@@ -477,16 +478,38 @@ final class TodoViewModel {
         }
     }
 
-    func tapRecurringPreview() {
-        showRecurringPreviewInfo = true
+    func tapRecurringPreview(_ preview: RecurringOccurrencePreview) {
+        guard !isCurrentPlannerReadOnly else { showReadOnlyAlert = true; return }
+        pendingRecurringPreview = (preview, Calendar.current.startOfDay(for: selectedDate))
+        showRecurringPreviewCreateAlert = true
     }
 
-    func confirmRecurringPreviewInfo() {
-        showRecurringPreviewInfo = false
+    /// 창이 닫힐 때(버튼 동작과 순서가 정해져 있지 않음) — 고른 줄은 지우지 않는다
+    func dismissRecurringPreviewCreateAlert() {
+        showRecurringPreviewCreateAlert = false
     }
 
-    func cancelRecurringPreviewInfo() {
-        showRecurringPreviewInfo = false
+    func cancelRecurringPreviewCreate() {
+        showRecurringPreviewCreateAlert = false
+        pendingRecurringPreview = nil
+    }
+
+    /// 그날 하나만 만든다 (`RecurringTodoManager.createFutureOccurrence`). 사이 날짜는 그대로 예정
+    func confirmRecurringPreviewCreate() {
+        showRecurringPreviewCreateAlert = false
+        guard let pending = pendingRecurringPreview else { return }
+        pendingRecurringPreview = nil
+        Task { @MainActor in
+            do {
+                _ = try await RecurringTodoManager.shared.createFutureOccurrence(
+                    seriesId: pending.preview.id,
+                    on: pending.day
+                )
+            } catch {
+                showTodoSaveFailedAlert = true
+            }
+            await loadTodosFromStore(for: pending.day, animated: true)
+        }
     }
 
     @MainActor

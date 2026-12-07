@@ -57,12 +57,6 @@ struct TimeBlockView: View {
             } message: {
                 Text("블록이 지금까지로 줄어들고, 집중한 시간도 그만큼 계산돼요.")
             }
-            // 미래 날짜 제안 블록 탭 (투두 탭 「예정」 안내와 같은 제목)
-            .alert("반복 할 일은 그날 만들어져요.", isPresented: suggestionPreviewInfoBinding) {
-                Button("확인", role: .cancel) { viewModel.confirmSuggestionPreviewInfo() }
-            } message: {
-                Text("그날이 되면 탭해서 블록으로 넣을 수 있어요.")
-            }
         }
         .overlay {
             // 블록 탭 → 시간 편집 팝업, 빈 칸 탭 → 할 일 고르기 팝업 (둘 다 시트 대신)
@@ -440,13 +434,6 @@ struct TimeBlockView: View {
         Binding(
             get: { viewModel.showsSuggestions },
             set: { viewModel.setShowsSuggestions($0) }
-        )
-    }
-
-    private var suggestionPreviewInfoBinding: Binding<Bool> {
-        Binding(
-            get: { viewModel.showSuggestionPreviewInfo },
-            set: { if !$0 { viewModel.cancelSuggestionPreviewInfo() } }
         )
     }
 
