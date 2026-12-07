@@ -5,4 +5,5 @@ enum UndoBannerScope: Equatable {
     case todo
     case inbox
     case timeBlock
+    case overdue
 }

@@ -34,10 +34,19 @@ final class TimeBlockService {
         }
         let reconciled = clearStaleBlockCompletion(todoBlocks, todoById: todoById)
 
+        // 할 일은 다른 날·수집함으로 갔지만 완료한 블록은 그날 기록으로 남아 있다 → 그날 화면에도 보인다.
+        // (`clearStaleBlockCompletion`에는 넣지 않는다 — 넣으면 할 일이 미완료라 블록 체크가 풀림)
+        var entryTodoById = todoById
+        for block in reconciled where entryTodoById[block.todoId] == nil && Self.isKeptRecord(block) {
+            if let todo = fetchTodo(id: block.todoId) {
+                entryTodoById[block.todoId] = todo
+            }
+        }
+
         let categories = categoryInfoById()
         let bundledEntries = bundleEntries(bundleBlocks, categories: categories)
         let todoEntries: [TimeBlockEntry] = reconciled.compactMap { block in
-            guard let todo = todoById[block.todoId] else { return nil }
+            guard let todo = entryTodoById[block.todoId] else { return nil }
             let category = todo.categoryId.flatMap { categories[$0] }
             return TimeBlockEntry(
                 block: block,
@@ -646,7 +655,18 @@ final class TimeBlockService {
     /// (흔들어 되돌리기는 시간 제한이 없어서 1분이면 할 일만 돌아오고 블록은 없는 경우가 생김)
     static let movedBlockGraceSeconds: TimeInterval = 300
 
+    /// 완료한 블록 중 오늘·지난 날 것 = 그날 집중한 기록 (리포트 「집중한 시간」에 들어감).
+    /// 할 일이 다른 날·수집함으로 가도 지우지 않는다. 미래 블록·완료 안 한 블록은 예전처럼 정리한다
+    static func isKeptRecord(day: Date, isCompleted: Bool, now: Date = .now) -> Bool {
+        isCompleted && Calendar.current.startOfDay(for: day) <= Calendar.current.startOfDay(for: now)
+    }
+
+    static func isKeptRecord(_ block: TimeBlock) -> Bool {
+        !block.isBundle && isKeptRecord(day: block.day, isCompleted: block.isCompleted)
+    }
+
     /// 할 일이 원래 날을 떠난 블록: 처음 보면 숨기고, 5분이 지났으면 지운다.
+    /// 단, 완료한 오늘·지난 블록은 기록이라 남긴다 (`isKeptRecord`).
     /// 숨겨 둔 사이 할 일이 돌아왔으면 블록도 다시 보이게 하되, 그 자리를 새 블록이 차지했으면 새 블록이 우선(돌아온 블록 삭제).
     /// - todoIds: nil이면 모든 블록을 본다
     /// - deleteUntrackedNow: 앱을 새로 켰을 때 true — 숨겨 둔 기록이 없으니 바로 지운다
@@ -672,6 +692,10 @@ final class TimeBlockService {
                 if isOccupiedByOtherBlock(item) {
                     toDelete.append(item)
                 }
+                continue
+            }
+            if Self.isKeptRecord(day: item.day, isCompleted: item.isCompleted) {
+                movedHiddenSince.removeValue(forKey: item.id)
                 continue
             }
             if let since = movedHiddenSince[item.id] {
@@ -712,6 +736,8 @@ final class TimeBlockService {
     /// 블록의 할 일이 아직 그 블록 날짜에 있는지 (= 화면에 보이는 블록)
     private func isTodoOnBlockDay(_ block: TimeBlock) -> Bool {
         if block.isBundle { return true }
+        // 남겨 둔 기록 블록도 그날 화면에 보이므로 자리를 차지한다
+        if Self.isKeptRecord(block) { return true }
         guard let date = fetchTodo(id: block.todoId)?.date else { return false }
         return Calendar.current.isDate(date, inSameDayAs: block.day)
     }

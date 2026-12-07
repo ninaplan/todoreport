@@ -26,6 +26,8 @@ struct TodoView: View {
     @State private var inlineEditingTodoId: String? = nil
     @State private var showCategorySheet: Bool = false
     @State private var showInboxSheet: Bool = false
+    /// ⋯ 「미완료 모아보기」 시트
+    @State private var showOverdueSheet: Bool = false
     @State private var inboxSheetHighlightTodoId: String? = nil
     @State private var inboxBadgeCount: Int = 0
     @State private var highlightedTodoId: String? = nil
@@ -81,6 +83,17 @@ struct TodoView: View {
                     }
                 ))
                 .modifier(TodoViewAlertsModifier(viewModel: viewModel))
+                // 미완료 모아보기 (Features/Overdue). 닫으면 옮긴 할 일이 보이게 다시 불러온다
+                .sheet(isPresented: $showOverdueSheet, onDismiss: {
+                    refreshInboxBadge()
+                    Task { await viewModel.fetchLocalTodos() }
+                }) {
+                    NavigationStack {
+                        OverdueView()
+                    }
+                    .presentationDetents([.large])
+                    .presentationDragIndicator(.visible)
+                }
                 .alert(
                     bundleNamePromptIsRename ? Text("묶음 이름 바꾸기") : Text("묶음 이름"),
                     isPresented: Binding(
@@ -207,6 +220,13 @@ struct TodoView: View {
                         showCategorySheet = true
                     } label: {
                         Label("카테고리 설정", systemImage: "tag")
+                    }
+                }
+                Section {
+                    Button {
+                        showOverdueSheet = true
+                    } label: {
+                        Label("미완료 모아보기", systemImage: "clock.arrow.circlepath")
                     }
                 }
             } label: {
