@@ -630,7 +630,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld tasks done this month.\n%@ shone brightest!"
+            "value" : "%lld to-dos done this month.\n%@ shone brightest!"
           }
         }
       }
@@ -1893,7 +1893,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "My Tasks"
+            "value" : "My To-Dos"
           }
         }
       }
@@ -2007,7 +2007,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todo list now loads faster when changing dates"
+            "value" : "To-do list now loads faster when changing dates"
           }
         }
       }
@@ -2365,7 +2365,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connect Notion to store todos and reports in your DB and manage them there."
+            "value" : "Connect Notion to store to-dos and reports in your DB and manage them there."
           }
         }
       }
@@ -3421,7 +3421,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delete Repeating Todo"
+            "value" : "Delete Repeating To-Do"
           }
         }
       }
@@ -3431,7 +3431,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Edit Repeating Todo"
+            "value" : "Edit Repeating To-Do"
           }
         }
       }
@@ -4247,7 +4247,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No routines yet · turn one on in a repeating task"
+            "value" : "No routines yet · turn one on in a repeating to-do"
           }
         }
       }
@@ -4483,7 +4483,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Manage work, personal, and project todos in separate spaces."
+            "value" : "Manage work, personal, and project to-dos in separate spaces."
           }
         }
       }
@@ -4573,7 +4573,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "e.g. My Todos"
+            "value" : "e.g. My To-Dos"
           }
         }
       }
@@ -4613,7 +4613,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Today's To-Do"
+            "value" : "Today's To-Dos"
           }
         }
       }
@@ -4639,7 +4639,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Today's Todos"
+            "value" : "Today's To-Dos"
           }
         }
       }
@@ -4649,7 +4649,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Check today's completion rate and todo list."
+            "value" : "Check today's completion rate and to-do list."
           }
         }
       }
@@ -4659,7 +4659,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Today's todos & logs"
+            "value" : "Today's to-dos & logs"
           }
         }
       }
@@ -5231,7 +5231,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delete this task?"
+            "value" : "Delete this to-do?"
           }
         }
       }
@@ -5261,7 +5261,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delete this todo?"
+            "value" : "Delete this to-do?"
           }
         }
       }
@@ -5441,7 +5441,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ of this week's tasks done.\n%@ shone brightest!"
+            "value" : "%@ of this week's to-dos done.\n%@ shone brightest!"
           }
         }
       }
@@ -5777,7 +5777,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "All todos completed"
+            "value" : "All to-dos completed"
           }
         }
       }
@@ -5987,7 +5987,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "All important todos completed"
+            "value" : "All important to-dos completed"
           }
         }
       }
@@ -6247,7 +6247,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add your\nfirst todo"
+            "value" : "Add your\nfirst to-do"
           }
         }
       }
@@ -6617,7 +6617,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todo"
+            "value" : "To-Do"
           }
         }
       }
@@ -6627,7 +6627,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todo DB"
+            "value" : "To-Do DB"
           }
         }
       }
@@ -6637,7 +6637,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Select Todo DB"
+            "value" : "Select To-Do DB"
           }
         }
       }
@@ -6647,7 +6647,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Manage Todos"
+            "value" : "Manage To-Dos"
           }
         }
       }
@@ -6667,7 +6667,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todo Database"
+            "value" : "To-Do Database"
           }
         }
       }
@@ -6677,7 +6677,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fixed the button getting covered while scrolling the todo list"
+            "value" : "Fixed the button getting covered while scrolling the to-do list"
           }
         }
       }
@@ -6687,7 +6687,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Map Todo Properties"
+            "value" : "Map To-Do Properties"
           }
         }
       }
@@ -6697,7 +6697,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Manage todos, completion, daily reviews, and ratings in one place"
+            "value" : "Manage to-dos, completion, daily reviews, and ratings in one place"
           }
         }
       }
@@ -6707,7 +6707,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add Todo"
+            "value" : "Add To-Do"
           }
         }
       }
@@ -6757,7 +6757,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Please choose the Notion database to save your todos to"
+            "value" : "Please choose the Notion database to save your to-dos to"
           }
         }
       }
@@ -7097,7 +7097,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You finished %lld tasks.\nIt all adds up!"
+            "value" : "You finished %lld to-dos.\nIt all adds up!"
           }
         }
       }
@@ -7107,7 +7107,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "At least 1 todo completed"
+            "value" : "At least 1 to-do completed"
           }
         }
       }
@@ -7127,7 +7127,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Task Collection"
+            "value" : "To-Do Collection"
           }
         }
       }
@@ -7147,7 +7147,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Loading todo list"
+            "value" : "Loading to-do list"
           }
         }
       }
@@ -7177,7 +7177,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Task Name"
+            "value" : "To-Do Name"
           }
         }
       }
@@ -7243,7 +7243,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fixed a todo time sync error"
+            "value" : "Fixed a to-do time sync error"
           }
         }
       }
@@ -7253,7 +7253,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No Todos"
+            "value" : "No To-Dos"
           }
         }
       }
@@ -7263,7 +7263,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add Todo"
+            "value" : "Add To-Do"
           }
         }
       }
@@ -7273,7 +7273,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fixed todos appearing duplicated when moved to another date"
+            "value" : "Fixed to-dos appearing duplicated when moved to another date"
           }
         }
       }
@@ -7283,7 +7283,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose the Notion DB to save your todos to"
+            "value" : "Choose the Notion DB to save your to-dos to"
           }
         }
       }
@@ -7363,7 +7363,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Can't Change the Repeat of a Past Task"
+            "value" : "Can't Change the Repeat of a Past To-Do"
           }
         }
       }
@@ -7373,7 +7373,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Change it from today's or a later task."
+            "value" : "Change it from today's or a later to-do."
           }
         }
       }
@@ -7533,7 +7533,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Start light with just one task"
+            "value" : "Start light with just one to-do"
           }
         }
       }
@@ -7699,7 +7699,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tasks you snooze will show up here."
+            "value" : "To-dos you snooze will show up here."
           }
         }
       }
@@ -7709,7 +7709,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tasks you save without a date land here."
+            "value" : "To-dos you save without a date land here."
           }
         }
       }
@@ -7719,7 +7719,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Notion will be disconnected and this planner will become a local planner. Your todos and reports will be kept."
+            "value" : "Notion will be disconnected and this planner will become a local planner. Your to-dos and reports will be kept."
           }
         }
       }
@@ -7869,7 +7869,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to upload reports.\nPlease check your internet connection.\nTodos will upload automatically once connected."
+            "value" : "Failed to upload reports.\nPlease check your internet connection.\nTo-dos will upload automatically once connected."
           }
         }
       }
@@ -7945,7 +7945,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No Snoozed Tasks"
+            "value" : "No Snoozed To-Dos"
           }
         }
       }
@@ -8075,7 +8075,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No Tasks Here"
+            "value" : "No To-Dos Here"
           }
         }
       }
@@ -8115,7 +8115,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "All todos, reports, planners, and Notion connection info in the app will be deleted. Pages saved in Notion won't be deleted."
+            "value" : "All to-dos, reports, planners, and Notion connection info in the app will be deleted. Pages saved in Notion won't be deleted."
           }
         }
       }
@@ -8165,7 +8165,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No Completed Tasks"
+            "value" : "No Completed To-Dos"
           }
         }
       }
@@ -8175,7 +8175,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Completed inbox tasks will show up here."
+            "value" : "Completed inbox to-dos will show up here."
           }
         }
       }
@@ -8195,7 +8195,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No todos recorded in this period."
+            "value" : "No to-dos recorded in this period."
           }
         }
       }
@@ -8335,7 +8335,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Loads the last 7 days of todos and reports"
+            "value" : "Loads the last 7 days of to-dos and reports"
           }
         }
       }
@@ -8405,7 +8405,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "All todos, reports, planners, and Notion connection info will be deleted. Pages saved in Notion won't be deleted and can be managed directly in Notion."
+            "value" : "All to-dos, reports, planners, and Notion connection info will be deleted. Pages saved in Notion won't be deleted and can be managed directly in Notion."
           }
         }
       }
@@ -8491,7 +8491,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Task deleted."
+            "value" : "To-do deleted."
           }
         }
       }
@@ -8621,7 +8621,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Track repeating tasks as routines to see them here"
+            "value" : "Track repeating to-dos as routines to see them here"
           }
         }
       }
@@ -8661,7 +8661,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delete the “%@” category?\nTasks using it will have no category."
+            "value" : "Delete the “%@” category?\nTo-dos using it will have no category."
           }
         }
       }
@@ -8671,7 +8671,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delete the “%@” category?\nThe category option in your Notion planner will also be deleted.\nTasks using it will have no category."
+            "value" : "Delete the “%@” category?\nThe category option in your Notion planner will also be deleted.\nTo-dos using it will have no category."
           }
         }
       }
@@ -8721,7 +8721,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Track repeating tasks as routines and see the days you kept them in your reports."
+            "value" : "Track repeating to-dos as routines and see the days you kept them in your reports."
           }
         }
       }
@@ -8781,7 +8781,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reorder Tasks"
+            "value" : "Reorder To-Dos"
           }
         }
       }
@@ -8811,7 +8811,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "New Month at a Glance, Completed Tasks, My Patterns and Monthly Pledge cards. Tap Edit to reorder cards or turn them on and off."
+            "value" : "New Month at a Glance, Completed To-Dos, My Patterns and Monthly Pledge cards. Tap Edit to reorder cards or turn them on and off."
           }
         }
       }
@@ -8831,7 +8831,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Track repeating tasks as routines to see the days you kept them in your reports."
+            "value" : "Track repeating to-dos as routines to see the days you kept them in your reports."
           }
         }
       }
@@ -8841,7 +8841,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tasks now delete right away without a confirmation. Tap Undo or shake to bring them back. You can also reorder tasks."
+            "value" : "To-dos now delete right away without a confirmation. Tap Undo or shake to bring them back. You can also reorder to-dos."
           }
         }
       }
@@ -8871,7 +8871,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn't load task properties"
+            "value" : "Couldn't load to-do properties"
           }
         }
       }
@@ -9071,7 +9071,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Task"
+            "value" : "To-Do"
           }
         }
       }
@@ -9196,7 +9196,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When “Include Postponed in Stats” is on, tasks moved to a later day count as not done on their original day."
+            "value" : "When “Include Postponed in Stats” is on, to-dos moved to a later day count as not done on their original day."
           }
         }
       }
@@ -9206,7 +9206,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Postponed Tasks in Stats"
+            "value" : "Postponed To-Dos in Stats"
           }
         }
       }
@@ -9236,7 +9236,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Postponed tasks can now count in your reports"
+            "value" : "Postponed to-dos can now count in your reports"
           }
         }
       }
@@ -9256,7 +9256,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tasks you move to a later day now count as unfinished on the day they were planned. Turn it on from the ⋯ menu in the To-do tab or in planner settings."
+            "value" : "To-dos you move to a later day now count as unfinished on the day they were planned. Turn it on from the ⋯ menu in the To-Do tab or in planner settings."
           }
         }
       }
@@ -9266,7 +9266,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Changing how often a task repeats no longer creates a duplicate routine."
+            "value" : "Changing how often a to-do repeats no longer creates a duplicate routine."
           }
         }
       }
@@ -9446,7 +9446,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todo x Report Bug Report"
+            "value" : "TodoReport Bug Report"
           }
         }
       }
