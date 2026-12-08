@@ -25,9 +25,12 @@ struct TimeBlockTodoPickerPopup: View {
     private static let rowHeight: CGFloat = 44
     private static let maxListHeight: CGFloat = 300
 
-    /// 안 넣은 할 일 먼저, 이미 넣은 할 일은 아래로
+    /// 안 넣은 할 일 먼저, 이미 넣은 할 일은 아래로.
+    /// 묶음에 든 할 일은 빼고 맨 위 묶음 줄로만 고른다 (같은 할 일이 묶음 블록·혼자 블록에 겹치지 않게)
     private var sortedOptions: [TimeBlockTodoOption] {
-        options.filter { !$0.isPlaced } + options.filter(\.isPlaced)
+        let bundled = bundleTitleByTodoId
+        let visible = options.filter { bundled[$0.id] == nil }
+        return visible.filter { !$0.isPlaced } + visible.filter(\.isPlaced)
     }
 
     private var rangeTitle: String {
@@ -40,7 +43,8 @@ struct TimeBlockTodoPickerPopup: View {
     private var listHeight: CGFloat {
         let showsBundleRow = !isBundleMode && options.count >= TodoBundle.minimumTodoCount
         let bundleRows = isBundleMode ? 0 : bundles.count
-        let rows = options.count + bundleRows + (showsBundleRow ? 1 : 0)
+        let optionRows = isBundleMode ? options.count : sortedOptions.count
+        let rows = optionRows + bundleRows + (showsBundleRow ? 1 : 0)
         let content = CGFloat(rows) * Self.rowHeight + 8
         return min(max(content, 60), Self.maxListHeight)
     }
@@ -131,6 +135,8 @@ struct TimeBlockTodoPickerPopup: View {
                         ForEach(sortedOptions) { optionRow($0) }
                     }
                 }
+                // 두 모드가 같은 할 일 id를 써서 예전 줄(원)이 남던 문제 → 모드가 바뀌면 목록을 새로 그림
+                .id(isBundleMode)
                 .padding(.horizontal, 16)
                 .padding(.bottom, 8)
             }

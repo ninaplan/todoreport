@@ -9820,6 +9820,76 @@
           }
         }
       }
+    },
+    "아침 루틴" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morning Routine"
+          }
+        }
+      }
+    },
+    "외출" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heading Out"
+          }
+        }
+      }
+    },
+    "책상에서" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At My Desk"
+          }
+        }
+      }
+    },
+    "컴퓨터 잡무" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Computer Tasks"
+          }
+        }
+      }
+    },
+    "자기 전" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before Bed"
+          }
+        }
+      }
+    },
+    "연락하기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get in Touch"
+          }
+        }
+      }
+    },
+    "점심시간" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lunch Break"
+          }
+        }
+      }
     }
   },
   "version" : "1.2"

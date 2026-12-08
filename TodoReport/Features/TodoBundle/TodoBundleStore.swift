@@ -39,6 +39,11 @@ final class TodoBundleStore {
         return items.filter { !wanted.isDisjoint(with: $0.todoIds) }.map(\.id)
     }
 
+    /// 전체 묶음 (이름 기록을 처음 채울 때 한 번)
+    func fetchAll() -> [TodoBundleItem] {
+        (try? context.fetch(FetchDescriptor<TodoBundleItem>())) ?? []
+    }
+
     func insert(_ item: TodoBundleItem) {
         context.insert(item)
     }

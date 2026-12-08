@@ -12,8 +12,8 @@ struct TodoView: View {
     @State private var bundleSelection: TodoBundleSelectionMode? = nil
     /// 고르는 중인 할 일 id (고른 순서대로 — 기본 이름 「첫 할 일 외 N개」의 첫 할 일)
     @State private var selectedBundleTodoIds: [String] = []
-    /// 접은 묶음 (기본은 펼침)
-    @State private var collapsedBundleIds: Set<String> = []
+    /// 접은 묶음 (기본은 펼침). 기기에 저장해 두고 앱을 켤 때 불러온다 — 바뀌면 아래 onChange에서 저장
+    @State private var collapsedBundleIds: Set<String> = TodoBundleCollapseStore.load()
     /// 묶음 이름 입력 창 (새로 묶을 때·이름 바꿀 때)
     @State private var bundleNamePrompt: TodoBundleNamePrompt? = nil
     @State private var bundleNameDraft = ""
@@ -110,23 +110,21 @@ struct TodoView: View {
                     .presentationDetents([.large])
                     .presentationDragIndicator(.visible)
                 }
-                .alert(
-                    bundleNamePromptIsRename ? Text("묶음 이름 바꾸기") : Text("묶음 이름"),
-                    isPresented: Binding(
-                        get: { bundleNamePrompt != nil },
-                        set: { if !$0 { bundleNamePrompt = nil } }
-                    )
-                ) {
-                    TextField(bundleNamePlaceholder, text: $bundleNameDraft)
-                    Button("취소", role: .cancel) { bundleNamePrompt = nil }
-                    Button {
-                        confirmBundleName()
-                    } label: {
-                        bundleNamePromptIsRename ? Text("저장") : Text("묶기")
+                // 묶음 이름 (알림창 대신 팝업 — 입력칸 아래 최근 쓴 이름 알약)
+                .overlay {
+                    if bundleNamePrompt != nil {
+                        TodoBundleNamePopup(
+                            isRename: bundleNamePromptIsRename,
+                            placeholder: bundleNamePlaceholder,
+                            suggestions: TodoBundleNameHistory.suggestions(),
+                            text: $bundleNameDraft,
+                            onCancel: { bundleNamePrompt = nil },
+                            onConfirm: { confirmBundleName() }
+                        )
+                        .transition(.opacity)
                     }
-                } message: {
-                    Text("비워 두면 「첫 할 일 외 N개」로 정해져요.")
                 }
+                .animation(.easeOut(duration: 0.18), value: bundleNamePrompt != nil)
                 .sensoryFeedback(.impact, trigger: hapticImpactTrigger)
                 .sensoryFeedback(.success, trigger: hapticSuccessTrigger)
                 .sensoryFeedback(.warning, trigger: hapticWarningTrigger)
@@ -491,6 +489,10 @@ struct TodoView: View {
             // 날짜를 넘기면 고르던 것은 취소 (다른 날 할 일은 묶을 수 없음)
             .onChange(of: viewModel.selectedDate) { _, _ in
                 endBundleSelection()
+            }
+            // 접기·펼치기가 여러 곳에서 바뀌므로 저장은 여기 한 곳에서
+            .onChange(of: collapsedBundleIds) { _, ids in
+                TodoBundleCollapseStore.save(ids)
             }
             // 검색·리포트에서 접힌 묶음 안 할 일로 오면 펼친다
             .onChange(of: highlightedTodoId) { _, id in
@@ -1221,6 +1223,11 @@ struct TodoView: View {
 
     private func confirmBundleName() {
         guard let prompt = bundleNamePrompt else { return }
+        // 직접 쓴 이름만 기록 (비움·기본 이름 「첫 할 일 외 N개」는 제외)
+        let typed = bundleNameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !typed.isEmpty, typed != bundleNamePlaceholder {
+            TodoBundleNameHistory.record(typed)
+        }
         bundleNamePrompt = nil
         switch prompt {
         case .create(let ids):

@@ -55,6 +55,16 @@
 - 되돌리기(흔들기·배너 「할 일 N개를 12월 10일로 옮겼어요.」): 새 날 묶음 삭제, 원래 묶음 같은 id로 되살림, 풀렸던 블록은 `TodoBundleNotice.didRestore` → `handleBundleRestored`로 다시 묶음 블록(같은 날 그 할 일의 다른 블록도 바뀔 수 있음 — 드묾, 그대로 둠)
 - 타임블록: 묶음째 다른 날로 간 블록은 숨김 → 5분 뒤 삭제(`reconcileMovedBlocks`가 묶음 블록도 봄), 알림 끔(`syncBundleAlarm` 날짜 확인), 겹침 검사 제외. 통계: 일부만 완료한 묶음 블록은 0분(모두 완료여야 완료) → 안 한 것을 옮기면 남은 묶음이 모두 완료라 블록 시간 전체가 집중 시간 — 니나 「우선 그대로」
 
+### 묶음 이름 제안·접힘 기억·타임블록 고르기 (2026-12-08, 브랜치 `feature/bundle-move`, 실기기 확인 완료)
+
+백엔드 변경 없음 (iOS만, 기기 전용 저장).
+
+- **묶음 이름 팝업 (`TodoBundle/TodoBundleNamePopup.swift`):** 이름 알림창(`.alert`)을 알림창 모양 팝업으로 바꿈 — iOS 알림창 안엔 알약을 못 넣어서. 입력칸 아래 가로 알약(누르면 입력칸에 채움, 고쳐 쓰고 저장). 바깥 탭으로 안 닫힘. 「묶기」·「이름 바꾸기」 공용(`bundleNamePrompt`·`confirmBundleName` 그대로). 색: 고른 알약 = 포인트 컬러 0.18 바탕 + 기본 글자, 「취소」 기본 글자색, 「묶기/저장」 포인트 컬러 굵게 (다른 창과 일관성은 나중에 한꺼번에 — V2-IDEAS)
+- **이름 기록 (`TodoBundleNameHistory.swift`):** 직접 쓴 이름만 기록(비움·기본 이름 「첫 할 일 외 N개」 제외), UserDefaults `todoBundleNameHistory.v1`, 최대 20개(오래 안 쓴 것부터 삭제), 플래너 공통. 순서 = 많이 쓴 순 → 최근 순, 남는 자리 기본 이름, 알약 최대 7개. 처음 한 번 남은 묶음 이름으로 채움(`todoBundleNameHistorySeededV1`, `TodoBundleStore.fetchAll`)
+- **기본 이름 7개 (니나 결정, 이 순서):** 아침 루틴 / 외출 / 책상에서 / 컴퓨터 잡무 / 자기 전 / 연락하기 / 점심시간 (en: Morning Routine / Heading Out / At My Desk / Computer Tasks / Before Bed / Get in Touch / Lunch Break)
+- **접힘 기억 (`TodoBundleCollapseStore.swift`):** 접은 묶음 id를 UserDefaults `todoBundleCollapsedIds`에 저장 → 앱을 새로 켜도 접힌 그대로(예전엔 `@State`만이라 콜드스타트 때 모두 펼침). 저장은 `TodoView`의 `onChange(of: collapsedBundleIds)` 한 곳. 불러올 때 없는 묶음 id는 정리
+- **타임블록 할 일 고르기 (`TimeBlockTodoPickerPopup`):** 묶음에 든 할 일은 일반 목록에서 뺌 — 맨 위 묶음 줄로만(같은 할 일이 묶음 블록·혼자 블록에 겹치지 않게). ⚠️ 두 모드(일반/묶음 만들기)가 같은 할 일 id를 써서 `LazyVStack`이 예전 줄(원)을 남겼음 → `.id(isBundleMode)`로 모드 바뀌면 새로 그림
+
 ### 미완료 모아보기 (2026-12-07, 브랜치 `feature/overdue-today` ← `feature/future-recurring`, 무료)
 
 백엔드 변경 없음 (iOS만). 독립 모듈 `Features/Overdue/` (수집함 코드 안 건드림 — 줄 모양은 따로 만듦).
@@ -475,7 +485,7 @@
   - 조치: 가드 및 showDatePaywall/datePaywallMessage/dismissDatePaywall() 관련 코드 전체 제거
 
 ### 다음 할 일
-- **다음 세션 (제출 전 수정, 2026-12-08 니나):** ① 콜드스타트 때 묶음 할 일이 펼쳐져 보이는 문제 ② 타임블록 할 일 고르기 창에 묶음에 든 할 일이 또 보임 ③ 여러 개 삭제 되돌리기(노션 연동 플래너는 되돌리면 새 페이지 — 방식 먼저 정하기) ④ 앱 안 Todo/to-do/task 용어 통일(영어 스크린샷 작업과 함께)
+- **다음 세션 (제출 전 수정, 2026-12-08 니나):** ~~① 콜드스타트 묶음 펼쳐짐~~ ~~② 타임블록 고르기 창 묶음 할 일~~ (둘 다 2026-12-08 완료, + 묶음 이름 제안 추가) — 니나가 며칠 써 보고 문제 없으면 제출 준비. 남은 것 ③ 여러 개 삭제 되돌리기(노션 연동 플래너는 되돌리면 새 페이지 — 방식 먼저 정하기) ④ 앱 안 Todo/to-do/task 용어 통일(영어 스크린샷 작업과 함께)
 - **`feature/bundle-move` push 필요(니나 터미널):** `git push -u origin feature/bundle-move`. 브랜치 쌓임: `feature/timeblock-bundle` → `future-recurring` → `overdue-today` → `bundle-move` (모두 main 미병합)
 - **다음 제출 때 릴리스 노트:** 노션 다시 연결·끊김 안내, 노션에서 지운 할 일 앱에서도 정리, 묶음 날짜 옮기기 (서버 수정은 이미 모든 사용자에 적용)
 - **다음 버전(2.2.0 바로 뒤, 곧 제출 예정): 앱스토어 영어 스크린샷** — 지금까지 영어 스크린샷 없음(영어 사용자도 한국어 화면을 봄). 2026-12-04 핀터레스트 영어 핀 시작이라 필요. 같은 버전 후보: V2-IDEAS 「다음에 바로 이어갈 세부 수정」
