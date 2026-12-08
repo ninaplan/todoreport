@@ -76,7 +76,7 @@
 - Fixed the edit screen not opening after editing a repeating task's title inline and tapping More
 - The repeat of a past task can no longer be changed or stopped, which could remove records or get out of sync with Notion
 
-## [2.1.0] - 제출 예정
+## [2.1.0] - 2026-11-30 (출시 확인일, 제출일 기록 없음)
 
 ### 새 기능
 - 월간 리포트가 새로워졌습니다: 이번 달 다짐, 한 달 한눈에 보기(완료율 고리·별점 색 달력), 이달에 해낸 것(끝낸 할 일 모아보기·가장 빛난 날·드디어 해낸 일), 나의 패턴(잘 되는 요일·별점 높은/낮은 날)
