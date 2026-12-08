@@ -318,22 +318,45 @@ struct TimeBlockEditPopup: View {
                         .foregroundStyle(Color(.secondaryLabel))
                 }
             }
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    ForEach(bundle.todos) { todo in
-                        bundleTodoRow(todo, canRemove: true)
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(bundle.todos) { todo in
+                            bundleTodoRow(todo, canRemove: true)
+                        }
+                        bundleAddToggle
+                            .id(Self.bundleAddToggleId)
+                        if showsBundleAdd {
+                            ForEach(bundleAddableTodos) { addableRow($0) }
+                            newBundleTodoRow
+                        }
                     }
-                    bundleAddToggle
-                    if showsBundleAdd {
-                        ForEach(bundleAddableTodos) { addableRow($0) }
-                        newBundleTodoRow
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                // 높이를 SwiftUI에 맡기면(fixedSize) 펼쳐도 안 늘어나 새 줄이 아래에 숨었음 → 줄 수로 직접 계산
+                .frame(height: bundleListHeight(bundle))
+                // 펼치면 「할 일 추가」 줄을 맨 위로 → 펼친 목록·새 할 일 칸이 바로 보이게
+                .onChange(of: showsBundleAdd) { _, isShown in
+                    guard isShown else { return }
+                    DispatchQueue.main.async {
+                        withAnimation(.easeOut(duration: 0.18)) {
+                            proxy.scrollTo(Self.bundleAddToggleId, anchor: .top)
+                        }
                     }
                 }
             }
-            .scrollBounceBehavior(.basedOnSize)
-            .frame(maxHeight: Self.bundleSectionMaxHeight)
-            .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    private static let bundleAddToggleId = "bundleAddToggle"
+
+    /// 묶음 할 일 목록 높이: 할 일 + 「할 일 추가」 줄 (+ 펼치면 추가할 할 일·새 할 일 칸), 최대 260
+    private func bundleListHeight(_ bundle: TodoBundleInfo) -> CGFloat {
+        var rows = bundle.todos.count + 1
+        if showsBundleAdd {
+            rows += bundleAddableTodos.count + 1
+        }
+        return min(CGFloat(rows) * Self.bundleRowHeight, Self.bundleSectionMaxHeight)
     }
 
     /// ○ 체크 · 이름 · ⊖ 빼기 (2개에서 빼면 묶음이 풀려 남은 할 일의 블록이 됨)
