@@ -41,6 +41,8 @@ struct TodoReportApp: App {
             }
             .onAppear {
                 NetworkMonitor.shared.start()
+                // 노션 열쇠 거절(401) 감지 → 열쇠 새로 받기·「다시 연결」 안내
+                NotionConnectionHealth.shared.start()
                 TabBarAppearance.applyNockAccent()
                 // 앱 실행 시 로그 파일 없으면 새로 생성, 있으면 세션 구분선만 추가
                 AppLogger.shared.logNewSession()

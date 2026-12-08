@@ -347,6 +347,13 @@ final class TodoService {
             guard !Task.isCancelled else { return nil }
             print("[TodoService] 🔄 Notion fetch - \(seoulDateString(from: date)) \(notionTodos.count)개")
             upsertFromNotion(notionTodos, for: date, plannerId: pid, mappedMemoProp: mapping.memo)
+            // 목록에 없던 할 일 중 노션 휴지통에 있는 것은 앱에서도 지움
+            await NotionDeletionCheck.shared.reconcile(
+                day: date,
+                plannerId: pid,
+                seenPageIds: Set(notionTodos.map(\.notionPageId)),
+                token: token
+            )
             return true
         } catch {
             print("[TodoService] ⚠️ Notion sync 실패 - \(error.localizedDescription)")

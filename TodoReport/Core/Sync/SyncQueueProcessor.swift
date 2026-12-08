@@ -40,6 +40,11 @@ final class SyncQueueProcessor {
                     continue
                 }
 
+                // 노션 연결이 끊긴 플래너는 보내지 않고 기다린다 (재시도 횟수도 안 셈 — 다시 연결하면 보냄)
+                if NotionConnectionHealth.shared.isBroken(planner) {
+                    continue
+                }
+
                 // update todo: entityId가 localId인 경우 notionPageId로 해소
                 if item.action == "update", item.entityType == "todo" {
                     let eid = item.entityId
@@ -150,7 +155,9 @@ final class SyncQueueProcessor {
                 let remainingDesc = FetchDescriptor<SyncQueueItem>(
                     predicate: #Predicate<SyncQueueItem> { $0.status == "pending" }
                 )
-                if let remaining = try? context.fetch(remainingDesc), !remaining.isEmpty {
+                // 연결이 끊긴 플래너 것만 남았으면 다시 돌지 않는다 (무한 반복 방지)
+                if let remaining = try? context.fetch(remainingDesc),
+                   remaining.contains(where: { !NotionConnectionHealth.shared.isBroken(plannerId: $0.plannerId) }) {
                     Task { await self.process() }
                 }
             }
@@ -254,7 +261,8 @@ final class SyncQueueProcessor {
 
     private func isNotionPageNotFound(_ error: Error) -> Bool {
         guard case APIError.httpError(let statusCode) = error else { return false }
-        return statusCode == 404
+        // 410 = 노션 휴지통에 있는 페이지 (서버가 구분해서 줌) → 노션에서 지운 할 일로 보고 앱에서도 지움
+        return statusCode == 404 || statusCode == 410
     }
 
     private func isNetworkUnavailable(_ error: Error) -> Bool {

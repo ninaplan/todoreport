@@ -34,7 +34,7 @@ final class APIClient {
         #if DEBUG
         debugLogResponse(response, for: request)
         #endif
-        try validate(response)
+        try validate(response, for: request)
     }
 
     func revokeNotionToken(_ token: String) async throws {
@@ -92,7 +92,7 @@ private extension APIClient {
         #if DEBUG
         debugLogResponse(response, for: request)
         #endif
-        try validate(response)
+        try validate(response, for: request)
         do {
             return try JSONDecoder().decode(T.self, from: data)
         } catch {
@@ -101,11 +101,18 @@ private extension APIClient {
         }
     }
 
-    func validate(_ response: URLResponse) throws {
+    func validate(_ response: URLResponse, for request: URLRequest) throws {
         guard let http = response as? HTTPURLResponse else {
             throw APIError.invalidResponse
         }
         guard (200..<300).contains(http.statusCode) else {
+            // 노션이 열쇠를 거절함 → 신호만 보낸다 (열쇠 새로 받기·「끊김」 표시는 `NotionConnectionHealth`)
+            if http.statusCode == 401,
+               request.url?.path.hasPrefix("/api/notion/") == true,
+               let header = request.value(forHTTPHeaderField: "Authorization"),
+               header.hasPrefix("Bearer ") {
+                NotionAuthFailureNotice.post(token: String(header.dropFirst("Bearer ".count)))
+            }
             AppLogger.shared.error("APIClient", "HTTP 오류 - statusCode:\(http.statusCode) url:\(http.url?.path ?? "")")
             #if DEBUG
             print("[APIClient] ❌ HTTP \(http.statusCode) - \(http.url?.absoluteString ?? "unknown")")

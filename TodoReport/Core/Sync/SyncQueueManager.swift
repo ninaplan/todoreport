@@ -6,7 +6,8 @@ final class SyncQueueManager {
     static let shared = SyncQueueManager()
     private init() {
         clearUnprocessableQueueItems()
-        clearFailedItems()
+        // 실패 기록은 앱을 켤 때 지우지 않는다 (노션 연결이 끊긴 동안의 변경을 다시 연결 후 보내려고).
+        // 7일 지나면 `clearOldItems`가 지운다
         clearOldItems()
         recoverStuckProcessingItems()
     }
@@ -296,6 +297,65 @@ final class SyncQueueManager {
         Task { await SyncQueueProcessor.shared.process() }
     }
 
+    // MARK: - 다시 연결 후 (`NotionConnectionHealth`)
+
+    /// 노션 다시 연결·열쇠 새로 받기 뒤: 밀린 변경을 노션에 다시 보낸다.
+    /// - 실패 기록(failed) → 처음부터 다시 시도 (삭제도 여기로 돌아옴)
+    /// - 노션 페이지가 없는 할 일 → 만들기 (이미 만들기 기록이 있으면 건너뜀 — 중복 방지)
+    /// - 마지막으로 노션에 올라간 뒤 앱에서 고친 할 일(최근 30일) → 업데이트.
+    ///   노션 수정 시각은 분 단위라 1분 여유를 둔다
+    func recoverAfterReconnect(plannerIds: [String]) {
+        let ids = Set(plannerIds)
+        guard !ids.isEmpty else { return }
+
+        let failedDesc = FetchDescriptor<SyncQueueItem>(predicate: #Predicate<SyncQueueItem> { $0.status == "failed" })
+        var revived = 0
+        for item in (try? context.fetch(failedDesc)) ?? [] {
+            guard let plannerId = item.plannerId, ids.contains(plannerId) else { continue }
+            item.status = "pending"
+            item.retryCount = 0
+            item.requeueCount = 0
+            revived += 1
+        }
+        try? context.save()
+
+        let cutoff = Calendar.current.date(byAdding: .day, value: -30, to: .now) ?? .distantPast
+        var created = 0
+        var updated = 0
+        for plannerId in ids {
+            let pid: String? = plannerId
+            let todoDesc = FetchDescriptor<TodoItem>(predicate: #Predicate { $0.plannerId == pid })
+            for item in (try? context.fetch(todoDesc)) ?? [] {
+                if item.notionPageId.isEmpty {
+                    guard !hasAnyCreate(for: item.id) else { continue }
+                    let todo = item.toTodo()
+                    if todo.date == nil {
+                        enqueueInboxTodoCreate(todo)
+                    } else {
+                        enqueueTodoCreate(todo)
+                    }
+                    created += 1
+                } else if let modified = item.localModifiedAt, modified > cutoff,
+                          modified > (item.notionLastEditedTime ?? .distantPast).addingTimeInterval(60) {
+                    enqueueTodoUpdate(item.toTodo())
+                    updated += 1
+                }
+            }
+        }
+        AppLogger.shared.info("SyncQueue", "다시 연결 후 다시 보내기 - 실패 기록 \(revived)개, 만들기 \(created)개, 업데이트 \(updated)개")
+        processIfConnected()
+    }
+
+    /// 만들기 기록이 상태와 상관없이 있는지 (다시 보내기 중복 방지)
+    private func hasAnyCreate(for localId: String) -> Bool {
+        let descriptor = FetchDescriptor<SyncQueueItem>(
+            predicate: #Predicate<SyncQueueItem> { item in
+                item.entityId == localId && (item.action == "create" || item.action == "createInbox")
+            }
+        )
+        return (try? context.fetch(descriptor))?.isEmpty == false
+    }
+
     // MARK: - Cleanup
 
     /// Notion 미연동·플래너 없음 pending/processing 항목 정리 (기존 orphan queue 포함)
@@ -311,16 +371,6 @@ final class SyncQueueManager {
         toDelete.forEach { context.delete($0) }
         try? context.save()
         print("[SyncQueue] 🗑️ 처리 불가 항목 \(toDelete.count)개 삭제 (미연동 플래너)")
-    }
-
-    private func clearFailedItems() {
-        let descriptor = FetchDescriptor<SyncQueueItem>(
-            predicate: #Predicate<SyncQueueItem> { $0.status == "failed" || $0.retryCount >= 4 }
-        )
-        guard let items = try? context.fetch(descriptor), !items.isEmpty else { return }
-        items.forEach { context.delete($0) }
-        try? context.save()
-        print("[SyncQueue] 🗑️ failed 항목 \(items.count)개 삭제")
     }
 
     private func clearOldItems() {

@@ -69,6 +69,7 @@ struct PlannerDetailView: View {
         }
         .disabled(currentPlanner.isReadOnly)
         .navigationTitle("플래너 설정")
+        .notionReconnectResultAlert()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -247,18 +248,37 @@ struct PlannerDetailView: View {
     // MARK: - 노션 설정 (연결된 플래너)
 
     private var notionSection: some View {
-        Section("노션 설정") {
+        Section {
             NavigationLink {
                 PlannerNotionSettingsView(planner: currentPlanner, scope: .todo)
             } label: { Text("투두 DB") }
             NavigationLink {
                 PlannerNotionSettingsView(planner: currentPlanner, scope: .report)
             } label: { Text("리포트 DB") }
+            // 열쇠만 바꾼다 (할 일·리포트와 노션 페이지 연결은 그대로)
+            Button {
+                NotionConnectionHealth.shared.reconnect(currentPlanner)
+            } label: {
+                HStack {
+                    Text("노션 다시 연결")
+                    if NotionConnectionHealth.shared.isBroken(currentPlanner) {
+                        Spacer()
+                        Text("연결 끊김")
+                            .font(.footnote)
+                            .foregroundStyle(Color.orange)
+                    }
+                }
+            }
+            .disabled(NotionConnectionHealth.shared.isReconnecting)
             Button(role: .destructive) {
                 showResetNotionAlert = true
             } label: {
                 Text("노션 연결 해제")
             }
+        } header: {
+            Text("노션 설정")
+        } footer: {
+            Text("동기화가 멈췄을 때는 「노션 다시 연결」을 눌러 주세요. 할 일과 노션 페이지 연결은 그대로예요. 노션 화면에서 이 플래너 페이지를 꼭 선택해 주세요.")
         }
     }
 

@@ -9700,6 +9700,126 @@
           }
         }
       }
+    },
+    "할 일 %lld개를 %@로 옮겼어요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moved %lld to-dos to %@."
+          }
+        }
+      }
+    },
+    "노션 연결이 끊겼어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notion Disconnected"
+          }
+        }
+      }
+    },
+    "다시 연결하면 그동안 바뀐 할 일을 노션에 올려요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconnect to send your recent changes to Notion."
+          }
+        }
+      }
+    },
+    "다시 연결" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconnect"
+          }
+        }
+      }
+    },
+    "노션 연결" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notion Connection"
+          }
+        }
+      }
+    },
+    "노션 다시 연결" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconnect Notion"
+          }
+        }
+      }
+    },
+    "연결 끊김" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disconnected"
+          }
+        }
+      }
+    },
+    "동기화가 멈췄을 때는 「노션 다시 연결」을 눌러 주세요. 할 일과 노션 페이지 연결은 그대로예요. 노션 화면에서 이 플래너 페이지를 꼭 선택해 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If syncing stops, tap Reconnect Notion. Your to-dos stay linked to their Notion pages. Be sure to select this planner’s pages on the Notion screen."
+          }
+        }
+      }
+    },
+    "다른 노션 워크스페이스를 고르셨어요. 이 플래너가 연결된 워크스페이스로 다시 연결해 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You chose a different Notion workspace. Please reconnect to the workspace this planner uses."
+          }
+        }
+      }
+    },
+    "노션에 다시 연결했어요. 밀린 변경을 노션에 올리고 있어요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconnected to Notion. Sending your pending changes now."
+          }
+        }
+      }
+    },
+    "다시 연결하지 못했어요. 다시 시도해 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t reconnect. Please try again."
+          }
+        }
+      }
+    },
+    "'%@' 플래너의 노션 연결이 끊겼어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notion Disconnected for “%@”"
+          }
+        }
+      }
     }
   },
   "version" : "1.2"

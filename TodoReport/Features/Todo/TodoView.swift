@@ -22,6 +22,8 @@ struct TodoView: View {
     @State private var showPlannerSheet: Bool = false
     @State private var showQuickCapture: Bool = false
     @State private var changingDateTodo: Todo? = nil
+    /// 묶음 줄 「날짜 변경」 (안 한 할 일만 옮김)
+    @State private var changingDateBundle: TodoBundleInfo? = nil
     @State private var editingTodo: Todo? = nil
     @State private var inlineEditingTodoId: String? = nil
     @State private var showCategorySheet: Bool = false
@@ -83,6 +85,20 @@ struct TodoView: View {
                     }
                 ))
                 .modifier(TodoViewAlertsModifier(viewModel: viewModel))
+                .notionReconnectResultAlert()
+                // 노션 다시 연결 뒤 노션에서 다시 받기
+                .onReceive(NotificationCenter.default.publisher(for: NotionAuthFailureNotice.didRestore)) { _ in
+                    Task { await viewModel.refreshFromNotion() }
+                }
+                .sheet(item: $changingDateBundle) { bundle in
+                    TodoDateChangeSheet(initialDate: viewModel.selectedDate) { newDate in
+                        withAnimation(.easeInOut(duration: 0.3)) {
+                            viewModel.moveBundle(bundle, to: newDate)
+                        }
+                        hapticSuccessTrigger.toggle()
+                    }
+                    .presentationDragIndicator(.visible)
+                }
                 // 미완료 모아보기 (Features/Overdue). 닫으면 옮긴 할 일이 보이게 다시 불러온다
                 .sheet(isPresented: $showOverdueSheet, onDismiss: {
                     refreshInboxBadge()
@@ -336,6 +352,20 @@ struct TodoView: View {
     private var todoScrollList: some View {
         ScrollViewReader { proxy in
             List {
+                // 노션 연결이 끊겼을 때만 (같은 워크스페이스를 다른 기기에서 연결 등)
+                if let planner = NotionConnectionHealth.shared.brokenPlannerToShow(
+                    selected: PlannerService.shared.selectedPlanner
+                ) {
+                    Section {
+                        NotionReconnectBanner(
+                            planner: planner,
+                            showsPlannerName: planner.id != PlannerService.shared.selectedPlanner?.id
+                        )
+                    }
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+                }
                 Section {
                     DailyReportCard(
                         viewModel: dailyReportViewModel,
@@ -652,6 +682,7 @@ struct TodoView: View {
         showQuickCapture = false
         showCategorySheet = false
         changingDateTodo = nil
+        changingDateBundle = nil
         editingTodo = nil
         inlineEditingTodoId = nil
         isAddingTodo = false
@@ -966,6 +997,21 @@ struct TodoView: View {
             } label: {
                 Label("할 일 추가", systemImage: "plus")
             }
+            // 안 한 할 일만 옮긴다 (다 끝낸 묶음은 옮길 게 없음)
+            Button {
+                withAnimation(.easeInOut(duration: 0.3)) {
+                    viewModel.moveBundleToTomorrow(info)
+                }
+            } label: {
+                Label("내일하기", systemImage: "sunrise")
+            }
+            .disabled(info.isAllDone)
+            Button {
+                changingDateBundle = info
+            } label: {
+                Label("날짜 변경", systemImage: "calendar")
+            }
+            .disabled(info.isAllDone)
             Button {
                 withAnimation(.easeInOut(duration: 0.3)) {
                     viewModel.dissolveBundle(id: info.id)
@@ -991,6 +1037,27 @@ struct TodoView: View {
                 }
                 .labelStyle(.iconOnly)
                 .tint(info.isPinned ? .gray : Color(red: 1, green: 0.584, blue: 0))
+            }
+        }
+        // 할 일 줄과 같게 왼쪽으로 밀면 날짜 변경·내일하기 (안 한 할 일만 옮김, 삭제는 없음)
+        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+            if !isReordering, !info.isAllDone {
+                Button {
+                    changingDateBundle = info
+                } label: {
+                    Label("날짜 변경", systemImage: "calendar")
+                }
+                .labelStyle(.iconOnly)
+                .tint(Color(red: 1, green: 0.584, blue: 0))
+                Button {
+                    withAnimation(.easeInOut(duration: 0.3)) {
+                        viewModel.moveBundleToTomorrow(info)
+                    }
+                } label: {
+                    Label("내일하기", systemImage: "sunrise")
+                }
+                .labelStyle(.iconOnly)
+                .tint(.blue)
             }
         }
         .daySlide(viewModel.daySlide)
