@@ -88,6 +88,17 @@ extension TimeBlockService {
         bundles.infos(day: day)
     }
 
+    /// 고르기 창: 그날 이미 블록에 넣은 묶음별 블록 시간 합계 (분). 없는 묶음은 키 없음
+    func placedMinutesByBundle(for day: Date) -> [String: Int] {
+        let dayStart = Calendar.current.startOfDay(for: day)
+        var result: [String: Int] = [:]
+        for block in fetchBlocks(day: dayStart) {
+            guard let bundleId = block.bundleId else { continue }
+            result[bundleId, default: 0] += block.durationMinutes
+        }
+        return result
+    }
+
     /// 묶음 편집 팝업 「＋ 할 일 추가」 목록: 그날 할 일 중 이 묶음에 없는 것
     func fetchAddableTodos(blockId: String) async -> [TodoBundleTodo] {
         guard let item = fetchItem(id: blockId), let bundleId = item.bundleId else { return [] }

@@ -64,6 +64,7 @@
 - **기본 이름 7개 (니나 결정, 이 순서):** 아침 루틴 / 외출 / 책상에서 / 컴퓨터 잡무 / 자기 전 / 연락하기 / 점심시간 (en: Morning Routine / Heading Out / At My Desk / Computer Tasks / Before Bed / Get in Touch / Lunch Break)
 - **접힘 기억 (`TodoBundleCollapseStore.swift`):** 접은 묶음 id를 UserDefaults `todoBundleCollapsedIds`에 저장 → 앱을 새로 켜도 접힌 그대로(예전엔 `@State`만이라 콜드스타트 때 모두 펼침). 저장은 `TodoView`의 `onChange(of: collapsedBundleIds)` 한 곳. 불러올 때 없는 묶음 id는 정리
 - **묶음 블록 편집 팝업 「할 일 추가」 (`TimeBlockEditPopup`):** 펼쳐도 목록 높이가 안 늘어나(`fixedSize`) 새 줄이 스크롤 아래에 숨었음 → 높이를 줄 수 × 36pt(최대 260)로 직접 계산 + 펼치면 「할 일 추가」 줄을 맨 위로 스크롤. 묶음 할 일 체크·추가·빼기는 바로 저장이라 ✓가 안 진해지는 건 그대로 둠(니나: A ✓ 진하게 / B 안내 한 줄 둘 다 보류)
+- **고르기 창 이미 넣은 줄:** 그날 블록에 넣은 묶음도 할 일처럼 아래로(안 넣은 할 일 → 넣은 묶음 → 넣은 할 일) + 블록 시간 합계 태그, 넣은 줄(할 일·묶음) 모두 연하게 0.45(다시 넣기는 가능). 합계 `TimeBlockService.placedMinutesByBundle`, 글자 규칙 `TimeBlockTodoOption.durationText`
 - **영어 용어 통일 (`1f433fa`):** Todo·task → 문장 to-do(s) / 제목·버튼 To-Do(s), 노션 To-Do DB, 오류 신고 메일 제목 TodoReport. 예외: 일반 영어 「hard tasks」(리포트 코칭 2개), 묶음 기본 이름 「Computer Tasks」. 앱스토어 영어 설명·스크린샷은 제출 때
 - **타임블록 할 일 고르기 (`TimeBlockTodoPickerPopup`):** 묶음에 든 할 일은 일반 목록에서 뺌 — 맨 위 묶음 줄로만(같은 할 일이 묶음 블록·혼자 블록에 겹치지 않게). ⚠️ 두 모드(일반/묶음 만들기)가 같은 할 일 id를 써서 `LazyVStack`이 예전 줄(원)을 남겼음 → `.id(isBundleMode)`로 모드 바뀌면 새로 그림
 

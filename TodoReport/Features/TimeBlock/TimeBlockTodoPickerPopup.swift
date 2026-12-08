@@ -11,6 +11,8 @@ struct TimeBlockTodoPickerPopup: View {
     let onCreate: (String) -> Void
     /// 그날 묶음들
     let bundles: [TodoBundleInfo]
+    /// 그날 이미 블록에 넣은 묶음별 블록 시간 합계 (분) — 아래로 내리고 연하게
+    var bundlePlacedMinutes: [String: Int] = [:]
     let onPickBundle: (TodoBundleInfo) -> Void
     /// 묶음 블록 만들기 (고른 할 일 id, 고른 순서대로)
     let onCreateBundle: ([String]) -> Void
@@ -24,6 +26,12 @@ struct TimeBlockTodoPickerPopup: View {
 
     private static let rowHeight: CGFloat = 44
     private static let maxListHeight: CGFloat = 300
+
+    /// 이미 넣은 줄(할 일·묶음)은 연하게 (다시 눌러 넣을 수는 있음)
+    private static let placedOpacity: Double = 0.45
+
+    private var unplacedBundles: [TodoBundleInfo] { bundles.filter { bundlePlacedMinutes[$0.id] == nil } }
+    private var placedBundles: [TodoBundleInfo] { bundles.filter { bundlePlacedMinutes[$0.id] != nil } }
 
     /// 안 넣은 할 일 먼저, 이미 넣은 할 일은 아래로.
     /// 묶음에 든 할 일은 빼고 맨 위 묶음 줄로만 고른다 (같은 할 일이 묶음 블록·혼자 블록에 겹치지 않게)
@@ -123,7 +131,7 @@ struct TimeBlockTodoPickerPopup: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     if !isBundleMode {
-                        ForEach(bundles) { bundleRow($0) }
+                        ForEach(unplacedBundles) { bundleRow($0) }
                         // 할 일이 2개 이상일 때만 묶을 수 있다
                         if options.count >= TodoBundle.minimumTodoCount {
                             startBundleRow
@@ -132,7 +140,10 @@ struct TimeBlockTodoPickerPopup: View {
                     if isBundleMode {
                         ForEach(bundleModeOptions) { bundleOptionRow($0) }
                     } else {
-                        ForEach(sortedOptions) { optionRow($0) }
+                        // 안 넣은 할 일 → 이미 넣은 묶음 → 이미 넣은 할 일 (넣은 것은 아래·연하게)
+                        ForEach(sortedOptions.filter { !$0.isPlaced }) { optionRow($0) }
+                        ForEach(placedBundles) { bundleRow($0) }
+                        ForEach(sortedOptions.filter(\.isPlaced)) { optionRow($0) }
                     }
                 }
                 // 두 모드가 같은 할 일 id를 써서 예전 줄(원)이 남던 문제 → 모드가 바뀌면 목록을 새로 그림
@@ -168,6 +179,7 @@ struct TimeBlockTodoPickerPopup: View {
                         .fixedSize()
                 }
             }
+            .opacity(option.isPlaced ? Self.placedOpacity : 1)
             .frame(height: Self.rowHeight)
             .contentShape(Rectangle())
         }
@@ -210,7 +222,17 @@ struct TimeBlockTodoPickerPopup: View {
                 TodoBundleTitleText(bundle: bundle)
                     .foregroundStyle(Color(.label))
                 Spacer(minLength: 8)
-                if let progress = bundle.progressText {
+                if let minutes = bundlePlacedMinutes[bundle.id] {
+                    // 이미 넣은 묶음: 할 일 줄과 같은 블록 시간 합계 태그
+                    Text(verbatim: TimeBlockTodoOption.durationText(minutes))
+                        .font(.caption)
+                        .monospacedDigit()
+                        .foregroundStyle(Color(.secondaryLabel))
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                        .fixedSize()
+                } else if let progress = bundle.progressText {
                     Text(verbatim: progress)
                         .font(.caption)
                         .monospacedDigit()
@@ -218,6 +240,7 @@ struct TimeBlockTodoPickerPopup: View {
                         .fixedSize()
                 }
             }
+            .opacity(bundlePlacedMinutes[bundle.id] != nil ? Self.placedOpacity : 1)
             .frame(height: Self.rowHeight)
             .contentShape(Rectangle())
         }

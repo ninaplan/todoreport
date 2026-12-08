@@ -40,6 +40,8 @@ final class TimeBlockViewModel {
     private(set) var todoOptions: [TimeBlockTodoOption] = []
     /// 고르기 창 맨 위에 보여 줄 그날 묶음들 (투두 탭 묶음 포함)
     private(set) var bundleOptions: [TodoBundleInfo] = []
+    /// 그날 이미 블록에 넣은 묶음별 블록 시간 합계 (고르기 창에서 아래로 내리고 연하게)
+    private(set) var bundlePlacedMinutes: [String: Int] = [:]
     /// 묶음 편집 팝업 「＋ 할 일 추가」 목록 (그날 할 일 중 묶음에 없는 것)
     private(set) var bundleAddableTodos: [TodoBundleTodo] = []
 
@@ -393,6 +395,7 @@ final class TimeBlockViewModel {
         pickerRequest = TimeBlockSlotRequest(day: selectedDate, startMinute: range.start, endMinute: range.end)
         todoOptions = []
         bundleOptions = service.fetchBundleOptions(for: selectedDate)
+        bundlePlacedMinutes = service.placedMinutesByBundle(for: selectedDate)
         Task { todoOptions = await service.fetchTodoOptions(for: selectedDate) }
     }
 
@@ -400,6 +403,7 @@ final class TimeBlockViewModel {
         pickerRequest = nil
         todoOptions = []
         bundleOptions = []
+        bundlePlacedMinutes = [:]
     }
 
     func placeTodo(_ option: TimeBlockTodoOption) {

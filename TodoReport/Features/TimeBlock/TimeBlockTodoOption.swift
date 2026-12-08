@@ -13,9 +13,12 @@ struct TimeBlockTodoOption: Identifiable, Equatable {
     var isPlaced: Bool { !placedStartMinutes.isEmpty }
 
     /// 1h30m / 분이 0이면 1h / 1시간 미만이면 45m (리포트 집중 시간과 같은 규칙)
-    var placedTotalText: String {
-        let hours = placedTotalMinutes / 60
-        let rest = placedTotalMinutes % 60
+    var placedTotalText: String { Self.durationText(placedTotalMinutes) }
+
+    /// 묶음 줄도 같은 규칙으로 쓴다
+    static func durationText(_ minutes: Int) -> String {
+        let hours = minutes / 60
+        let rest = minutes % 60
         if hours == 0 { return "\(rest)m" }
         return rest == 0 ? "\(hours)h" : "\(hours)h\(rest)m"
     }

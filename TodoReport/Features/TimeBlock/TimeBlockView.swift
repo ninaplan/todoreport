@@ -93,6 +93,7 @@ struct TimeBlockView: View {
                     onPick: { viewModel.placeTodo($0) },
                     onCreate: { viewModel.createTodoInSlot(title: $0) },
                     bundles: viewModel.bundleOptions,
+                    bundlePlacedMinutes: viewModel.bundlePlacedMinutes,
                     onPickBundle: { viewModel.placeBundle($0) },
                     onCreateBundle: { viewModel.createBundleInSlot(todoIds: $0) },
                     onClose: { viewModel.dismissPicker() }
