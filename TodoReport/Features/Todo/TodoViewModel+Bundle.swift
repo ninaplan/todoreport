@@ -79,6 +79,44 @@ extension TodoViewModel {
         refreshBundles()
     }
 
+    // MARK: - 날짜 옮기기 (안 한 할 일만)
+
+    /// 묶음 「내일하기」: 지금 보는 날 다음 날로 (할 일 줄 내일하기와 같은 기준)
+    func moveBundleToTomorrow(_ bundle: TodoBundleInfo) {
+        guard let nextDay = Calendar.current.date(byAdding: .day, value: 1, to: selectedDate) else { return }
+        moveBundle(bundle, to: nextDay)
+    }
+
+    /// 묶음 날짜 바꾸기: 안 한 할 일만 옮긴다 (완료한 할 일은 그날에 남음, 나누기 규칙은 `TodoBundleService.moveIncompleteTodos`).
+    /// 되돌리기는 흔들기·배너로 한 번에
+    func moveBundle(_ bundle: TodoBundleInfo, to newDate: Date) {
+        guard !isCurrentPlannerReadOnly else { showReadOnlyAlert = true; return }
+        let title = bundle.displayTitle
+        Task { @MainActor in
+            do {
+                guard let record = try await TodoBundleService.shared.moveIncompleteTodos(id: bundle.id, to: newDate) else {
+                    return
+                }
+                await fetchLocalTodos()
+                refreshBundles()
+                let count = record.movedTodos.count
+                let dateText = newDate.formatted(.dateTime.month().day())
+                AppUndoCenter.shared.register(
+                    confirmTitle: String(localized: "'\(title)' 날짜를 원래대로 되돌릴까요?"),
+                    bannerMessage: String(localized: "할 일 \(count)개를 \(dateText)로 옮겼어요.")
+                ) { [weak self] in
+                    await TodoBundleService.shared.undoMove(record)
+                    await self?.fetchLocalTodos()
+                    self?.refreshBundles()
+                }
+            } catch {
+                AppLogger.shared.error("TodoViewModel", "묶음 날짜 옮기기 실패 \(error.localizedDescription)")
+                showTodoSaveFailedAlert = true
+                refreshBundles()
+            }
+        }
+    }
+
     // MARK: - 순서 바꾸기 (묶음 포함)
 
     /// 「순서 바꾸기」 모드 줄 (묶음은 묶음 줄 + 안쪽 할 일)

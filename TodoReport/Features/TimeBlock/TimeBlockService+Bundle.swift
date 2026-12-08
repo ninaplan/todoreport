@@ -27,8 +27,16 @@ extension TimeBlockService {
         var goneBlockIds: [String] = []
         var alarmItems: [TimeBlockItem] = []
         var changed = false
+        var movedBlockTodoIds: [String] = []
 
         for block in blocks {
+            // 묶음째 다른 날로 옮김 → 할 일 옮길 때처럼 숨기고 5분 뒤 삭제 (`reconcileMovedBlocks`)
+            if let bundleId = block.bundleId,
+               let bundleDay = TodoBundleStore.shared.fetch(id: bundleId)?.day,
+               !Calendar.current.isDate(bundleDay, inSameDayAs: block.day) {
+                movedBlockTodoIds.append(block.todoId)
+                continue
+            }
             guard let bundleId = block.bundleId, let info = bundles.info(id: bundleId) else {
                 // 묶음이 방금 풀려 남은 할 일의 일반 블록이 됐으면 그대로 보여 준다 (`handleBundleDissolved`)
                 if let converted = convertedEntry(blockId: block.id, categories: categories) {
@@ -69,6 +77,9 @@ extension TimeBlockService {
         }
         TimeBlockNotificationManager.shared.cancel(blockIds: goneBlockIds)
         alarmItems.forEach { syncAlarm(for: $0) }
+        if !movedBlockTodoIds.isEmpty {
+            reconcileMovedBlocks(todoIds: movedBlockTodoIds)
+        }
         return entries
     }
 
@@ -163,7 +174,11 @@ extension TimeBlockService {
     /// 묶음 블록 알림: 제목은 묶음 이름, 묶은 할 일을 모두 끝냈으면 없음
     func syncBundleAlarm(for item: TimeBlockItem) {
         let manager = TimeBlockNotificationManager.shared
-        guard let bundleId = item.bundleId, let info = bundles.info(id: bundleId) else {
+        guard let bundleId = item.bundleId,
+              let bundleDay = TodoBundleStore.shared.fetch(id: bundleId)?.day,
+              Calendar.current.isDate(bundleDay, inSameDayAs: item.day),
+              let info = bundles.info(id: bundleId) else {
+            // 묶음이 사라졌거나 다른 날로 옮겨 갔으면 알림 없음
             manager.cancel(blockIds: [item.id])
             return
         }
@@ -197,6 +212,21 @@ extension TimeBlockService {
         } else {
             items.forEach { syncAlarm(for: $0) }
         }
+    }
+
+    /// 풀렸던 묶음이 되살아났을 때 (`TodoBundleNotice.didRestore`, 날짜 옮기기 되돌리기):
+    /// 풀리면서 남은 할 일 블록이 된 그날 블록을 다시 묶음 블록으로
+    func handleBundleRestored(bundleId: String, fromTodoId: String, day: Date) {
+        let dayStart = Calendar.current.startOfDay(for: day)
+        let descriptor = FetchDescriptor<TimeBlockItem>(
+            predicate: #Predicate { $0.todoId == fromTodoId && $0.day == dayStart }
+        )
+        let items = (try? context.fetch(descriptor)) ?? []
+        guard !items.isEmpty else { return }
+        let bundleTodoId = TimeBlockBundle.todoId(forBundle: bundleId)
+        items.forEach { $0.todoId = bundleTodoId }
+        try? context.save()
+        items.forEach { syncAlarm(for: $0) }
     }
 
     // MARK: - Private

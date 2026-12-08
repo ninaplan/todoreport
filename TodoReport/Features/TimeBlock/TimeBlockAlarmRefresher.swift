@@ -9,6 +9,7 @@ final class TimeBlockAlarmRefresher {
 
     private var observer: NSObjectProtocol?
     private var bundleObserver: NSObjectProtocol?
+    private var bundleRestoreObserver: NSObjectProtocol?
 
     private init() {}
 
@@ -37,6 +38,19 @@ final class TimeBlockAlarmRefresher {
             let remaining = note.userInfo?[TodoBundleNotice.remainingTodoIdKey] as? String
             MainActor.assumeIsolated {
                 TimeBlockService.shared.handleBundleDissolved(bundleId: bundleId, remainingTodoId: remaining)
+            }
+        }
+        // 풀렸던 묶음이 되돌리기로 살아나면 그 할 일 블록을 다시 묶음 블록으로
+        bundleRestoreObserver = NotificationCenter.default.addObserver(
+            forName: TodoBundleNotice.didRestore,
+            object: nil,
+            queue: nil
+        ) { note in
+            guard let bundleId = note.userInfo?[TodoBundleNotice.bundleIdKey] as? String,
+                  let todoId = note.userInfo?[TodoBundleNotice.fromTodoIdKey] as? String,
+                  let day = note.userInfo?[TodoBundleNotice.dayKey] as? Date else { return }
+            MainActor.assumeIsolated {
+                TimeBlockService.shared.handleBundleRestored(bundleId: bundleId, fromTodoId: todoId, day: day)
             }
         }
         // 앱을 새로 켜면 실행 취소 기회가 없으므로, 다른 날로 간 할 일의 블록은 바로 지운다

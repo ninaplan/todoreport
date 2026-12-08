@@ -58,4 +58,14 @@ enum TodoBundleNotice {
         info[remainingTodoIdKey] = remainingTodoId
         NotificationCenter.default.post(name: didDissolve, object: nil, userInfo: info)
     }
+
+    /// 풀렸던 묶음이 되살아났다는 신호 (날짜 옮기기 되돌리기). 타임블록이 그날 `fromTodoId` 블록을 다시 묶음 블록으로 바꾼다
+    static let didRestore = Notification.Name("todoBundleDidRestore")
+    static let fromTodoIdKey = "fromTodoId"
+    static let dayKey = "day"
+
+    static func postRestored(bundleId: String, fromTodoId: String, day: Date) {
+        let info: [String: Any] = [bundleIdKey: bundleId, fromTodoIdKey: fromTodoId, dayKey: day]
+        NotificationCenter.default.post(name: didRestore, object: nil, userInfo: info)
+    }
 }

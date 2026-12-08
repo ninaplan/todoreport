@@ -674,7 +674,11 @@ final class TimeBlockService {
         let items: [TimeBlockItem]
         if let todoIds {
             guard !todoIds.isEmpty else { return }
-            let descriptor = FetchDescriptor<TimeBlockItem>(predicate: #Predicate { todoIds.contains($0.todoId) })
+            // 이 할 일들이 든 묶음의 블록도 (묶음째 다른 날로 옮겼을 수 있음)
+            let bundleBlockTodoIds = TodoBundleService.shared.bundleIds(containingAny: todoIds)
+                .map { TimeBlockBundle.todoId(forBundle: $0) }
+            let targetIds = todoIds + bundleBlockTodoIds
+            let descriptor = FetchDescriptor<TimeBlockItem>(predicate: #Predicate { targetIds.contains($0.todoId) })
             items = (try? context.fetch(descriptor)) ?? []
         } else {
             items = (try? context.fetch(FetchDescriptor<TimeBlockItem>())) ?? []
@@ -685,9 +689,16 @@ final class TimeBlockService {
         var toDelete: [TimeBlockItem] = []
         var startedHiding = false
         for item in items {
-            // 지워진 할 일의 블록은 기존 경로(`removeBlocksOfDeletedTodos`)가 정리한다
-            guard let todo = fetchTodo(id: item.todoId) else { continue }
-            if let date = todo.date, Calendar.current.isDate(date, inSameDayAs: item.day) {
+            // 지워진 할 일의 블록은 기존 경로(`removeBlocksOfDeletedTodos`)가, 사라진 묶음의 블록은 `bundleEntries`가 정리한다
+            let movedOnDay: Date?
+            if let bundleId = item.bundleId {
+                guard let bundle = TodoBundleStore.shared.fetch(id: bundleId) else { continue }
+                movedOnDay = bundle.day
+            } else {
+                guard let todo = fetchTodo(id: item.todoId) else { continue }
+                movedOnDay = todo.date
+            }
+            if let date = movedOnDay, Calendar.current.isDate(date, inSameDayAs: item.day) {
                 guard movedHiddenSince.removeValue(forKey: item.id) != nil else { continue }
                 if isOccupiedByOtherBlock(item) {
                     toDelete.append(item)
@@ -735,7 +746,11 @@ final class TimeBlockService {
 
     /// 블록의 할 일이 아직 그 블록 날짜에 있는지 (= 화면에 보이는 블록)
     private func isTodoOnBlockDay(_ block: TimeBlock) -> Bool {
-        if block.isBundle { return true }
+        if let bundleId = block.bundleId {
+            // 묶음째 다른 날로 옮긴 블록은 숨김 → 자리 차지 안 함
+            guard let day = TodoBundleStore.shared.fetch(id: bundleId)?.day else { return false }
+            return Calendar.current.isDate(day, inSameDayAs: block.day)
+        }
         // 남겨 둔 기록 블록도 그날 화면에 보이므로 자리를 차지한다
         if Self.isKeptRecord(block) { return true }
         guard let date = fetchTodo(id: block.todoId)?.date else { return false }

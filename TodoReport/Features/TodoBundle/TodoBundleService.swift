@@ -13,6 +13,10 @@ final class TodoBundleService {
     private var store: TodoBundleStore { TodoBundleStore.shared }
     private var currentPlannerId: String? { PlannerService.shared.selectedPlanner?.id }
 
+    /// 날짜를 옮기는 중인 묶음. 할 일 날짜를 하나씩 바꾸는 사이(그 사이 알림 정리 등이 묶음을 읽음)
+    /// 「그날에 없는 할 일」로 보고 묶음을 풀지 않게 정리 검사에서 뺀다
+    private var movingBundleIds: Set<String> = []
+
     // MARK: - 조회
 
     /// 묶음 하나 (정리 후). 없거나 비었으면 nil
@@ -193,6 +197,114 @@ final class TodoBundleService {
         return target
     }
 
+    // MARK: - 날짜 옮기기 (안 한 할 일만)
+
+    /// 묶음의 안 한 할 일을 다른 날로 옮긴다. 완료한 할 일은 원래 날에 남는다.
+    /// - 완료가 없으면 묶음째 옮김 (같은 묶음, 날짜만). 원래 날 묶음 블록은 할 일 옮길 때처럼 숨김 → 5분 뒤 삭제 (타임블록이 처리)
+    /// - 완료가 있으면 나눔: 원래 날 = 완료한 할 일 (하나면 묶음이 풀림 → 블록은 그 할 일 블록),
+    ///   새 날 = 옮긴 할 일 묶음 (2개 이상일 때, 이름·카테고리·고정 그대로)
+    /// 할 일 날짜는 `TodoService.updateTodo` 평소 경로 → 노션·알림·위젯·미룬 기록이 할 일 하나 옮길 때와 같다
+    /// - Returns: 되돌리기 기록 (옮길 할 일이 없으면 nil)
+    @discardableResult
+    func moveIncompleteTodos(id: String, to newDay: Date) async throws -> TodoBundleMoveRecord? {
+        try checkWritable()
+        guard let item = store.fetch(id: id) else { return nil }
+        let dayStart = Calendar.current.startOfDay(for: newDay)
+        guard dayStart != item.day else { return nil }
+        let todos = cleanedTodos(item)
+        saveQuietly()
+        let incomplete = todos.filter { !$0.isCompleted }
+        guard !incomplete.isEmpty else { return nil }
+        let completedIds = todos.filter(\.isCompleted).map(\.id)
+        let snapshot = TodoBundleSnapshot(item)
+
+        var newBundleId: String?
+        var dissolvedRemainingTodoId: String?
+        movingBundleIds.insert(id)
+        defer {
+            movingBundleIds.remove(id)
+            if let newBundleId { movingBundleIds.remove(newBundleId) }
+        }
+
+        if completedIds.isEmpty {
+            item.day = dayStart
+        } else {
+            if incomplete.count >= TodoBundle.minimumTodoCount {
+                let newItem = TodoBundleItem(
+                    plannerId: item.plannerId,
+                    day: dayStart,
+                    customTitle: item.customTitle,
+                    categoryId: item.categoryId,
+                    todoIds: incomplete.map(\.id)
+                )
+                newItem.isPinned = item.isPinned
+                store.insert(newItem)
+                newBundleId = newItem.id
+                movingBundleIds.insert(newItem.id)
+            }
+            item.todoIds = completedIds
+            if completedIds.count < TodoBundle.minimumTodoCount {
+                dissolvedRemainingTodoId = completedIds.first
+                dissolve(item, remainingTodoId: completedIds.first)
+            }
+        }
+        try save()
+
+        for todo in incomplete {
+            var moved = todo
+            TodoScheduledTime.applyingDateChange(to: &moved, newDate: dayStart)
+            moved.markLocallyModified()
+            try await TodoService.shared.updateTodo(moved)
+        }
+        return TodoBundleMoveRecord(
+            bundle: snapshot,
+            newBundleId: newBundleId,
+            dissolvedRemainingTodoId: dissolvedRemainingTodoId,
+            movedTodos: incomplete
+        )
+    }
+
+    /// `moveIncompleteTodos` 되돌리기: 새 날 묶음을 지우고, 원래 묶음(같은 id)과 할 일 날짜를 되살린다
+    func undoMove(_ record: TodoBundleMoveRecord) async {
+        let snapshot = record.bundle
+        movingBundleIds.insert(snapshot.id)
+        defer { movingBundleIds.remove(snapshot.id) }
+
+        if let newBundleId = record.newBundleId, let newItem = store.fetch(id: newBundleId) {
+            dissolve(newItem, remainingTodoId: nil)
+        }
+        var recreated = false
+        if let item = store.fetch(id: snapshot.id) {
+            item.day = snapshot.day
+            item.todoIds = snapshot.todoIds
+        } else {
+            let item = TodoBundleItem(
+                id: snapshot.id,
+                plannerId: snapshot.plannerId,
+                day: snapshot.day,
+                customTitle: snapshot.customTitle,
+                categoryId: snapshot.categoryId,
+                todoIds: snapshot.todoIds
+            )
+            item.isPinned = snapshot.isPinned
+            item.sortOrder = snapshot.sortOrder
+            item.createdAt = snapshot.createdAt
+            store.insert(item)
+            recreated = true
+        }
+        saveQuietly()
+        if recreated, let todoId = record.dissolvedRemainingTodoId {
+            // 풀리면서 그 할 일 블록이 된 블록을 다시 묶음 블록으로
+            TodoBundleNotice.postRestored(bundleId: snapshot.id, fromTodoId: todoId, day: snapshot.day)
+        }
+
+        for original in record.movedTodos {
+            var restored = original
+            restored.markLocallyModified()
+            try? await TodoService.shared.updateTodo(restored)
+        }
+    }
+
     // MARK: - Private
 
     /// 그날 다른 묶음에서 이 할 일들을 뺀다 (비면 그 묶음은 지움). 저장은 부르는 쪽에서
@@ -209,6 +321,9 @@ final class TodoBundleService {
 
     /// 그날에 아직 있는 할 일만 남긴다 (묶은 순서). 바뀌면 칸을 고치고, 하나 이하면 묶음을 풀고 빈 목록. 저장은 부르는 쪽에서
     private func cleanedTodos(_ item: TodoBundleItem) -> [Todo] {
+        if movingBundleIds.contains(item.id) {
+            return item.todoIds.compactMap { fetchTodo(id: $0) }
+        }
         let todos = item.todoIds.compactMap { fetchTodo(id: $0) }.filter { isOnDay($0, item.day) }
         guard todos.count >= TodoBundle.minimumTodoCount else {
             dissolve(item, remainingTodoId: todos.first?.id)
@@ -302,4 +417,40 @@ enum TodoBundleError: Error, Equatable {
     /// 읽기 전용(구독 만료) 플래너
     case readOnlyPlanner
     case saveFailed
+}
+
+/// 묶음 날짜 옮기기 전 모습 (되돌리기용)
+struct TodoBundleSnapshot {
+    let id: String
+    let plannerId: String?
+    let day: Date
+    let customTitle: String?
+    let categoryId: String?
+    let todoIds: [String]
+    let isPinned: Bool
+    let sortOrder: Double?
+    let createdAt: Date
+
+    init(_ item: TodoBundleItem) {
+        id = item.id
+        plannerId = item.plannerId
+        day = item.day
+        customTitle = item.customTitle
+        categoryId = item.categoryId
+        todoIds = item.todoIds
+        isPinned = item.isPinned
+        sortOrder = item.sortOrder
+        createdAt = item.createdAt
+    }
+}
+
+/// `TodoBundleService.moveIncompleteTodos` 결과 (되돌리기용)
+struct TodoBundleMoveRecord {
+    let bundle: TodoBundleSnapshot
+    /// 나눴을 때 새 날에 만든 묶음
+    let newBundleId: String?
+    /// 원래 묶음이 풀리며 남은 완료 할 일 (블록이 그 할 일 블록이 됨)
+    let dissolvedRemainingTodoId: String?
+    /// 옮기기 전 할 일
+    let movedTodos: [Todo]
 }
