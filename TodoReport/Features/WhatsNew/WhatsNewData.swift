@@ -2,6 +2,36 @@ import Foundation
 
 let whatsNewReleases: [WhatsNewRelease] = [
     WhatsNewRelease(
+        id: "2.3.0",
+        symbolName: "square.stack",
+        items: [
+            String(localized: "할 일 묶기"),
+            String(localized: "미완료 모아보기"),
+            String(localized: "다가올 날 미리 계획하기")
+        ],
+        showsPopup: true,
+        popupTitle: String(localized: "새로 추가된 기능"),
+        popupSubtitle: String(localized: "한 번에 할 일을 묶어 보세요"),
+        popupItems: [
+            WhatsNewRelease.PopupItem(
+                symbolName: "square.stack",
+                title: String(localized: "할 일 묶기"),
+                description: String(localized: "외출 전, 책상에서처럼 한 번에 할 일을 한 줄로 묶어 접고 펼칠 수 있어요. 투두 탭 ⋯(메뉴)에서 「할 일 묶기」를 눌러 보세요. Pro는 묶음째 타임블록에 넣을 수 있어요.")
+            ),
+            WhatsNewRelease.PopupItem(
+                symbolName: "calendar.badge.exclamationmark",
+                title: String(localized: "미완료 모아보기"),
+                description: String(localized: "지난 날짜에 못 한 할 일을 한곳에서 보고, 오늘로 옮기거나 한 번에 정리할 수 있어요. 투두 탭 ⋯(메뉴) 맨 아래에 있어요.")
+            ),
+            WhatsNewRelease.PopupItem(
+                symbolName: "arrow.triangle.2.circlepath",
+                title: String(localized: "다가올 날 미리 계획하기"),
+                description: String(localized: "예전엔 미리 보기만 됐던 「예정」 반복 할 일을, 이제 눌러서 바로 만들 수 있어요. 덕분에 다가올 날의 타임블록도 미리 짤 수 있어요.")
+            )
+        ],
+        popupButtonTitle: String(localized: "시작하기")
+    ),
+    WhatsNewRelease(
         id: "2.2.0",
         symbolName: "calendar.badge.clock",
         items: [

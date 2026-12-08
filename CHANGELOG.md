@@ -1,5 +1,31 @@
 # Changelog
 
+## [2.3.0] - 2026-12-08
+
+### 새 기능
+- 할 일 묶기: 외출 전·책상에서처럼 한 번에 할 일을 한 줄로 묶어 접고 펼칩니다. 투두 탭 ⋯ 「할 일 묶기」. 묶음 이름은 자주 쓴 이름을 알약으로 제안하고, 접어 둔 묶음은 앱을 다시 켜도 접힌 채로 남습니다
+- Bundle To-Dos: group to-dos you do together, like before heading out or at your desk, into one line you can collapse. Tap ⋯ on the To-Do tab. Bundle names you use often are suggested, and collapsed bundles stay collapsed
+- 묶음 블록 (Pro): 묶음째 타임블록에 넣고, 블록 안에서 할 일을 체크·추가·빼기
+- Bundle blocks (Pro): add a whole bundle to your time blocks, then check off, add, or remove to-dos right in the block
+- 묶음 날짜 옮기기: 묶음을 다른 날로 옮기면 안 한 할 일만 옮기고 완료한 할 일은 그날에 남깁니다
+- Move a bundle to another day: only unfinished to-dos move; finished ones stay on their day
+- 미완료 모아보기: 지난 날짜에 못 한 할 일을 한곳에서 보고 오늘로 옮기거나 한 번에 정리합니다 (투두 탭 ⋯ 맨 아래)
+- Incomplete To-Dos: see unfinished to-dos from past days in one place, then move them to today or clear them at once (bottom of the ⋯ menu on the To-Do tab)
+- 다가올 날 미리 계획하기: 「예정」 반복 할 일을 눌러 미리 만들고, 다가올 날의 타임블록도 미리 짭니다
+- Plan Ahead: tap a Scheduled repeating to-do to create it early and plan time blocks for upcoming days
+- 노션 다시 연결: 노션 연결이 끊기면 투두 탭 위에 알려 주고, 다시 연결하면 그동안 못 올린 변경을 노션에 다시 보냅니다
+- Reconnect Notion: if the Notion connection breaks, a notice appears on the To-Do tab, and reconnecting sends any changes made in the meantime
+
+### 개선
+- 노션에서 휴지통에 넣은 할 일은 앱에서도 정리됩니다
+- To-dos moved to the trash in Notion are now removed in the app too
+- 체크한 지난 블록은 할 일을 다른 날로 옮겨도 집중한 시간 기록에 남습니다
+- Checked time blocks from past days now stay in your focus time even if the to-do moves to another day
+- 타임블록 할 일 고르기 창: 이미 넣은 할 일·묶음은 아래로 연하게 보이고, 묶음에 든 할 일은 묶음으로만 고릅니다
+- Time block picker: to-dos and bundles already placed move down and appear faded, and bundled to-dos are picked as a bundle
+- 영어 화면의 할 일 표기를 to-do로 통일했습니다
+- English text now consistently says “to-do”
+
 ## [2.2.1] - 2026-12-06
 
 ### 개선
