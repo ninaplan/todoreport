@@ -16,7 +16,7 @@ let whatsNewReleases: [WhatsNewRelease] = [
             WhatsNewRelease.PopupItem(
                 symbolName: "square.stack",
                 title: String(localized: "할 일 묶기"),
-                description: String(localized: "외출 전, 책상에서처럼 한 번에 할 일을 한 줄로 묶어 접고 펼칠 수 있어요. 투두 탭 ⋯(메뉴)에서 「할 일 묶기」를 눌러 보세요. Pro는 묶음째 타임블록에 넣을 수 있어요.")
+                description: String(localized: "'외출할 때', '책상에서'처럼 한 번에 할 일을 한 줄로 묶어 접고 펼칠 수 있어요. 투두 탭 ⋯(메뉴)에서 「할 일 묶기」를 눌러 보세요. Pro는 묶음째 타임블록에 넣을 수 있어요.")
             ),
             WhatsNewRelease.PopupItem(
                 symbolName: "calendar.badge.exclamationmark",

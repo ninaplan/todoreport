@@ -9901,12 +9901,12 @@
         }
       }
     },
-    "외출 전, 책상에서처럼 한 번에 할 일을 한 줄로 묶어 접고 펼칠 수 있어요. 투두 탭 ⋯(메뉴)에서 「할 일 묶기」를 눌러 보세요. Pro는 묶음째 타임블록에 넣을 수 있어요." : {
+    "'외출할 때', '책상에서'처럼 한 번에 할 일을 한 줄로 묶어 접고 펼칠 수 있어요. 투두 탭 ⋯(메뉴)에서 「할 일 묶기」를 눌러 보세요. Pro는 묶음째 타임블록에 넣을 수 있어요." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bundle to-dos you do together, like before heading out or at your desk, into one line you can collapse. Tap ⋯ on the To-Do tab and choose Bundle To-Dos. With Pro, add a whole bundle to your time blocks."
+            "value" : "Bundle to-dos you do together, like 'Heading Out' or 'At My Desk', into one line you can collapse. Tap ⋯ on the To-Do tab and choose Bundle To-Dos. With Pro, add a whole bundle to your time blocks."
           }
         }
       }
