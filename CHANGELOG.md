@@ -3,8 +3,8 @@
 ## [2.3.0] - 2026-12-08
 
 ### 새 기능
-- 할 일 묶기: 외출 전·책상에서처럼 한 번에 할 일을 한 줄로 묶어 접고 펼칩니다. 투두 탭 ⋯ 「할 일 묶기」. 묶음 이름은 자주 쓴 이름을 알약으로 제안하고, 접어 둔 묶음은 앱을 다시 켜도 접힌 채로 남습니다
-- Bundle To-Dos: group to-dos you do together, like before heading out or at your desk, into one line you can collapse. Tap ⋯ on the To-Do tab. Bundle names you use often are suggested, and collapsed bundles stay collapsed
+- 할 일 묶기: '외출할 때', '책상에서'처럼 한 번에 할 일을 한 줄로 묶어 접고 펼칩니다. 투두 탭 ⋯ 「할 일 묶기」. 묶음 이름은 자주 쓴 이름을 알약으로 제안하고, 접어 둔 묶음은 앱을 다시 켜도 접힌 채로 남습니다
+- Bundle To-Dos: group to-dos you do together, like 'Heading Out' or 'At My Desk', into one line you can collapse. Tap ⋯ on the To-Do tab. Bundle names you use often are suggested, and collapsed bundles stay collapsed
 - 묶음 블록 (Pro): 묶음째 타임블록에 넣고, 블록 안에서 할 일을 체크·추가·빼기
 - Bundle blocks (Pro): add a whole bundle to your time blocks, then check off, add, or remove to-dos right in the block
 - 묶음 날짜 옮기기: 묶음을 다른 날로 옮기면 안 한 할 일만 옮기고 완료한 할 일은 그날에 남깁니다
