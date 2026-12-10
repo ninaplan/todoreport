@@ -1,6 +1,6 @@
 # 투두리포트 (TodoReport) — Claude Code 컨텍스트
 
-## 현재 상황 (2026-12-08 기준)
+## 현재 상황 (2026-12-10 기준)
 
 2026-09-27 기분 기능을 bca59ff 시점으로 되돌림. 작업은 mood-wip 브랜치에 보관. 같이 사라진 작업 목록은 프로젝트 문서 mood-rollback-list.md 참고.
 
@@ -21,11 +21,23 @@
 - **v2.0.0 출시 완료 (2026-11-25 제출, 빌드 35, App Store 배포됨 · nock.kr 업데이트 내역·개인정보처리방침·이용약관·사용설명서 반영 2026-11-26).** 1.18 내용 + 타임블록 추가 작업(일과 시간·핀치 확대·블록 팝업 편집·일찍 끝내기·할 일까지 삭제) + 카테고리 꾸미기(아이콘 페이지·검색, 색 세트·커스텀) + 리포트 순서·「완료율」 통일. WhatsNew 2.0.0 팝업 4개(타임블록·집중한 시간·카테고리 꾸미기·포인트 컬러). 제출 문구·심사 메모: 프로젝트 문서 `claude/release-1.18-copy.md`(2.0.0 내용으로 갱신됨)
 - **v2.1.0 제출 완료 (빌드 36, 2026-11-30 출시 확인).** main 기준(`cbfb1c9`)으로 빌드. 아래 2.1.0 섹션들 내용. ⚠️ 2.1.0/36 버전 변경을 main에 커밋하지 않아 다른 브랜치로 따라갔었음 → 제출 직후 버전 변경은 main에 바로 커밋할 것
 - **v2.2.0 (빌드 37) 2026-12-04 제출 완료, 브랜치 `release/2.2.0` → main 병합(fast-forward)**: 미룬 할 일 통계·리포트 색 고르기·리포트 정리·블록 글자 맞춤·하루 한눈에 보기·카테고리·반복/루틴/달력·블록 알림 수정(아래 전용 섹션). **타임트래커는 빠짐**(`feature/timetracker-v2`). WhatsNew 2.2.0 팝업(3항목, 팝업 아이콘 `nockOrange.opacity(0.6)` — 모든 버전 팝업 공통). 제출 문구: 프로젝트 문서 `claude/release-2.2.0-copy.md`
+- **v2.3.0 (빌드 39) 출시 완료 (2026-12-10 확인)** — 할 일 묶기·미완료 모아보기·다가올 날 미리 계획하기
 - **v2.2.1 (빌드 38) 2026-12-06 제출 완료, 브랜치 `release/2.2.1` → main 병합**: 영어 사용자 대응(아래 2.2.1 섹션). 서버 같이 배포됨(`todoreport-backend` `6451aec`). WhatsNew 팝업 없음
 - (지난 기록) **v2.1.0 개발 중 (브랜치 `feature/undo` → 그 위에 `feature/timeblock-suggest`, 둘 다 main 미병합):** 실행 취소(빠른 삭제는 확인 창 없이 + 「실행 취소」 배너, 흔들어서 되돌리기) + 할 일 순서 바꾸기(⋯ 「순서 바꾸기」) + FAB 그라데이션 + 위젯 완료 원 연하게 + **타임블록 제안 블록·⋯ 메뉴 정리**(아래 전용 섹션). 2026-11-26 실기기 테스트 완료. 투두 탭·수집함 스와이프 삭제 확인 창이 없어진 건 릴리스 노트에 꼭 적기
   - 그 위에 **`feature/report-revamp`** (2026-11-28~29, main 미병합): 월간·주간 리포트 개편 + 리포트 내보내기 + 루틴 + 말투 통일(아래 전용 섹션). **2.1.0 제출은 이 브랜치 기준.** 제출 문구: 프로젝트 문서 `claude/release-2.1.0-copy.md`, CHANGELOG [2.1.0] 초안
   - 그 아래 **`feature/rating-label`** (2026-11-27~28, main 미병합): 별점 이름 바꾸기 + 플래너 설정 정리 + 타임블록 잠금 카드 깜빡임 수정 + 리포트 탭 정리(아래 전용 섹션). 실기기 테스트 완료
 - **버전 규칙 (2.0.0부터):** 세 자리. 버그만 고치면 2.0.1, 기능 추가면 2.1.0. WhatsNew `id`도 같은 문자열. 앱·위젯 두 타깃 마케팅 버전이 같아야 함 (2.0.0 때 위젯이 2.0.2로 잘못 들어갔던 적 있음). 마케팅 버전·빌드 번호는 Xcode에서만
+
+### 2026-12-10 작업 (브랜치 `fix/bundle-move-ghost` → `feature/bundle-indent` → `feature/bundle-drag`, 모두 main 미병합, 2.3.0은 출시됨)
+
+- **묶음 미루기 잔상 수정 (`72d4cf6`, 실기기 확인):** 묶음 내일하기·날짜 변경 뒤 할 일 줄이 남던 문제. `TodoListDiff.merged`가 최근 고친(30초)·노션 미연결 할 일은 다시 불러올 때 빠져도 남겨 둠 → 옮긴 할 일을 다시 불러오기 **전에** 목록에서 먼저 뺌(`TodoViewModel.removeFromListBeforeReload`, 할 일 하나 `moveToTomorrow`와 같은 순서). 되돌리기는 원래 날이 아닌 화면일 때만 먼저 뺌
+- **들여쓰기로 묶기 (`200c89c`, 실기기 확인, 영어는 니나 나중에 확인):** 키보드 위 [→][←] (`Shared/Components/KeyboardIndentControls.swift`, `AutoFocusTextField.indentControls`). 「투두 추가」 중 → = 바로 위 안 끝난 할 일·묶음과 묶기, 이어 쓰는 할 일도 같은 묶음(빨리 쳐도 `indentAddTask`로 순서대로). 제목 고치는 중 → / ← = 제목 먼저 저장 후 묶기·빼기, 0.35초 뒤 옮겨진 줄에서 고치기 이어 감(키보드 잠깐 내려감). `TodoViewModel+Indent.swift`(`TodoIndentTarget`). 「새 투두」 안내 글자 번역 안 되던 것도 고침
+- **타임블록 머물러 묶기 (`deba0b7`, 실기기 확인):** 블록을 끌다 다른 블록 안에 0.5초 → 테두리·진동 → 놓으면 대상 자리에 묶음 블록, 끌던 블록 삭제(`TimeBlockService.mergeBlocks`), 배너·흔들기 되돌림(`undoMerge` — 그날 묶음·블록 스냅샷 복원). 빨리 지나가면 예전처럼 겹침 → 제자리. 공용: `TodoBundle/DragDwellTracker.swift`, `TodoBundleService.merge/snapshots/restore`(`TodoBundleMergeTarget`)
+- **혼자 있는 블록에 할 일 추가해 묶기 (`deba0b7`):** 일반 블록 편집 팝업 메모 아래 「＋ 할 일 추가」 → 고르거나 새로 쓰면 그 자리에서 묶음 블록(`addTodoToSingleBlock`·`addNewTodoToSingleBlock`, 블록 할 일이 투두 탭 다른 묶음에 있었으면 거기서 빠지고 새 묶음). 고치던 내용 먼저 저장(`applyPendingEdit`), 팝업은 `.id(+"#bundle")`로 새로 그림·추가 목록 펼친 채(`editorShowsBundleAdd`). 할 일 체크·추가·빼기 후 ✓ 진하게(`didChangeTodos`). 「할 일 추가」 목록에서 그날 다른 블록에 넣은 할 일은 아래·0.45(`placedTodoIds`)
+- **투두 탭 끌어서 묶기는 폐기 (니나: 원래대로, 더 써 보고 아이디어 찾기):** SwiftUI `List` 줄의 `onDrop`은 iOS에서 불리지 않음 / 목록 위 놓기 판은 끌기가 놓지 않고 끝나면 남아 화면이 굳음 / 「옮기기」 모드 직접 끌기도 어색. 자세한 기록 V2-IDEAS 「투두 탭 끌어서 묶기·순서」
+- **노션 할 일 아이콘 = DB 기본 템플릿 아이콘 (백엔드 `f679ad5`, 미리보기 확인, 실제 배포는 니나 터미널):** ✔️ 고정 제거. `lib/notion-default-template-icon.ts` — DB → 데이터 소스 → 기본 템플릿 → 아이콘 (이 두 읽기만 Notion-Version 2025-09-03), DB별 10분 기억, 실패하면 아이콘 없이. 이모지·외부 주소·노션 기본 아이콘(`https://www.notion.so/icons/이름_색.svg`로 넣음). 노션이 아이콘 거절(400)하면 아이콘 없이 다시 만듦. 응답 그대로(제2원칙). nock's 「To-do」 기본 템플릿 = 연회색 ○, 「My To-do」 = ✔️(그래서 예전과 같아 보임)
+- **메모 링크:** 조사 후 보류 → V2-IDEAS
+- **블록 시작~끝 잠금화면(Live Activity)·블록 메뉴에서 내일하기 등:** 기획만 (프로젝트 문서 `claude/bundle-easy-liveactivity-plan.md`)
 
 ### 노션 연결 끊김·다시 연결 (2026-12-08, 브랜치 `feature/bundle-move`, 실기기 확인 완료)
 
@@ -488,6 +500,8 @@
   - 조치: 가드 및 showDatePaywall/datePaywallMessage/dismissDatePaywall() 관련 코드 전체 제거
 
 ### 다음 할 일
+- **다음 세션 (2026-12-10 니나):** ① 블록 편집 팝업에서 투두 탭 기능(내일하기·날짜 변경·수집함·묶음 풀기·묶음에서 빼기 — 블록 길게 누르기는 이동이라 팝업 ⋯ 메뉴로) ② 블록 시작 알림·잠금화면 진행 표시(Live Activity, iOS 26 예약 시작, +5/10/15분 = 늦게 시작·겹치는 뒤 블록만 밀기, 끝! = 그 시각으로 끝·늦으면 겹치는 뒤 블록 밀기, 일찍 시작 = 끝 시각 유지, 5분 전 「곧 시작」) — 기획 `claude/bundle-easy-liveactivity-plan.md`. 투두 탭 묶기·순서는 니나가 써 보며 아이디어 찾기
+- **push 필요(니나 터미널):** 앱 `fix/bundle-move-ghost`·`feature/bundle-indent`·`feature/bundle-drag`(쌓인 순서, main 미병합), 백엔드 `main`(`f679ad5`) + `npx vercel --prod`
 - **다음 세션 (제출 전 수정, 2026-12-08 니나):** ~~① 콜드스타트 묶음 펼쳐짐~~ ~~② 타임블록 고르기 창 묶음 할 일~~ (둘 다 2026-12-08 완료, + 묶음 이름 제안 추가) — 니나가 며칠 써 보고 문제 없으면 제출 준비. 남은 것 ③(이번엔 안 함 — 니나: 용어 통일만 하고 제출, 2026-12-08 ④ 완료. 제출은 며칠 더 써 보고) 여러 개 삭제 되돌리기(노션 연동 플래너는 되돌리면 새 페이지 — 방식 먼저 정하기) ④ 앱 안 Todo/to-do/task 용어 통일(영어 스크린샷 작업과 함께)
 - **`feature/bundle-move` push 필요(니나 터미널):** `git push -u origin feature/bundle-move`. 브랜치 쌓임: `feature/timeblock-bundle` → `future-recurring` → `overdue-today` → `bundle-move` (모두 main 미병합)
 - **다음 제출 때 릴리스 노트:** 노션 다시 연결·끊김 안내, 노션에서 지운 할 일 앱에서도 정리, 묶음 날짜 옮기기 (서버 수정은 이미 모든 사용자에 적용)
