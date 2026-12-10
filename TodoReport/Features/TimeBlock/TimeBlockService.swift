@@ -791,7 +791,12 @@ final class TimeBlockService {
     func resyncAllUpcomingAlarms() {
         let today = Calendar.current.startOfDay(for: .now)
         let descriptor = FetchDescriptor<TimeBlockItem>(predicate: #Predicate { $0.day >= today })
-        ((try? context.fetch(descriptor)) ?? []).forEach { syncAlarm(for: $0) }
+        let items = (try? context.fetch(descriptor)) ?? []
+        let liveActivity = TimeBlockLiveActivityManager.shared
+        liveActivity.beginFullResync()
+        // 지운 블록·지난 날·먼 블록의 잠금화면 표시를 먼저 정리 (자리가 비어야 새로 예약됨)
+        liveActivity.endActivitiesOutsideTargets()
+        items.forEach { syncAlarm(for: $0) }
     }
 
     func syncAlarm(for item: TimeBlockItem) {

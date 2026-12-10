@@ -373,6 +373,10 @@ struct TimeBlockView: View {
                         Toggle("시작 알림", isOn: startAlarmBinding)
                         Toggle("종료 알림", isOn: endAlarmBinding)
                     }
+                    // 시작 알림을 켠 블록을 시작 시각에 잠금화면·다이내믹 아일랜드·스탠바이에 띄움
+                    Section {
+                        Toggle("잠금화면에 블록 표시", isOn: liveActivityBinding)
+                    }
                 } label: {
                     Image(systemName: "ellipsis")
                         .accessibilityLabel(Text("보기 옵션"))
@@ -420,6 +424,13 @@ struct TimeBlockView: View {
         Binding(
             get: { viewModel.isEndAlarmEnabled },
             set: { viewModel.setEndAlarmEnabled($0) }
+        )
+    }
+
+    private var liveActivityBinding: Binding<Bool> {
+        Binding(
+            get: { viewModel.isLiveActivityEnabled },
+            set: { viewModel.setLiveActivityEnabled($0) }
         )
     }
 

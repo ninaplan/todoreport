@@ -9,5 +9,6 @@ import SwiftUI
 struct TodoWidgetBundle: WidgetBundle {
     var body: some Widget {
         TodoWidget()
+        TimeBlockLiveActivity()
     }
 }

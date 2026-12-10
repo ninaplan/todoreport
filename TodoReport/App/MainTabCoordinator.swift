@@ -39,6 +39,8 @@ final class MainTabCoordinator {
     private(set) var timelineReselectToken: Int = 0
     private(set) var reportReselectToken: Int = 0
     private(set) var settingsReselectToken: Int = 0
+    /// 잠금화면 블록 표시·블록 알림을 탭해 들어온 시각. 잠시 동안 「오래 쉬면 시작 화면으로」를 건너뛴다
+    private var timeBlockOpenedFromOutsideAt: Date?
 
     private init() {
         if UserDefaults.standard.string(forKey: Self.launchTabKey) == Self.launchTabTimeline {
@@ -81,8 +83,21 @@ final class MainTabCoordinator {
         selectedTab = .todo
     }
 
+    /// 잠금화면 블록 표시·블록 알림 탭 → 타임블록 탭 + 오늘 + 지금 시각.
+    /// 앞으로 돌아올 때 「오래 쉬면 시작 화면으로」(`openLaunchTab`)와 거의 동시에 오므로, 잠시 그 규칙을 건너뛴다
+    func openTimeBlockFromOutside() {
+        timeBlockOpenedFromOutsideAt = .now
+        guard SubscriptionManager.shared.proDisplayState != .free else { return }
+        selectedTab = .timeline
+        timelineReselectToken += 1
+    }
+
     /// 오래 쉬었다 돌아왔을 때 등 「처음 화면」으로: 설정 > 시작 화면을 따른다 (타임블록은 Pro일 때만)
     func openLaunchTab() {
+        // 방금 블록 표시·알림을 탭해 들어왔으면 타임블록에 그대로 둔다
+        if let openedAt = timeBlockOpenedFromOutsideAt, Date.now.timeIntervalSince(openedAt) < 5 {
+            return
+        }
         let wantsTimeline = UserDefaults.standard.string(forKey: Self.launchTabKey) == Self.launchTabTimeline
         selectedTab = wantsTimeline && SubscriptionManager.shared.isPro ? .timeline : .todo
     }

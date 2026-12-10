@@ -56,6 +56,19 @@ final class TimeBlockAlarmRefresher {
         // 앱을 새로 켜면 실행 취소 기회가 없으므로, 다른 날로 간 할 일의 블록은 바로 지운다
         TimeBlockService.shared.reconcileMovedBlocks(deleteUntrackedNow: true)
         TimeBlockService.shared.resyncAllUpcomingAlarms()
+        observePlannerChange()
+    }
+
+    /// 플래너를 바꾸면 잠금화면 표시를 그 플래너 블록으로 다시 고른다 (표시는 지금 플래너 블록만)
+    private func observePlannerChange() {
+        withObservationTracking {
+            _ = PlannerService.shared.selectedPlannerId
+        } onChange: {
+            Task { @MainActor in
+                TimeBlockService.shared.resyncAllUpcomingAlarms()
+                TimeBlockAlarmRefresher.shared.observePlannerChange()
+            }
+        }
     }
 
     /// 다시 앞으로 올 때 (노션에서 받아온 변경 등)

@@ -1,0 +1,224 @@
+import ActivityKit
+import Foundation
+
+/// 블록 진행 표시(Live Activity)를 예약·갱신·끝낸다. Pro 전용, 기본 켜짐(⋯ 메뉴 「잠금화면에 블록 표시」).
+/// - 시작 알림을 켠 블록 중 **가장 가까운 2개**(진행 중 + 다음)만 표시한다.
+///   한 앱이 동시에 가질 수 있는 표시 수가 정해져 있고 예약한 것도 들어가서 (넘으면 `targetMaximumExceeded`)
+/// - 표시가 시작될 때 소리·배너를 내므로, 표시를 맡긴 블록은 블록 시작 알림을 생략한다
+///   (`TimeBlockNotificationManager`가 블록마다 `sync`를 부르고 결과로 판단). 예약이 실패하면 시작 알림으로 되돌린다
+/// - 끝내기·고치기·예약은 한 줄로 차례대로 처리한다 (끝내기가 끝나기 전에 예약하면 자리가 모자람)
+final class TimeBlockLiveActivityManager {
+    static let shared = TimeBlockLiveActivityManager()
+    private init() {}
+
+    typealias Attributes = TimeBlockActivityAttributes
+
+    static let enabledKey = "timeBlockLiveActivityEnabled"
+    /// 앞으로 12시간 안에 시작하는 블록만 고른다
+    private static let scheduleWindow: TimeInterval = 12 * 60 * 60
+    /// 동시에 맡길 블록 수 (진행 중 + 다음)
+    private static let maxActivities = 2
+
+    struct Plan {
+        let blockId: String
+        let title: String
+        let start: Date
+        let end: Date
+        let isBundle: Bool
+        /// 표시가 시작될 때 뜨는 알림 문구 (시작 알림과 같은 문장)
+        let alertBody: String
+    }
+
+    private enum Availability {
+        case available
+        case unavailable
+        /// 구독 확인 전 — 지금 있는 표시를 건드리지 않는다
+        case unknown
+    }
+
+    /// 블록별로 지금 보여 주기로 한 내용 (요청을 줄에 넣은 시점 기준 — 같은 내용을 두 번 요청하지 않게)
+    private var desired: [String: Attributes.ContentState] = [:]
+    /// 예약에 실패한 블록 → 시작 알림으로 알림. 다음 전체 맞추기 때 다시 시도
+    private var failedBlockIds: Set<String> = []
+    /// 마지막으로 고른 블록. 바뀌면 전체를 다시 맞춘다 (빠진 블록은 시작 알림을 되살려야 해서)
+    private var lastTargets: Set<String>?
+    /// 끝내기·고치기·예약을 차례대로 처리하는 줄
+    private var queue: Task<Void, Never>?
+
+    var isEnabled: Bool {
+        let defaults = UserDefaults.standard
+        guard defaults.object(forKey: Self.enabledKey) != nil else { return true }
+        return defaults.bool(forKey: Self.enabledKey)
+    }
+
+    func setEnabled(_ enabled: Bool) {
+        UserDefaults.standard.set(enabled, forKey: Self.enabledKey)
+    }
+
+    private var availability: Availability {
+        guard isEnabled, ActivityAuthorizationInfo().areActivitiesEnabled else { return .unavailable }
+        switch SubscriptionManager.shared.proDisplayState {
+        case .pro: return .available
+        case .free: return .unavailable
+        case .checking: return .unknown
+        }
+    }
+
+    /// 전체 맞추기 전에 (앱 켤 때·앞으로 올 때·스위치) — 실패 기록을 지우고 다시 시도
+    func beginFullResync() {
+        failedBlockIds.removeAll()
+        lastTargets = nil
+    }
+
+    /// 이 블록의 표시를 맞춘다. `plan == nil`이면 표시 없음(있으면 끝냄).
+    /// - Returns: 블록 시작을 표시가 알려 주는지 (true면 시작 알림 생략)
+    @discardableResult
+    func sync(blockId: String, plan: Plan?) -> Bool {
+        let availability = availability
+        if availability == .unknown {
+            return desired[blockId] != nil || activity(for: blockId) != nil
+        }
+
+        let now = Date.now
+        let targets = availability == .available
+            ? TimeBlockService.shared.liveActivityTargetIds(now: now, window: Self.scheduleWindow, limit: Self.maxActivities)
+            : []
+        noteTargets(targets)
+
+        guard let plan, targets.contains(blockId), !failedBlockIds.contains(blockId) else {
+            stop(blockId: blockId)
+            return false
+        }
+
+        let state = Attributes.ContentState(
+            title: plan.title,
+            startDate: plan.start,
+            endDate: max(plan.end, plan.start.addingTimeInterval(60)),
+            isBundle: plan.isBundle
+        )
+        if desired[blockId] == state { return true }
+        // 앱을 새로 켰을 때: 이미 같은 내용으로 떠 있거나 예약돼 있으면 그대로
+        if desired[blockId] == nil, activity(for: blockId)?.content.state == state {
+            desired[blockId] = state
+            return true
+        }
+        desired[blockId] = state
+        let alertBody = plan.alertBody
+        enqueue { [weak self] in
+            await self?.apply(blockId: blockId, state: state, alertBody: alertBody)
+        }
+        return true
+    }
+
+    /// 블록이 지워졌을 때
+    func end(blockIds: [String]) {
+        blockIds.forEach { stop(blockId: $0) }
+    }
+
+    /// 계정 삭제 등
+    func endAll() {
+        desired.removeAll()
+        enqueue {
+            for activity in Activity<Attributes>.activities {
+                await activity.end(nil, dismissalPolicy: .immediate)
+            }
+        }
+    }
+
+    /// 고른 블록이 아닌 표시(지운 블록·지난 날·먼 블록)를 먼저 끝낸다 — 자리가 비어야 새로 예약됨.
+    /// 구독 확인 전이면 건드리지 않음
+    func endActivitiesOutsideTargets() {
+        let availability = availability
+        guard availability != .unknown else { return }
+        let targets = availability == .available
+            ? TimeBlockService.shared.liveActivityTargetIds(now: .now, window: Self.scheduleWindow, limit: Self.maxActivities)
+            : []
+        let shown = Set(Activity<Attributes>.activities.map(\.attributes.blockId)).union(desired.keys)
+        shown.subtracting(targets).forEach { stop(blockId: $0) }
+    }
+
+    // MARK: - Private
+
+    private func noteTargets(_ targets: Set<String>) {
+        defer { lastTargets = targets }
+        guard let lastTargets, lastTargets != targets else { return }
+        // 고른 블록이 바뀜 → 빠진 블록은 시작 알림을 되살리고, 새로 든 블록은 표시를 예약해야 해서 전체를 다시 맞춘다
+        Task { @MainActor in
+            TimeBlockService.shared.resyncAllUpcomingAlarms()
+        }
+    }
+
+    private func stop(blockId: String) {
+        let hadDesired = desired.removeValue(forKey: blockId) != nil
+        guard hadDesired || activity(for: blockId) != nil else { return }
+        enqueue {
+            for activity in Activity<Attributes>.activities where activity.attributes.blockId == blockId {
+                await activity.end(nil, dismissalPolicy: .immediate)
+            }
+        }
+    }
+
+    /// 줄 차례가 왔을 때: 내용이 그새 또 바뀌었으면 건너뜀(뒤 요청이 처리), 이미 시작된 표시는 내용만 바꿈, 아니면 끝내고 다시 예약
+    private func apply(blockId: String, state: Attributes.ContentState, alertBody: String) async {
+        guard desired[blockId] == state else { return }
+        let now = Date.now
+        let existing = Activity<Attributes>.activities.filter {
+            $0.attributes.blockId == blockId && $0.activityState != .ended && $0.activityState != .dismissed
+        }
+        if let started = existing.first(where: { $0.activityState != .pending }),
+           existing.count == 1,
+           state.startDate <= now {
+            await started.update(ActivityContent(state: state, staleDate: state.endDate))
+            return
+        }
+        for activity in existing {
+            await activity.end(nil, dismissalPolicy: .immediate)
+        }
+        guard state.endDate > now else { return }
+
+        let attributes = Attributes(blockId: blockId)
+        let content = ActivityContent(state: state, staleDate: state.endDate)
+        do {
+            if state.startDate > now.addingTimeInterval(5) {
+                _ = try Activity.request(
+                    attributes: attributes,
+                    content: content,
+                    pushType: nil,
+                    style: .standard,
+                    alertConfiguration: AlertConfiguration(
+                        title: LocalizedStringResource(stringLiteral: state.title),
+                        body: LocalizedStringResource(stringLiteral: alertBody),
+                        sound: .default
+                    ),
+                    start: state.startDate
+                )
+            } else {
+                // 진행 중인 블록: 앱이 앞에 있을 때만 바로 띄울 수 있음
+                _ = try Activity.request(attributes: attributes, content: content, pushType: nil)
+            }
+            AppLogger.shared.log(.info, "LiveActivity", "블록 표시 예약 block=\(blockId) start=\(state.startDate)")
+        } catch {
+            AppLogger.shared.log(.warn, "LiveActivity", "블록 표시 예약 실패 block=\(blockId) error=\(error)")
+            // 실패한 블록은 시작 알림으로 알린다
+            desired.removeValue(forKey: blockId)
+            failedBlockIds.insert(blockId)
+            TimeBlockService.shared.resyncAlarm(blockId: blockId)
+        }
+    }
+
+    private func activity(for blockId: String) -> Activity<Attributes>? {
+        Activity<Attributes>.activities.first {
+            $0.attributes.blockId == blockId
+                && $0.activityState != .ended
+                && $0.activityState != .dismissed
+        }
+    }
+
+    private func enqueue(_ operation: @escaping () async -> Void) {
+        let previous = queue
+        queue = Task {
+            await previous?.value
+            await operation()
+        }
+    }
+}

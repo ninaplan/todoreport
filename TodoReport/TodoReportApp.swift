@@ -73,6 +73,9 @@ struct TodoReportApp: App {
                     showPaywall = true
                 } else if url.scheme == "todoreport" && url.host == "todo" {
                     MainTabCoordinator.shared.openTodoTabFromWidget()
+                } else if url.scheme == "todoreport" && url.host == "timeblock" {
+                    // 잠금화면 블록 표시(Live Activity)를 탭
+                    MainTabCoordinator.shared.openTimeBlockFromOutside()
                 } else {
                     Task { @MainActor in
                         NotionAuthManager.shared.handleCallback(url: url)

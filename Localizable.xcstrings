@@ -9990,6 +9990,26 @@
           }
         }
       }
+    },
+    "끝날 시간이에요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time's Up"
+          }
+        }
+      }
+    },
+    "잠금화면에 블록 표시" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Blocks on Lock Screen"
+          }
+        }
+      }
     }
   },
   "version" : "1.2"

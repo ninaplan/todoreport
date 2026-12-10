@@ -18,6 +18,8 @@ final class TimeBlockViewModel {
     /// 메뉴 「새 블록 기본 알림」 시작·종료 (새 블록 기본값. 이미 있는 블록은 건드리지 않음)
     private(set) var isStartAlarmEnabled: Bool = TimeBlockNotificationManager.shared.isGloballyEnabled
     private(set) var isEndAlarmEnabled: Bool = TimeBlockNotificationManager.shared.isEndGloballyEnabled
+    /// 메뉴 「잠금화면에 블록 표시」 (기본 켜짐). 시작 알림을 켠 블록을 잠금화면·다이내믹 아일랜드·스탠바이에 보여 줌
+    private(set) var isLiveActivityEnabled: Bool = TimeBlockLiveActivityManager.shared.isEnabled
     /// 메뉴 「제안 블록 보기」. 시간이 있는 반복 할 일을 흐린 블록으로 보여 준다 (기본 켜짐)
     private(set) var showsSuggestions: Bool
     /// 제안 블록 후보 (`entriesDay` 날짜 것). 화면에는 `visibleSuggestions`로 거른 것만
@@ -305,6 +307,13 @@ final class TimeBlockViewModel {
         if enabled {
             TodoNotificationManager.shared.requestPermission()
         }
+    }
+
+    /// 켜고 끄면 지금 있는 블록 표시·시작 알림을 바로 다시 맞춘다
+    func setLiveActivityEnabled(_ enabled: Bool) {
+        isLiveActivityEnabled = enabled
+        TimeBlockLiveActivityManager.shared.setEnabled(enabled)
+        TimeBlockService.shared.resyncAllUpcomingAlarms()
     }
 
     func setStartAlarmEnabled(_ enabled: Bool) {
