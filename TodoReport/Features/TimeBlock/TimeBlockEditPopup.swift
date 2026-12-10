@@ -21,6 +21,8 @@ struct TimeBlockEditPopup: View {
     let onToggleBundleTodo: (String) -> Void
     /// 「＋ 할 일 추가」 목록 (그날 할 일 중 묶음에 없는 것)
     let bundleAddableTodos: [TodoBundleTodo]
+    /// 그 중 그날 다른 블록에 이미 넣은 할 일 (흐리게 — 다시 넣을 수는 있음)
+    var bundleAddablePlacedIds: Set<String> = []
     /// 「＋ 할 일 추가」를 펼칠 때 목록 불러오기
     let onRequestBundleAddables: () -> Void
     let onAddBundleTodo: (String) -> Void
@@ -28,6 +30,10 @@ struct TimeBlockEditPopup: View {
     let onAddNewBundleTodo: (String) -> Void
     /// 묶음에서 빼기 (할 일은 그대로)
     let onRemoveBundleTodo: (String) -> Void
+    /// 일반 블록에 할 일을 더해 묶음 블록으로 (할 일 id, 고치던 내용 — 먼저 저장)
+    let onAddTodoToSingle: (String, TimeBlockEditResult?) -> Void
+    /// 일반 블록에 새 할 일을 만들어 묶음 블록으로 (제목, 고치던 내용)
+    let onAddNewTodoToSingle: (String, TimeBlockEditResult?) -> Void
     let onClose: () -> Void
 
     @State private var start: Date
@@ -45,6 +51,8 @@ struct TimeBlockEditPopup: View {
     /// 묶음 「＋ 할 일 추가」 펼침
     @State private var showsBundleAdd = false
     @State private var newBundleTodoTitle = ""
+    /// 할 일을 묶기·추가·빼기·체크했는지 — 바로 저장되지만 ✓도 진하게 해서 「저장됐나?」 헷갈리지 않게
+    @State private var didChangeTodos: Bool
 
     private enum TimeField {
         case start
@@ -61,10 +69,14 @@ struct TimeBlockEditPopup: View {
         onDeleteTodo: @escaping (TimeBlockTodoDeleteScope) -> Void,
         onToggleBundleTodo: @escaping (String) -> Void = { _ in },
         bundleAddableTodos: [TodoBundleTodo] = [],
+        bundleAddablePlacedIds: Set<String> = [],
         onRequestBundleAddables: @escaping () -> Void = {},
         onAddBundleTodo: @escaping (String) -> Void = { _ in },
         onAddNewBundleTodo: @escaping (String) -> Void = { _ in },
         onRemoveBundleTodo: @escaping (String) -> Void = { _ in },
+        onAddTodoToSingle: @escaping (String, TimeBlockEditResult?) -> Void = { _, _ in },
+        onAddNewTodoToSingle: @escaping (String, TimeBlockEditResult?) -> Void = { _, _ in },
+        startsWithBundleAdd: Bool = false,
         onClose: @escaping () -> Void
     ) {
         self.entry = entry
@@ -76,11 +88,17 @@ struct TimeBlockEditPopup: View {
         self.onDeleteTodo = onDeleteTodo
         self.onToggleBundleTodo = onToggleBundleTodo
         self.bundleAddableTodos = bundleAddableTodos
+        self.bundleAddablePlacedIds = bundleAddablePlacedIds
         self.onRequestBundleAddables = onRequestBundleAddables
         self.onAddBundleTodo = onAddBundleTodo
         self.onAddNewBundleTodo = onAddNewBundleTodo
         self.onRemoveBundleTodo = onRemoveBundleTodo
+        self.onAddTodoToSingle = onAddTodoToSingle
+        self.onAddNewTodoToSingle = onAddNewTodoToSingle
         self.onClose = onClose
+        _showsBundleAdd = State(initialValue: startsWithBundleAdd)
+        // 일반 블록에 할 일을 더해 묶음으로 바뀌며 새로 그린 팝업이면 이미 바뀐 것
+        _didChangeTodos = State(initialValue: startsWithBundleAdd)
         _start = State(initialValue: TimeBlockLayout.date(day: entry.block.day, minute: entry.block.startMinute))
         _end = State(initialValue: TimeBlockLayout.date(day: entry.block.day, minute: entry.block.endMinute))
         _startAlarm = State(initialValue: entry.block.alarmEnabled)
@@ -116,7 +134,21 @@ struct TimeBlockEditPopup: View {
             || trimmedMemo != (entry.memo ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    private var canSave: Bool { isValid && hasChanges }
+    private var canSave: Bool { isValid && (hasChanges || didChangeTodos) }
+
+    /// 일반 블록에서 할 일을 더해 묶기 전에 먼저 저장할 고치던 내용 (안 고쳤거나 이름이 비었으면 nil)
+    private var pendingEdit: TimeBlockEditResult? {
+        guard hasChanges, !trimmedTitle.isEmpty else { return nil }
+        return TimeBlockEditResult(
+            start: start,
+            end: end,
+            startAlarm: startAlarm,
+            endAlarm: endAlarm,
+            title: trimmedTitle,
+            categoryId: categoryId,
+            memo: trimmedMemo
+        )
+    }
 
     var body: some View {
         ZStack {
@@ -151,6 +183,7 @@ struct TimeBlockEditPopup: View {
                         bundleChecklist(bundle)
                     } else {
                         memoField
+                        singleAddSection
                     }
                 }
                 .padding(16)
@@ -350,6 +383,28 @@ struct TimeBlockEditPopup: View {
 
     private static let bundleAddToggleId = "bundleAddToggle"
 
+    /// 일반 블록 「＋ 할 일 추가」 — 고르거나 새로 쓰면 이 블록이 묶음 블록이 된다 (진행 중 블록에 할 일이 생겼을 때)
+    private var singleAddSection: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                bundleAddToggle
+                if showsBundleAdd {
+                    ForEach(bundleAddableTodos) { addableRow($0) }
+                    newBundleTodoRow
+                }
+            }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .frame(height: singleAddHeight)
+    }
+
+    private var singleAddHeight: CGFloat {
+        let rows = showsBundleAdd ? bundleAddableTodos.count + 2 : 1
+        return min(CGFloat(rows) * Self.bundleRowHeight, Self.singleAddMaxHeight)
+    }
+
+    private static let singleAddMaxHeight: CGFloat = 200
+
     /// 묶음 할 일 목록 높이: 할 일 + 「할 일 추가」 줄 (+ 펼치면 추가할 할 일·새 할 일 칸), 최대 260
     private func bundleListHeight(_ bundle: TodoBundleInfo) -> CGFloat {
         var rows = bundle.todos.count + 1
@@ -364,6 +419,7 @@ struct TimeBlockEditPopup: View {
         HStack(spacing: 8) {
             Button {
                 expandedTime = nil
+                didChangeTodos = true
                 onToggleBundleTodo(todo.id)
             } label: {
                 HStack(spacing: 8) {
@@ -384,6 +440,7 @@ struct TimeBlockEditPopup: View {
             .accessibilityValue(todo.isCompleted ? Text("완료됨") : Text(""))
             if canRemove {
                 Button {
+                    didChangeTodos = true
                     onRemoveBundleTodo(todo.id)
                 } label: {
                     Image(systemName: "minus.circle")
@@ -424,7 +481,12 @@ struct TimeBlockEditPopup: View {
 
     private func addableRow(_ todo: TodoBundleTodo) -> some View {
         Button {
-            onAddBundleTodo(todo.id)
+            didChangeTodos = true
+            if isBundle {
+                onAddBundleTodo(todo.id)
+            } else {
+                onAddTodoToSingle(todo.id, pendingEdit)
+            }
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: "plus.circle")
@@ -439,6 +501,8 @@ struct TimeBlockEditPopup: View {
             .padding(.leading, 8)
             .frame(height: Self.bundleRowHeight)
             .contentShape(Rectangle())
+            // 그날 다른 블록에 이미 넣은 할 일은 연하게 (고르기 창과 같은 0.45, 넣을 수는 있음)
+            .opacity(bundleAddablePlacedIds.contains(todo.id) ? 0.45 : 1)
         }
         .buttonStyle(.plain)
     }
@@ -465,7 +529,12 @@ struct TimeBlockEditPopup: View {
         let trimmed = newBundleTodoTitle.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
         newBundleTodoTitle = ""
-        onAddNewBundleTodo(trimmed)
+        didChangeTodos = true
+        if isBundle {
+            onAddNewBundleTodo(trimmed)
+        } else {
+            onAddNewTodoToSingle(trimmed, pendingEdit)
+        }
     }
 
     // MARK: - 메모 (할 일 메모 = 투두 탭·노션과 같음)

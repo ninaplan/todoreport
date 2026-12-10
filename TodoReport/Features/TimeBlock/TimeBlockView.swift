@@ -78,13 +78,18 @@ struct TimeBlockView: View {
                     onDeleteTodo: { viewModel.deleteEditingTodo($0) },
                     onToggleBundleTodo: { viewModel.toggleBundleTodo(entry, todoId: $0) },
                     bundleAddableTodos: viewModel.bundleAddableTodos,
+                    bundleAddablePlacedIds: viewModel.bundleAddablePlacedIds,
                     onRequestBundleAddables: { viewModel.loadBundleAddableTodos() },
                     onAddBundleTodo: { viewModel.addTodoToEditingBundle(todoId: $0) },
                     onAddNewBundleTodo: { viewModel.addNewTodoToEditingBundle(title: $0) },
                     onRemoveBundleTodo: { viewModel.removeTodoFromEditingBundle(todoId: $0) },
+                    onAddTodoToSingle: { viewModel.addTodoToEditingSingleBlock(todoId: $0, pending: $1) },
+                    onAddNewTodoToSingle: { viewModel.addNewTodoToEditingSingleBlock(title: $0, pending: $1) },
+                    startsWithBundleAdd: viewModel.editorShowsBundleAdd,
                     onClose: { viewModel.dismissEditor() }
                 )
-                .id(entry.id)
+                // 일반 블록이 묶음 블록이 되면 팝업을 새로 그린다 (칸이 묶음 기준으로 바뀜)
+                .id(entry.bundle == nil ? entry.id : entry.id + "#bundle")
                 .transition(.opacity.combined(with: .scale(scale: 0.96)))
             } else if let request = viewModel.pickerRequest {
                 TimeBlockTodoPickerPopup(
@@ -183,6 +188,7 @@ struct TimeBlockView: View {
         }
         .scrollDisabled(viewModel.isDraggingBlock || isPinching)
         .sensoryFeedback(.error, trigger: viewModel.moveRejectedToken)
+        .sensoryFeedback(.impact(weight: .medium), trigger: viewModel.mergeArmedToken)
         // 투두·리포트 탭과 같은 화면 가장자리 스와이프로 하루씩 이동 (가운데 스크롤·블록 드래그와 안 겹침)
         .edgeSwipeNavigation(
             onPrev: { viewModel.goToPreviousDay() },

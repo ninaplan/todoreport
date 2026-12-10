@@ -305,6 +305,72 @@ final class TodoBundleService {
         }
     }
 
+    // MARK: - 끌어서 묶기 (투두 탭·타임블록 공통)
+
+    /// 그날 묶음 모습 (끌어서 묶기 되돌리기용)
+    func snapshots(day: Date) -> [TodoBundleSnapshot] {
+        let dayStart = Calendar.current.startOfDay(for: day)
+        return store.fetch(day: dayStart, plannerId: currentPlannerId).map(TodoBundleSnapshot.init)
+    }
+
+    /// 끌어 놓은 할 일들을 대상과 묶는다.
+    /// - 대상이 할 일: 그 할 일이 이미 묶음에 있으면 그 묶음에, 아니면 [대상, 끌어 온 할 일] 새 묶음 (기본 이름)
+    /// - 대상이 묶음: 그 묶음 끝에
+    /// 끌어 온 할 일이 다른 묶음에 있었으면 거기서 빠진다 (하나 남으면 그 묶음은 풀림)
+    /// - Returns: 들어간 묶음 id (묶을 게 없으면 nil)
+    @discardableResult
+    func merge(todoIds: [String], into target: TodoBundleMergeTarget, day: Date) throws -> String? {
+        try checkWritable()
+        let dayStart = Calendar.current.startOfDay(for: day)
+        switch target {
+        case .bundle(let bundleId):
+            let ids = todoIds.filter { !(store.fetch(id: bundleId)?.todoIds.contains($0) ?? true) }
+            guard !ids.isEmpty, store.fetch(id: bundleId) != nil else { return nil }
+            try add(todoIds: ids, to: bundleId)
+            return bundleId
+        case .todo(let targetTodoId):
+            let ids = todoIds.filter { $0 != targetTodoId }
+            guard !ids.isEmpty else { return nil }
+            if let bundleId = store.fetch(day: dayStart, plannerId: currentPlannerId)
+                .first(where: { $0.todoIds.contains(targetTodoId) })?.id {
+                return try merge(todoIds: ids, into: .bundle(bundleId), day: dayStart)
+            }
+            return try create(todoIds: [targetTodoId] + ids, title: "", day: dayStart)
+        }
+    }
+
+    /// 끌어서 묶기 되돌리기: 그날 묶음을 `snapshots` 모습으로 (그 뒤 생긴 묶음은 지우고, 풀린 묶음은 같은 id로 되살림)
+    func restore(day: Date, to snapshots: [TodoBundleSnapshot]) throws {
+        let dayStart = Calendar.current.startOfDay(for: day)
+        let keepIds = Set(snapshots.map(\.id))
+        for item in store.fetch(day: dayStart, plannerId: currentPlannerId) where !keepIds.contains(item.id) {
+            dissolve(item, remainingTodoId: nil)
+        }
+        for snapshot in snapshots {
+            if let item = store.fetch(id: snapshot.id) {
+                item.todoIds = snapshot.todoIds
+                item.customTitle = snapshot.customTitle
+                item.categoryId = snapshot.categoryId
+                item.isPinned = snapshot.isPinned
+                item.sortOrder = snapshot.sortOrder
+            } else {
+                let item = TodoBundleItem(
+                    id: snapshot.id,
+                    plannerId: snapshot.plannerId,
+                    day: snapshot.day,
+                    customTitle: snapshot.customTitle,
+                    categoryId: snapshot.categoryId,
+                    todoIds: snapshot.todoIds
+                )
+                item.isPinned = snapshot.isPinned
+                item.sortOrder = snapshot.sortOrder
+                item.createdAt = snapshot.createdAt
+                store.insert(item)
+            }
+        }
+        try save()
+    }
+
     // MARK: - Private
 
     /// 그날 다른 묶음에서 이 할 일들을 뺀다 (비면 그 묶음은 지움). 저장은 부르는 쪽에서
@@ -417,6 +483,14 @@ enum TodoBundleError: Error, Equatable {
     /// 읽기 전용(구독 만료) 플래너
     case readOnlyPlanner
     case saveFailed
+}
+
+/// 끌어서 묶을 대상
+enum TodoBundleMergeTarget: Equatable {
+    /// 이 할 일과 묶기 (이미 묶음에 있으면 그 묶음에)
+    case todo(String)
+    /// 이 묶음에 넣기
+    case bundle(String)
 }
 
 /// 묶음 날짜 옮기기 전 모습 (되돌리기용)

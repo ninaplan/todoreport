@@ -104,9 +104,27 @@ extension TimeBlockService {
         guard let item = fetchItem(id: blockId), let bundleId = item.bundleId else { return [] }
         let inBundle = Set(TodoBundleStore.shared.fetch(id: bundleId)?.todoIds ?? [])
         let todos = await TodoService.shared.fetchTodos(for: item.day)
-        return todos
-            .filter { !inBundle.contains($0.id) }
-            .map { TodoBundleTodo(id: $0.id, title: $0.title, isCompleted: $0.isCompleted) }
+        return placedLast(
+            todos.filter { !inBundle.contains($0.id) },
+            placed: placedTodoIds(day: item.day, excludingBlockId: blockId)
+        )
+    }
+
+    /// 그날 다른 블록에 이미 들어간 할 일 (일반 블록의 할 일 + 묶음 블록 안 할 일). 이 블록은 뺀다
+    func placedTodoIds(day: Date, excludingBlockId: String) -> Set<String> {
+        let dayStart = Calendar.current.startOfDay(for: day)
+        var ids: Set<String> = []
+        for block in fetchBlocks(day: dayStart) where block.id != excludingBlockId {
+            ids.formUnion(todoIds(placedIn: block))
+        }
+        return ids
+    }
+
+    /// 「할 일 추가」 목록: 블록에 안 넣은 할 일 먼저, 다른 블록에 넣은 할 일은 아래로 (각각 원래 순서)
+    private func placedLast(_ todos: [Todo], placed: Set<String>) -> [TodoBundleTodo] {
+        let free = todos.filter { !placed.contains($0.id) }
+        let taken = todos.filter { placed.contains($0.id) }
+        return (free + taken).map { TodoBundleTodo(id: $0.id, title: $0.title, isCompleted: $0.isCompleted) }
     }
 
     // MARK: - 만들기
@@ -240,7 +258,138 @@ extension TimeBlockService {
         items.forEach { syncAlarm(for: $0) }
     }
 
+    // MARK: - 일반 블록 → 묶음 블록 (편집 팝업 「할 일 추가」)
+
+    /// 일반 블록에 더할 수 있는 할 일: 그날 할 일 중 이 블록 할 일 빼고
+    func fetchAddableTodos(forSingleBlockId blockId: String) async -> [TodoBundleTodo] {
+        guard let item = fetchItem(id: blockId), !item.isBundleBlock else { return [] }
+        let blockTodoId = item.todoId
+        let todos = await TodoService.shared.fetchTodos(for: item.day)
+        return placedLast(
+            todos.filter { $0.id != blockTodoId },
+            placed: placedTodoIds(day: item.day, excludingBlockId: blockId)
+        )
+    }
+
+    /// 일반 블록에 할 일을 더해 묶음 블록으로 바꾼다 (블록 자리·알림 그대로, 투두 탭에도 묶음이 생김).
+    /// 블록 할 일이 투두 탭에서 다른 묶음에 있었으면 거기서 빠지고 [블록 할 일, 더한 할 일] 새 묶음 — 블록에 보이는 대로
+    /// - Returns: 묶음 블록이 됐으면 true
+    @discardableResult
+    func addTodoToSingleBlock(blockId: String, todoId: String) throws -> Bool {
+        guard let item = fetchItem(id: blockId), !item.isBundleBlock, item.todoId != todoId else { return false }
+        guard let bundleId = try bundles.create(todoIds: [item.todoId, todoId], title: "", day: item.day) else {
+            return false
+        }
+        // 묶으며 다른 묶음이 풀리면(알림) 블록 정리가 먼저 돌 수 있어 다시 읽는다
+        guard let block = fetchItem(id: blockId) else { return false }
+        block.todoId = TimeBlockBundle.todoId(forBundle: bundleId)
+        block.isCompleted = bundles.info(id: bundleId)?.isAllDone ?? false
+        try saveContext()
+        syncAlarm(for: block)
+        return true
+    }
+
+    /// 새 할 일을 그날에 만들고 일반 블록과 묶는다 (할 일 생성은 투두 탭과 같은 `TodoService.saveTodo`)
+    @discardableResult
+    func addNewTodoToSingleBlock(blockId: String, title: String) async throws -> Bool {
+        let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, let item = fetchItem(id: blockId), !item.isBundleBlock else { return false }
+        let day = item.day
+        let todo = Todo(
+            title: trimmed,
+            date: day,
+            plannerId: item.plannerId ?? currentPlannerId,
+            localModifiedAt: .now
+        )
+        try await TodoService.shared.saveTodo(todo)
+        let converted = try addTodoToSingleBlock(blockId: blockId, todoId: todo.id)
+        await refreshWidgetIfToday(day)
+        return converted
+    }
+
+    // MARK: - 끌어서 묶기 (블록 위에 블록을 0.5초 올려 둔 뒤 놓기)
+
+    /// 대상 블록 자리에 묶음 블록을 두고, 끌던 블록은 지운다.
+    /// - 대상이 일반 블록: 그 할 일과 묶음 (할 일이 이미 묶음에 있으면 그 묶음에)
+    /// - 대상이 묶음 블록: 그 묶음에 끌던 블록의 할 일(들)을 넣음
+    /// - Returns: 되돌리기 기록 (묶을 게 없으면 nil — 아무것도 바뀌지 않음)
+    func mergeBlocks(draggedId: String, targetId: String) throws -> TimeBlockMergeRecord? {
+        guard draggedId != targetId,
+              let dragged = fetchItem(id: draggedId),
+              let target = fetchItem(id: targetId),
+              Calendar.current.isDate(dragged.day, inSameDayAs: target.day) else { return nil }
+        let day = Calendar.current.startOfDay(for: target.day)
+        let mergeTarget: TodoBundleMergeTarget = target.bundleId.map { .bundle($0) } ?? .todo(target.todoId)
+        if let draggedBundleId = dragged.bundleId, mergeTarget == .bundle(draggedBundleId) { return nil }
+        let draggedTodoIds = todoIds(placedIn: TimeBlock(item: dragged))
+        guard !draggedTodoIds.isEmpty else { return nil }
+
+        let record = TimeBlockMergeRecord(
+            day: day,
+            bundles: bundles.snapshots(day: day),
+            blocks: blockItems(onDay: day).map { TimeBlockSnapshot(item: $0) }
+        )
+        // 끌던 블록을 먼저 지운다 (묶음에서 빠지며 풀린다는 알림이 이 블록을 다른 블록으로 바꾸지 않게)
+        context.delete(dragged)
+        let bundleId: String?
+        do {
+            bundleId = try bundles.merge(todoIds: draggedTodoIds, into: mergeTarget, day: day)
+        } catch {
+            context.rollback()
+            throw error
+        }
+        guard let bundleId else {
+            context.rollback()
+            return nil
+        }
+        TimeBlockNotificationManager.shared.cancel(blockIds: [draggedId])
+        if let target = fetchItem(id: targetId) {
+            target.todoId = TimeBlockBundle.todoId(forBundle: bundleId)
+            target.isCompleted = bundles.info(id: bundleId)?.isAllDone ?? false
+            try saveContext()
+            syncAlarm(for: target)
+        } else {
+            try saveContext()
+        }
+        return record
+    }
+
+    /// 끌어서 묶기 되돌리기: 묶음과 블록을 묶기 전 모습으로
+    func undoMerge(_ record: TimeBlockMergeRecord) throws {
+        try bundles.restore(day: record.day, to: record.bundles)
+        let current = Dictionary(
+            blockItems(onDay: record.day).map { ($0.id, $0) },
+            uniquingKeysWith: { first, _ in first }
+        )
+        var missing: [TimeBlockSnapshot] = []
+        for snapshot in record.blocks {
+            guard let item = current[snapshot.id] else {
+                missing.append(snapshot)
+                continue
+            }
+            item.todoId = snapshot.todoId
+            item.startMinute = snapshot.startMinute
+            item.endMinute = snapshot.endMinute
+            item.isCompleted = snapshot.isCompleted
+            item.plannedEndMinute = snapshot.plannedEndMinute
+        }
+        try saveContext()
+        try restoreBlocks(missing)
+        for snapshot in record.blocks {
+            if let item = fetchItem(id: snapshot.id) { syncAlarm(for: item) }
+        }
+    }
+
     // MARK: - Private
+
+    /// 그날 블록 (지금 플래너)
+    private func blockItems(onDay day: Date) -> [TimeBlockItem] {
+        let dayStart = Calendar.current.startOfDay(for: day)
+        let plannerId = currentPlannerId
+        let descriptor = FetchDescriptor<TimeBlockItem>(predicate: #Predicate { $0.day == dayStart })
+        return ((try? context.fetch(descriptor)) ?? [])
+            .filter { plannerId == nil || $0.plannerId == plannerId || $0.plannerId == nil }
+    }
 
     /// 일반 블록으로 바뀐 블록을 화면용으로 (할 일이 그 블록 날짜에 있을 때만)
     private func convertedEntry(

@@ -29,6 +29,12 @@ final class TimeBlockViewModel {
     private var moveOriginalStartMinute: Int?
     /// 겹치는 자리에 놓아 원래 자리로 돌아갈 때 증가 (진동용)
     private(set) var moveRejectedToken = 0
+    /// 끄는 중 다른 블록 위에 0.5초 머물면 「묶기 준비」 — 놓으면 묶인다 (홈 화면 폴더처럼)
+    let mergeDwell = DragDwellTracker()
+    /// 묶기 준비가 될 때·묶었을 때 증가 (진동용)
+    private(set) var mergeArmedToken = 0
+    /// 지금 놓으면 묶일 블록 (카드를 부풀려 보여 줌)
+    var mergeTargetBlockId: String? { mergeDwell.armedTargetId }
 
     // 길이 조절 (블록 아래 손잡이 드래그)
     private(set) var resizingBlockId: String?
@@ -44,6 +50,8 @@ final class TimeBlockViewModel {
     private(set) var bundlePlacedMinutes: [String: Int] = [:]
     /// 묶음 편집 팝업 「＋ 할 일 추가」 목록 (그날 할 일 중 묶음에 없는 것)
     private(set) var bundleAddableTodos: [TodoBundleTodo] = []
+    /// 그 중 그날 다른 블록에 이미 넣은 할 일 (흐리게)
+    private(set) var bundleAddablePlacedIds: Set<String> = []
 
     // 블록 탭 → 시간 편집 시트
     private(set) var editingEntry: TimeBlockEntry?
@@ -202,9 +210,10 @@ final class TimeBlockViewModel {
         entriesDay = day
         // 묶음 블록 팝업에서 할 일을 체크하면 팝업의 목록도 새 값으로 (팝업은 같은 id라 입력 중인 이름은 그대로)
         if let editing = editingEntry {
-            // 묶음이 풀려 일반 블록이 됐으면 팝업을 닫는다 (팝업 칸이 묶음 기준이라)
+            // 묶음이 풀려 일반 블록이 됐으면 팝업을 닫는다 (팝업 칸이 묶음 기준이라).
+            // 일반 블록에 할 일을 더해 묶음이 된 건 그대로 둔다 (팝업이 묶음 모양으로 새로 그려짐)
             if let fresh = loaded.first(where: { $0.id == editing.id }),
-               (fresh.bundle == nil) == (editing.bundle == nil) {
+               (fresh.bundle == nil) == (editing.bundle == nil) || (editing.bundle == nil && fresh.bundle != nil) {
                 if fresh != editing { editingEntry = fresh }
             } else {
                 editingEntry = nil
@@ -556,6 +565,8 @@ final class TimeBlockViewModel {
         movingBlockId = entry.id
         moveOriginalStartMinute = entry.block.startMinute
         moveDraftStartMinute = entry.block.startMinute
+        mergeDwell.reset()
+        mergeDwell.onArmed = { [weak self] in self?.mergeArmedToken += 1 }
     }
 
     /// 다른 블록 위로 지나갈 수는 있다. 겹침 검사는 놓을 때만 한다.
@@ -569,6 +580,12 @@ final class TimeBlockViewModel {
         let earliestStart = dayRange.startMinute
         let latestStart = max(dayRange.endMinute - entry.block.durationMinutes, earliestStart)
         moveDraftStartMinute = min(max(snapped, earliestStart), latestStart)
+        // 손가락 자리(끌던 블록 가운데)가 다른 블록 안이면 머문 시간을 잰다 (스냅 전 값으로 — 손가락을 그대로 따라가게)
+        let fingerMinute = original + deltaMinutes + entry.block.durationMinutes / 2
+        let hovered = entries.first {
+            $0.id != id && $0.block.startMinute <= fingerMinute && fingerMinute < $0.block.endMinute
+        }
+        mergeDwell.hover(hovered?.id)
     }
 
     func endMove() {
@@ -576,6 +593,13 @@ final class TimeBlockViewModel {
               let newStart = moveDraftStartMinute,
               let entry = entries.first(where: { $0.id == id }) else {
             clearMove()
+            return
+        }
+        // 다른 블록 위에 머문 채 놓음 → 묶기 (자리는 그대로)
+        if let targetId = mergeDwell.armedTargetId,
+           let target = entries.first(where: { $0.id == targetId }) {
+            clearMove()
+            mergeBlocks(dragged: entry, into: target)
             return
         }
         let newEnd = newStart + entry.block.durationMinutes
@@ -605,6 +629,33 @@ final class TimeBlockViewModel {
         movingBlockId = nil
         moveDraftStartMinute = nil
         moveOriginalStartMinute = nil
+        mergeDwell.reset()
+    }
+
+    /// 블록 위에 블록을 놓아 묶기. 대상 블록 자리에 묶음 블록, 끌던 블록은 사라짐. 배너·흔들기로 되돌림
+    private func mergeBlocks(dragged: TimeBlockEntry, into target: TimeBlockEntry) {
+        do {
+            guard let record = try service.mergeBlocks(draggedId: dragged.id, targetId: target.id) else {
+                moveRejectedToken += 1
+                return
+            }
+            mergeArmedToken += 1
+            AppUndoCenter.shared.register(
+                confirmTitle: String(localized: "'\(dragged.title)' 묶기를 되돌릴까요?"),
+                bannerMessage: String(localized: "'\(target.title)'에 묶었어요."),
+                bannerScope: .timeBlock
+            ) { [weak self] in
+                do {
+                    try TimeBlockService.shared.undoMerge(record)
+                } catch {
+                    self?.presentError(error)
+                }
+                await self?.reload()
+            }
+        } catch {
+            presentError(error)
+        }
+        Task { await reload() }
     }
 
     private func clearResize() {
@@ -714,8 +765,76 @@ final class TimeBlockViewModel {
     // MARK: - 묶음 블록 할 일 추가·빼기 (편집 팝업, 묶음 자체가 바뀜 → 투두 탭에도)
 
     func loadBundleAddableTodos() {
-        guard let entry = editingEntry, entry.bundle != nil else { return }
-        Task { bundleAddableTodos = await service.fetchAddableTodos(blockId: entry.id) }
+        guard let entry = editingEntry else { return }
+        Task {
+            if entry.bundle != nil {
+                bundleAddableTodos = await service.fetchAddableTodos(blockId: entry.id)
+            } else {
+                bundleAddableTodos = await service.fetchAddableTodos(forSingleBlockId: entry.id)
+            }
+            bundleAddablePlacedIds = service.placedTodoIds(day: entry.block.day, excludingBlockId: entry.id)
+        }
+    }
+
+    // MARK: - 일반 블록에 할 일 더해 묶기 (편집 팝업 「할 일 추가」)
+
+    /// 묶음으로 바뀐 뒤 새로 그린 팝업에서 「할 일 추가」를 펼친 채로 (이어서 더 넣기 쉽게)
+    private(set) var editorShowsBundleAdd = false
+
+    /// 고르던 할 일을 더해 묶음 블록으로. 팝업에서 고치던 내용(`pending`)은 먼저 저장한다 (묶으면 팝업을 새로 그려서)
+    func addTodoToEditingSingleBlock(todoId: String, pending: TimeBlockEditResult?) {
+        guard let entry = editingEntry, entry.bundle == nil else { return }
+        Task {
+            if let pending { await applyPendingEdit(pending, to: entry) }
+            do {
+                if try service.addTodoToSingleBlock(blockId: entry.id, todoId: todoId) {
+                    editorShowsBundleAdd = true
+                }
+            } catch {
+                presentError(error)
+            }
+            await reload()
+            loadBundleAddableTodos()
+        }
+    }
+
+    func addNewTodoToEditingSingleBlock(title: String, pending: TimeBlockEditResult?) {
+        guard let entry = editingEntry, entry.bundle == nil else { return }
+        Task {
+            if let pending { await applyPendingEdit(pending, to: entry) }
+            do {
+                if try await service.addNewTodoToSingleBlock(blockId: entry.id, title: title) {
+                    editorShowsBundleAdd = true
+                }
+            } catch {
+                presentError(error)
+            }
+            await reload()
+            loadBundleAddableTodos()
+        }
+    }
+
+    /// 팝업을 닫지 않고 고치던 시각·알림·할 일 이름·카테고리·메모만 저장 (✓ 저장과 같은 함수들)
+    private func applyPendingEdit(_ result: TimeBlockEditResult, to entry: TimeBlockEntry) async {
+        let startMinute = dayRange.pageMinute(of: result.start)
+        let endMinute = dayRange.pageEndMinute(of: result.end, start: startMinute)
+        do {
+            if endMinute > startMinute,
+               startMinute != entry.block.startMinute || endMinute != entry.block.endMinute {
+                try service.updateBlockTime(id: entry.id, startMinute: startMinute, endMinute: endMinute)
+            }
+            if result.startAlarm != entry.block.alarmEnabled || result.endAlarm != entry.block.endAlarmEnabled {
+                try service.setAlarms(id: entry.id, startEnabled: result.startAlarm, endEnabled: result.endAlarm)
+            }
+            try await service.updateTodoDetails(
+                todoId: entry.block.todoId,
+                title: result.title,
+                categoryId: result.categoryId,
+                memo: result.memo
+            )
+        } catch {
+            presentError(error)
+        }
     }
 
     func addTodoToEditingBundle(todoId: String) {
@@ -751,6 +870,7 @@ final class TimeBlockViewModel {
         Task {
             await reload()
             bundleAddableTodos = await service.fetchAddableTodos(blockId: entry.id)
+            bundleAddablePlacedIds = service.placedTodoIds(day: entry.block.day, excludingBlockId: entry.id)
         }
     }
 
@@ -758,6 +878,8 @@ final class TimeBlockViewModel {
 
     func openEditor(_ entry: TimeBlockEntry, focusesMemo: Bool = false) {
         editorFocusesMemo = focusesMemo
+        editorShowsBundleAdd = false
+        bundleAddableTodos = []
         editingEntry = entry
     }
 

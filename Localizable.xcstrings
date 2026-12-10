@@ -9970,6 +9970,26 @@
           }
         }
       }
+    },
+    "'%@' 묶기를 되돌릴까요?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo grouping “%@”?"
+          }
+        }
+      }
+    },
+    "'%@'에 묶었어요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grouped into “%@”."
+          }
+        }
+      }
     }
   },
   "version" : "1.2"

@@ -158,6 +158,16 @@ struct TimeBlockTimelineView: View {
                 onOpenMemo: { viewModel.openEditor(entry, focusesMemo: true) },
                 onToggleBundleTodo: { viewModel.toggleBundleTodo(entry, todoId: $0) }
             )
+            // 끄는 블록이 이 위에 머물러 「묶기 준비」가 되면 폴더처럼 살짝 부풀고 테두리 (놓으면 묶임)
+            .overlay {
+                if viewModel.mergeTargetBlockId == entry.id {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .strokeBorder(AppTheme.shared.accent, lineWidth: 2)
+                        .allowsHitTesting(false)
+                }
+            }
+            .scaleEffect(viewModel.mergeTargetBlockId == entry.id ? 1.04 : 1)
+            .animation(.spring(duration: 0.25), value: viewModel.mergeTargetBlockId == entry.id)
             .padding(.leading, blockLeading)
             .padding(.trailing, TimeBlockLayout.blockTrailingPadding)
             .offset(y: y(viewModel.displayStartMinute(for: entry)) + TimeBlockLayout.blockGap / 2)
