@@ -24,6 +24,8 @@ struct AutoFocusTextField: View {
     /// 키보드 액세서리 버튼 제목. nil이면 액세서리 없음.
     var keyboardAccessoryTitle: String? = nil
     var onKeyboardAccessory: (() -> Void)? = nil
+    /// 키보드 위 들여쓰기·내어쓰기 버튼 (한 줄 입력칸만). nil이면 없음
+    var indentControls: KeyboardIndentControls? = nil
 
     var body: some View {
         switch axis {
@@ -50,7 +52,8 @@ struct AutoFocusTextField: View {
                 onDismiss: onDismiss,
                 flushDismissOnDismantle: flushDismissOnDismantle,
                 keyboardAccessoryTitle: keyboardAccessoryTitle,
-                onKeyboardAccessory: onKeyboardAccessory
+                onKeyboardAccessory: onKeyboardAccessory,
+                indentControls: indentControls
             )
         }
     }
@@ -146,6 +149,7 @@ private struct AutoFocusSingleLineTextFieldRepresentable: UIViewRepresentable {
     var flushDismissOnDismantle: Bool = false
     var keyboardAccessoryTitle: String? = nil
     var onKeyboardAccessory: (() -> Void)? = nil
+    var indentControls: KeyboardIndentControls? = nil
 
     private func resolvedFont(compatibleWith traitCollection: UITraitCollection) -> UIFont {
         if let textStyle {
@@ -177,6 +181,7 @@ private struct AutoFocusSingleLineTextFieldRepresentable: UIViewRepresentable {
             tf.font = resolvedFont(compatibleWith: tf.traitCollection)
         }
         tf.contentVerticalAlignment = contentVerticalAlignment
+        if tf.placeholder != placeholder { tf.placeholder = placeholder }
         if tf.markedTextRange == nil, tf.text != text { tf.text = text }
         context.coordinator.onReturn = onReturn
         context.coordinator.onDismiss = onDismiss
@@ -185,26 +190,61 @@ private struct AutoFocusSingleLineTextFieldRepresentable: UIViewRepresentable {
         applyAccessory(to: tf, context: context)
     }
 
+    /// 키보드 위 막대: 왼쪽 [→][←] (들여쓰기 있을 때) + 오른쪽 제목 버튼 (있을 때).
+    /// 구성(제목·들여쓰기 유무)이 바뀔 때만 새로 만들고, 평소엔 버튼 켜짐·꺼짐만 바꾼다
     private func applyAccessory(to tf: AutoFocusUITextField, context: Context) {
-        guard let keyboardAccessoryTitle else {
+        let coordinator = context.coordinator
+        coordinator.indentControls = indentControls
+        guard keyboardAccessoryTitle != nil || indentControls != nil else {
             tf.inputAccessoryView = nil
+            coordinator.accessoryKey = nil
+            coordinator.indentButton = nil
+            coordinator.outdentButton = nil
             return
         }
-        if let existing = tf.inputAccessoryView as? UIToolbar,
-           existing.items?.contains(where: { $0.title == keyboardAccessoryTitle }) == true {
-            return
+        let key = "\(keyboardAccessoryTitle ?? "")|\(indentControls != nil)"
+        if coordinator.accessoryKey != key || tf.inputAccessoryView == nil {
+            let toolbar = UIToolbar()
+            toolbar.sizeToFit()
+            var items: [UIBarButtonItem] = []
+            if indentControls != nil {
+                let indent = UIBarButtonItem(
+                    image: UIImage(systemName: "increase.indent"),
+                    style: .plain,
+                    target: coordinator,
+                    action: #selector(Coordinator.indentTapped)
+                )
+                indent.accessibilityLabel = String(localized: "들여쓰기")
+                let outdent = UIBarButtonItem(
+                    image: UIImage(systemName: "decrease.indent"),
+                    style: .plain,
+                    target: coordinator,
+                    action: #selector(Coordinator.outdentTapped)
+                )
+                outdent.accessibilityLabel = String(localized: "내어쓰기")
+                items.append(contentsOf: [indent, outdent])
+                coordinator.indentButton = indent
+                coordinator.outdentButton = outdent
+            } else {
+                coordinator.indentButton = nil
+                coordinator.outdentButton = nil
+            }
+            items.append(UIBarButtonItem(barButtonSystemItem: .flexibleSpace, target: nil, action: nil))
+            if let keyboardAccessoryTitle {
+                items.append(UIBarButtonItem(
+                    title: keyboardAccessoryTitle,
+                    style: .plain,
+                    target: coordinator,
+                    action: #selector(Coordinator.accessoryTapped)
+                ))
+            }
+            toolbar.items = items
+            coordinator.accessoryKey = key
+            tf.inputAccessoryView = toolbar
+            if tf.isFirstResponder { tf.reloadInputViews() }
         }
-        let toolbar = UIToolbar()
-        toolbar.sizeToFit()
-        let flex = UIBarButtonItem(barButtonSystemItem: .flexibleSpace, target: nil, action: nil)
-        let button = UIBarButtonItem(
-            title: keyboardAccessoryTitle,
-            style: .plain,
-            target: context.coordinator,
-            action: #selector(Coordinator.accessoryTapped)
-        )
-        toolbar.items = [flex, button]
-        tf.inputAccessoryView = toolbar
+        coordinator.indentButton?.isEnabled = indentControls?.canIndent ?? false
+        coordinator.outdentButton?.isEnabled = indentControls?.canOutdent ?? false
     }
 
     func makeCoordinator() -> Coordinator {
@@ -228,6 +268,11 @@ private struct AutoFocusSingleLineTextFieldRepresentable: UIViewRepresentable {
         var onDismiss: (() -> Void)?
         var flushDismissOnDismantle: Bool
         var onKeyboardAccessory: (() -> Void)?
+        var indentControls: KeyboardIndentControls?
+        /// 지금 키보드 위 막대 구성 (제목|들여쓰기 유무)
+        var accessoryKey: String?
+        weak var indentButton: UIBarButtonItem?
+        weak var outdentButton: UIBarButtonItem?
         private var didDismiss = false
 
         init(
@@ -252,6 +297,16 @@ private struct AutoFocusSingleLineTextFieldRepresentable: UIViewRepresentable {
 
         @objc func accessoryTapped() {
             onKeyboardAccessory?()
+        }
+
+        @objc func indentTapped() {
+            guard let controls = indentControls, controls.canIndent else { return }
+            controls.onIndent()
+        }
+
+        @objc func outdentTapped() {
+            guard let controls = indentControls, controls.canOutdent else { return }
+            controls.onOutdent()
         }
 
         func textFieldShouldReturn(_ tf: UITextField) -> Bool {

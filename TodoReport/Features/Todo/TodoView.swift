@@ -6,6 +6,10 @@ struct TodoView: View {
     @State private var dailyReportViewModel = DailyReportViewModel()
     @State private var newTodoTitle: String = ""
     @State private var isAddingTodo: Bool = false
+    /// 「투두 추가」 줄 들여쓰기(→) 대상 — 켜져 있으면 새 할 일이 이 할 일·묶음과 묶인다 (nil = 들여 쓰지 않음)
+    @State private var addIndentTarget: TodoIndentTarget? = nil
+    /// 들여 쓴 채로 빨리 여러 개 추가해도 순서대로 같은 묶음에 들어가게 한 줄로 세운다
+    @State private var indentAddTask: Task<Void, Never>? = nil
     /// ⋯ 「순서 바꾸기」 — 켜면 줄 오른쪽 손잡이로 끌어 옮긴다 (길게 눌러 끌기는 메뉴와 부딪혀 폐기)
     @State private var isReordering = false
     /// ⋯ 「할 일 묶기」·묶음 줄 「할 일 추가」 — 할 일을 골라 묶는 모드 (nil이면 평소)
@@ -897,7 +901,8 @@ struct TodoView: View {
             onCommitInlineEdit: { draft in commitInlineTitleEdit(todo: todo, draft: draft) },
             onOpenDetailFromInline: { draft in openDetailFromInline(todo: todo, draft: draft) },
             onAction: { performRowAction($0, for: todo) },
-            onRemoveFromBundle: removeFromBundleAction(todo: todo, bundle: bundle)
+            onRemoveFromBundle: removeFromBundleAction(todo: todo, bundle: bundle),
+            inlineIndent: inlineEditingTodoId == todo.id ? inlineIndentActions(todo: todo, bundle: bundle) : nil
         )
         .padding(.leading, bundle == nil ? 0 : Self.bundleChildIndent)
         // 순서 바꾸는 동안 체크·제목 고치기·메뉴는 막는다 (손잡이는 줄 밖이라 그대로 동작)
@@ -928,8 +933,98 @@ struct TodoView: View {
         }
     }
 
-    /// 묶음 안 할 일 들여쓰기 (체크 원 너비 정도)
-    private static let bundleChildIndent: CGFloat = 26
+    /// 묶음 안 할 일 들여쓰기 (체크 원 너비 정도). 들여 쓴 「투두 추가」 줄도 같은 값
+    fileprivate static let bundleChildIndent: CGFloat = 26
+
+    // MARK: - 들여쓰기로 묶기 (키보드 위 → ←)
+
+    /// 제목 고치는 중 → / ← (묶음 안 할 일은 → 없음, 묶음 밖 할 일은 ← 없음)
+    private func inlineIndentActions(todo: Todo, bundle: TodoBundleInfo?) -> InlineIndentActions {
+        let target = bundle == nil ? viewModel.indentTarget(above: todo.id) : nil
+        return InlineIndentActions(
+            canIndent: target != nil,
+            canOutdent: bundle != nil,
+            onIndent: { draft in
+                guard let target else { return }
+                changeIndentWhileEditing(todo: todo, draft: draft) {
+                    if let bundleId = viewModel.indent(todoId: todo.id, into: target) {
+                        collapsedBundleIds.remove(bundleId)
+                    }
+                }
+            },
+            onOutdent: { draft in
+                changeIndentWhileEditing(todo: todo, draft: draft) {
+                    viewModel.outdent(todoId: todo.id)
+                }
+            }
+        )
+    }
+
+    /// 제목 고치는 중 → / ← : 쓰던 제목을 먼저 저장하고 묶은 뒤, 옮겨진 줄에서 고치기를 이어 간다
+    /// (줄이 묶음 안·밖으로 옮겨지면 입력칸이 새로 만들어져서 그대로는 이어지지 않음)
+    private func changeIndentWhileEditing(todo: Todo, draft: String, change: () -> Void) {
+        let trimmed = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        let titleChanged = !trimmed.isEmpty && trimmed != todo.title
+        if titleChanged {
+            viewModel.updateTodoTitle(todo, title: trimmed)
+        }
+        inlineEditingTodoId = nil
+        withAnimation(.easeInOut(duration: 0.25)) { change() }
+        hapticImpactTrigger.toggle()
+        // 반복 할 일 제목을 바꿨으면 「이 항목만/이후 모두」 창이 뜨므로 이어 고치지 않는다
+        guard !(titleChanged && todo.recurrenceId != nil) else { return }
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(350))
+            guard inlineEditingTodoId == nil, tabCoordinator.selectedTab == .todo else { return }
+            inlineEditingTodoId = todo.id
+        }
+    }
+
+    /// 「투두 추가」 줄 → / ← (→는 위에 안 끝난 할 일·묶음이 있을 때만)
+    private var addRowIndentControls: KeyboardIndentControls {
+        let target = addIndentTarget == nil ? viewModel.indentTargetForNewTodo() : nil
+        return KeyboardIndentControls(
+            canIndent: target != nil,
+            canOutdent: addIndentTarget != nil,
+            onIndent: {
+                guard let target else { return }
+                withAnimation(.easeInOut(duration: 0.2)) { addIndentTarget = target }
+                if case .bundle(let bundleId, _) = target {
+                    collapsedBundleIds.remove(bundleId)
+                }
+                hapticImpactTrigger.toggle()
+            },
+            onOutdent: {
+                withAnimation(.easeInOut(duration: 0.2)) { addIndentTarget = nil }
+                hapticImpactTrigger.toggle()
+            }
+        )
+    }
+
+    /// 「투두 추가」 엔터·포커스 이탈. 들여 썼으면 묶음에 넣고, 다음 할 일도 같은 묶음에 이어 넣는다
+    private func submitNewTodo() {
+        let title = newTodoTitle
+        let indentedAtSubmit = addIndentTarget
+        newTodoTitle = ""
+        hapticSuccessTrigger.toggle()
+        guard let indentedAtSubmit else {
+            viewModel.addTodo(title: title, categoryId: viewModel.defaultCategoryIdForNewTodo)
+            return
+        }
+        let previous = indentAddTask
+        indentAddTask = Task { @MainActor in
+            await previous?.value
+            // 앞 할 일이 만든 묶음이 있으면 그리로 (← 를 눌렀으면 엔터 칠 때 대상 그대로)
+            let target = addIndentTarget ?? indentedAtSubmit
+            guard let next = await viewModel.addTodoIndented(title: title, into: target) else { return }
+            if addIndentTarget != nil {
+                addIndentTarget = next
+            }
+            if case .bundle(let bundleId, _) = next {
+                collapsedBundleIds.remove(bundleId)
+            }
+        }
+    }
 
     private var isInMode: Bool { isReordering || bundleSelection != nil }
 
@@ -1241,14 +1336,21 @@ struct TodoView: View {
     }
 
     private var addTodoRow: some View {
-        AddTodoRow(newTodoTitle: $newTodoTitle, isAdding: $isAddingTodo) {
-            viewModel.addTodo(title: newTodoTitle, categoryId: viewModel.defaultCategoryIdForNewTodo)
-            newTodoTitle = ""
-            hapticSuccessTrigger.toggle()
+        AddTodoRow(
+            newTodoTitle: $newTodoTitle,
+            isAdding: $isAddingTodo,
+            indentTitle: addIndentTarget?.title,
+            indentControls: addRowIndentControls
+        ) {
+            submitNewTodo()
         }
         // TodoRow와 동일한 세로 padding — defaultMinListRowHeight=0에서도 한 줄 할일과 높이 맞춤.
         .padding(.vertical, TodoListRowSpacing.verticalPadding)
         .listRowInsets(TodoListRowSpacing.listRowInsets)
+        // 새로 쓰기 시작할 때마다 들여쓰기는 꺼진 채로
+        .onChange(of: isAddingTodo) { _, adding in
+            if adding { addIndentTarget = nil }
+        }
     }
 
     // MARK: - 하루 리포트 집중 시간
@@ -1448,6 +1550,8 @@ private struct TodoInteractiveRow: View {
     let onAction: (TodoRowActionKind) -> Void
     /// 묶음 안 할 일이면 길게 누르기 메뉴에 「묶음에서 빼기」
     var onRemoveFromBundle: (() -> Void)? = nil
+    /// 제목 고치는 중 키보드 위 → ←
+    var inlineIndent: InlineIndentActions? = nil
 
     var body: some View {
         TodoRow(
@@ -1458,7 +1562,8 @@ private struct TodoInteractiveRow: View {
             onCheckboxTap: onCheckboxTap,
             onStartInlineEdit: onStartInlineEdit,
             onCommitInlineEdit: onCommitInlineEdit,
-            onOpenDetailFromInline: onOpenDetailFromInline
+            onOpenDetailFromInline: onOpenDetailFromInline,
+            inlineIndent: inlineIndent
         )
         .id(todo.id)
         .contentShape(Rectangle())
@@ -1718,21 +1823,32 @@ private struct TodoRowContextMenuModifier: ViewModifier {
 
 // MARK: - 인라인 제목 편집
 
+/// 제목 고치는 중 키보드 위 → ← — 쓰던 제목을 같이 넘긴다 (묶으며 줄이 옮겨져 입력칸이 새로 만들어지므로)
+private struct InlineIndentActions {
+    let canIndent: Bool
+    let canOutdent: Bool
+    let onIndent: (String) -> Void
+    let onOutdent: (String) -> Void
+}
+
 /// 생성 시점에 초기 제목을 주입해, 부모 `@State` 타이밍/`id` 교체로 필드가 비는 문제를 막는다.
 private struct TodoInlineTitleEditor: View {
     @State private var draftTitle: String
     @State private var didCommit = false
     let onCommit: (String) -> Void
     let onOpenDetail: (String) -> Void
+    var indent: InlineIndentActions? = nil
 
     init(
         initialTitle: String,
         onCommit: @escaping (String) -> Void,
-        onOpenDetail: @escaping (String) -> Void
+        onOpenDetail: @escaping (String) -> Void,
+        indent: InlineIndentActions? = nil
     ) {
         _draftTitle = State(initialValue: initialTitle)
         self.onCommit = onCommit
         self.onOpenDetail = onOpenDetail
+        self.indent = indent
     }
 
     private var firstLineHeight: CGFloat {
@@ -1755,6 +1871,14 @@ private struct TodoInlineTitleEditor: View {
             keyboardAccessoryTitle: String(localized: "자세히"),
             onKeyboardAccessory: {
                 openDetailOnce()
+            },
+            indentControls: indent.map { actions in
+                KeyboardIndentControls(
+                    canIndent: actions.canIndent,
+                    canOutdent: actions.canOutdent,
+                    onIndent: { handOffOnce(actions.onIndent) },
+                    onOutdent: { handOffOnce(actions.onOutdent) }
+                )
             }
         )
         .frame(maxWidth: .infinity, minHeight: firstLineHeight, maxHeight: firstLineHeight, alignment: .leading)
@@ -1771,6 +1895,13 @@ private struct TodoInlineTitleEditor: View {
         guard !didCommit else { return }
         didCommit = true
         onOpenDetail(draftTitle)
+    }
+
+    /// → ← : 포커스가 빠지며 한 번 더 저장되지 않게 (`didCommit`)
+    private func handOffOnce(_ action: (String) -> Void) {
+        guard !didCommit else { return }
+        didCommit = true
+        action(draftTitle)
     }
 }
 
@@ -1834,6 +1965,7 @@ private struct TodoRow: View {
     var onStartInlineEdit: (() -> Void)? = nil
     var onCommitInlineEdit: ((String) -> Void)? = nil
     var onOpenDetailFromInline: ((String) -> Void)? = nil
+    var inlineIndent: InlineIndentActions? = nil
 
     /// 완료 체크 채움 — accent보다 시선을 덜 끌도록 투명도 적용.
     private let completedCheckboxOpacity: Double = 0.55
@@ -1917,7 +2049,8 @@ private struct TodoRow: View {
                 TodoInlineTitleEditor(
                     initialTitle: todo.title,
                     onCommit: { onCommitInlineEdit?($0) },
-                    onOpenDetail: { onOpenDetailFromInline?($0) }
+                    onOpenDetail: { onOpenDetailFromInline?($0) },
+                    indent: inlineIndent
                 )
                 .id(todo.id)
 
@@ -2038,6 +2171,9 @@ private struct TodoRow: View {
 private struct AddTodoRow: View {
     @Binding var newTodoTitle: String
     @Binding var isAdding: Bool
+    /// 들여 썼으면 묶일 할 일·묶음 이름 (줄을 묶음 안 할 일처럼 들여 쓰고 안내 글자로 보여 줌)
+    var indentTitle: String? = nil
+    var indentControls: KeyboardIndentControls? = nil
     let onAdd: () -> Void
     /// 추가 버튼을 누를 때마다 갱신 → AutoFocusTextField가 fresh 인스턴스로 다시 만들어짐.
     @State private var focusEpoch = UUID()
@@ -2055,7 +2191,7 @@ private struct AddTodoRow: View {
                 // AutoFocusTextField(UITextField 기반) — SwiftUI TextField 사용 시 한글 자모음 분리 버그 방지
                 AutoFocusTextField(
                     text: $newTodoTitle,
-                    placeholder: "새 투두",
+                    placeholder: indentTitle.map { String(localized: "'\($0)'에 묶기") } ?? String(localized: "새 투두"),
                     font: .systemFont(ofSize: 17),
                     onReturn: {
                         let trimmed = newTodoTitle.trimmingCharacters(in: .whitespaces)
@@ -2069,12 +2205,14 @@ private struct AddTodoRow: View {
                             onAdd()
                         }
                         isAdding = false
-                    }
+                    },
+                    indentControls: indentControls
                 )
                 .id(focusEpoch)
                 .frame(maxWidth: .infinity, minHeight: firstLineHeight, maxHeight: firstLineHeight, alignment: .leading)
                 .layoutPriority(0)
             }
+            .padding(.leading, indentTitle == nil ? 0 : TodoView.bundleChildIndent)
         } else {
             Button {
                 focusEpoch = UUID()
