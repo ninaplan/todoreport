@@ -35,7 +35,7 @@ struct TimeBlockLiveActivity: Widget {
                         .foregroundStyle(.secondary)
                 }
             } compactLeading: {
-                TimeBlockActivityIcon(isBundle: state.isBundle)
+                TimeBlockActivityIcon()
             } compactTrailing: {
                 TimeBlockRemainingText(state: state, isStale: context.isStale)
                     .font(.caption.weight(.semibold).monospacedDigit())
@@ -63,19 +63,19 @@ private struct TimeBlockLiveActivityView: View {
             ZStack {
                 TimeBlockProgressRing(state: state)
                 if !isStale {
-                    Text(timerInterval: state.startDate...state.endDate, countsDown: true)
-                        .font(.headline.monospacedDigit())
+                    TimeBlockMinutesLeftText(state: state)
+                        .font(.subheadline.weight(.semibold).monospacedDigit())
                         .multilineTextAlignment(.center)
                         .minimumScaleFactor(0.6)
                         .lineLimit(1)
-                        .padding(.horizontal, 10)
+                        .padding(.horizontal, 8)
                 }
             }
-            .frame(width: 76, height: 76)
+            .frame(width: 60, height: 60)
 
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
-                    TimeBlockActivityIcon(isBundle: state.isBundle)
+                    TimeBlockActivityIcon()
                     Text(state.title)
                         .font(.headline)
                         .lineLimit(2)
@@ -104,14 +104,28 @@ private enum TimeBlockActivityFormat {
     }
 }
 
+/// 앱 아이콘 — 흰 테두리 스티커형(배경 투명) (묶음도 같은 아이콘 — 묶음인지는 묶음 이름으로, 니나 2026-12-10)
 private struct TimeBlockActivityIcon: View {
-    let isBundle: Bool
+    var body: some View {
+        Image("LiveActivityAppIcon")
+            .resizable()
+            .scaledToFit()
+            .frame(width: 22, height: 22)
+            .accessibilityHidden(true)
+    }
+}
+
+/// 남은 시간을 분 단위로 (「24분」, 「1시간 5분」).
+/// 끝 시각까지의 차이라 기본은 앞에 −가 붙어서 `sign: .never`로 뺀다.
+/// iOS가 시각에 맞춰 바꿔 주므로 앱이 꺼져 있어도 줄어든다
+private struct TimeBlockMinutesLeftText: View {
+    let state: TimeBlockActivityAttributes.ContentState
 
     var body: some View {
-        Image(systemName: isBundle ? "square.stack" : "timer")
-            .font(.body.weight(.semibold))
-            // 묶음 아이콘은 기본 글자색, 혼자 있는 블록은 주황 (니나 2026-12-10)
-            .foregroundStyle(isBundle ? Color.primary : Color.nockOrange)
+        Text(
+            .currentDate,
+            format: .offset(to: state.endDate, allowedFields: [.hour, .minute], maxFieldCount: 2, sign: .never)
+        )
     }
 }
 
@@ -127,8 +141,9 @@ private struct TimeBlockRemainingText: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         } else {
-            Text(timerInterval: state.startDate...state.endDate, countsDown: true)
+            TimeBlockMinutesLeftText(state: state)
                 .multilineTextAlignment(.trailing)
+                .lineLimit(1)
                 .frame(maxWidth: 120, alignment: .trailing)
         }
     }

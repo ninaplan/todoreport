@@ -701,10 +701,13 @@ final class TimeBlockViewModel {
 
     // MARK: - 완료 (블록 체크 원)
 
+    /// 끝난 뒤 이 시간 안에 체크하면 「종료 시각을 지금으로」를 묻는다 (그보다 늦으면 깜빡한 것으로 보고 계획대로)
+    private static let lateFinishAskLimit: TimeInterval = 3 * 60 * 60
+
     func toggleCompletion(_ entry: TimeBlockEntry) {
-        // 진행 중인 블록을 완료하면 일찍 끝난 것 → 종료를 지금으로 줄일지 묻는다
+        // 진행 중에 완료 = 일찍 끝냄, 끝난 뒤 3시간 안에 완료 = 늦게 끝냄 → 종료를 지금으로 바꿀지 묻는다
         let now = Date.now
-        if entry.status(now: now) == .current {
+        if entry.status(now: now) == .current || isLateFinish(entry, now: now) {
             finishEarlyEntry = entry
             finishEarlyTime = now
             showFinishEarlyAlert = true
@@ -713,14 +716,30 @@ final class TimeBlockViewModel {
         completeBlock(entry)
     }
 
-    /// 「지금으로 바꾸기」: 종료를 지금(분 단위)으로 줄이고 완료
+    /// 「지금으로 바꾸기」 창이 블록을 늘리는 경우인지 (창 설명 문구용)
+    var isFinishingLate: Bool {
+        guard let entry = finishEarlyEntry else { return false }
+        return finishEarlyTime > TimeBlockLayout.date(day: entry.block.day, minute: entry.block.endMinute)
+    }
+
+    private func isLateFinish(_ entry: TimeBlockEntry, now: Date) -> Bool {
+        guard entry.status(now: now) == .missed else { return false }
+        let end = TimeBlockLayout.date(day: entry.block.day, minute: entry.block.endMinute)
+        // 분 단위로 늘어나야 의미 있음 (끝난 그 분에 체크하면 계획대로)
+        return now.timeIntervalSince(end) >= 60 && now.timeIntervalSince(end) <= Self.lateFinishAskLimit
+    }
+
+    /// 「지금으로 바꾸기」: 종료를 지금(분 단위)으로 줄이거나 늘리고 완료. 늘려서 뒤 블록을 밀었으면 흔들어 되돌리기
     func confirmFinishEarly() {
         guard let entry = finishEarlyEntry else { return }
         let now = finishEarlyTime
         clearFinishEarly()
         Task {
             do {
-                try await service.finishBlockEarly(blockId: entry.id, now: now)
+                let changes = try await service.finishBlockEarly(blockId: entry.id, now: now)
+                if changes.count > 1 {
+                    registerUndoForPush(changes, title: entry.title)
+                }
                 await reload()
             } catch {
                 presentError(error)
@@ -1004,6 +1023,20 @@ final class TimeBlockViewModel {
         ) { [weak self] in
             do {
                 try TimeBlockService.shared.updateBlockTime(id: id, startMinute: start, endMinute: end)
+            } catch {
+                self?.presentError(error)
+            }
+            await self?.reload()
+        }
+    }
+
+    /// 늦게 끝내 뒤 블록을 민 것 → 모든 블록 시각을 이전으로 (완료 체크는 그대로)
+    private func registerUndoForPush(_ changes: [TimeBlockTimeChange], title: String) {
+        AppUndoCenter.shared.register(
+            confirmTitle: String(localized: "'\(title)' 블록 시간을 원래대로 되돌릴까요?")
+        ) { [weak self] in
+            do {
+                try TimeBlockService.shared.restoreBlockTimes(changes)
             } catch {
                 self?.presentError(error)
             }

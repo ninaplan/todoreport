@@ -301,20 +301,31 @@ final class TimeBlockService {
 
     // MARK: - 할 일 (기존 TodoService 경유)
 
-    /// 진행 중 블록을 일찍 끝낸다: 종료를 지금(분 단위)으로 줄이고, 원래 종료는 `plannedEndMinute`에 남긴 뒤 완료.
-    /// 이미 줄인 적이 있으면 처음 계획한 종료를 그대로 둔다. 시작한 지 1분이 안 됐으면 1분짜리로
-    func finishBlockEarly(blockId: String, now: Date = .now) async throws {
-        guard let item = fetchItem(id: blockId) else { return }
+    /// 블록을 지금 끝낸 걸로 기록하고 완료한다. 원래 종료는 `plannedEndMinute`에 남긴다 (이미 있으면 처음 계획 그대로).
+    /// - 진행 중(일찍 끝냄): 종료를 지금으로 줄임. 시작한 지 1분이 안 됐으면 1분짜리로
+    /// - 끝난 뒤(늦게 끝냄): 종료를 지금으로 늘리고, 겹치는 뒤 블록만 5분 단위로 민다 (`extendBlock`)
+    /// - Returns: 시각이 바뀐 블록들의 이전 시각 (되돌리기용, 바뀐 게 없으면 빈 배열)
+    @discardableResult
+    func finishBlockEarly(blockId: String, now: Date = .now) async throws -> [TimeBlockTimeChange] {
+        guard let item = fetchItem(id: blockId) else { return [] }
         let nowMinute = TimeBlockLayout.minutesSince(day: item.day, until: now)
         let newEnd = max(item.startMinute + 1, nowMinute)
+        var changes: [TimeBlockTimeChange] = []
         if newEnd < item.endMinute {
+            changes = [TimeBlockTimeChange(item: item)]
             if item.plannedEndMinute == nil {
                 item.plannedEndMinute = item.endMinute
             }
             item.endMinute = newEnd
             try saveContext()
+        } else if newEnd > item.endMinute {
+            let plannedEnd = item.plannedEndMinute ?? item.endMinute
+            changes = try moveBlockPushingLater(blockId: blockId, startMinute: item.startMinute, endMinute: newEnd)
+            item.plannedEndMinute = plannedEnd
+            try saveContext()
         }
         try await toggleBlockCompletion(blockId: blockId)
+        return changes
     }
 
     /// 완료를 푼 블록이 일찍 끝내 줄인 블록이면 원래 길이로. 비운 자리에 다른 블록이 들어와 겹치면 줄인 길이 그대로
@@ -745,7 +756,7 @@ final class TimeBlockService {
     }
 
     /// 블록의 할 일이 아직 그 블록 날짜에 있는지 (= 화면에 보이는 블록)
-    private func isTodoOnBlockDay(_ block: TimeBlock) -> Bool {
+    func isTodoOnBlockDay(_ block: TimeBlock) -> Bool {
         if let bundleId = block.bundleId {
             // 묶음째 다른 날로 옮긴 블록은 숨김 → 자리 차지 안 함
             guard let day = TodoBundleStore.shared.fetch(id: bundleId)?.day else { return false }

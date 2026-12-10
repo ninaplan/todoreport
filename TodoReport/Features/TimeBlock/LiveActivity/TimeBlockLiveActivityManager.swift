@@ -18,6 +18,8 @@ final class TimeBlockLiveActivityManager {
     private static let scheduleWindow: TimeInterval = 12 * 60 * 60
     /// 동시에 맡길 블록 수 (진행 중 + 다음)
     private static let maxActivities = 2
+    /// 끝난 블록 표시를 「끝날 시간이에요」로 남겨 두는 시간. 늦게 끝내기 확인(3시간)과 같게
+    private static let keepAfterEnd: TimeInterval = 3 * 60 * 60
 
     struct Plan {
         let blockId: String
@@ -80,9 +82,7 @@ final class TimeBlockLiveActivityManager {
         }
 
         let now = Date.now
-        let targets = availability == .available
-            ? TimeBlockService.shared.liveActivityTargetIds(now: now, window: Self.scheduleWindow, limit: Self.maxActivities)
-            : []
+        let targets = availability == .available ? targetIds(now: now) : []
         noteTargets(targets)
 
         guard let plan, targets.contains(blockId), !failedBlockIds.contains(blockId) else {
@@ -97,6 +97,15 @@ final class TimeBlockLiveActivityManager {
             isBundle: plan.isBundle
         )
         if desired[blockId] == state { return true }
+        // 끝난 블록은 새로 띄우지 않고, 이미 떠 있는 것만 「끝날 시간이에요」로 남긴다
+        if state.endDate <= now {
+            guard activity(for: blockId) != nil else {
+                desired.removeValue(forKey: blockId)
+                return false
+            }
+            desired[blockId] = state
+            return true
+        }
         // 앱을 새로 켰을 때: 이미 같은 내용으로 떠 있거나 예약돼 있으면 그대로
         if desired[blockId] == nil, activity(for: blockId)?.content.state == state {
             desired[blockId] = state
@@ -130,14 +139,21 @@ final class TimeBlockLiveActivityManager {
     func endActivitiesOutsideTargets() {
         let availability = availability
         guard availability != .unknown else { return }
-        let targets = availability == .available
-            ? TimeBlockService.shared.liveActivityTargetIds(now: .now, window: Self.scheduleWindow, limit: Self.maxActivities)
-            : []
+        let targets = availability == .available ? targetIds(now: .now) : []
         let shown = Set(Activity<Attributes>.activities.map(\.attributes.blockId)).union(desired.keys)
         shown.subtracting(targets).forEach { stop(blockId: $0) }
     }
 
     // MARK: - Private
+
+    private func targetIds(now: Date) -> Set<String> {
+        TimeBlockService.shared.liveActivityTargetIds(
+            now: now,
+            window: Self.scheduleWindow,
+            keepAfterEnd: Self.keepAfterEnd,
+            limit: Self.maxActivities
+        )
+    }
 
     private func noteTargets(_ targets: Set<String>) {
         defer { lastTargets = targets }

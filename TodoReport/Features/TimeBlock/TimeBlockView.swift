@@ -50,12 +50,16 @@ struct TimeBlockView: View {
             .alert(viewModel.errorMessage, isPresented: errorAlertBinding) {
                 Button("확인", role: .cancel) { viewModel.dismissErrorAlert() }
             }
-            // 진행 중 블록 완료 → 일찍 끝났으면 종료를 지금으로 줄이기
+            // 진행 중 블록 완료 → 종료를 지금으로 줄이기 / 끝난 뒤 완료 → 지금으로 늘리기
             .alert(finishEarlyTitle, isPresented: finishEarlyAlertBinding) {
                 Button("지금으로 바꾸기") { viewModel.confirmFinishEarly() }
                 Button("그대로 두기", role: .cancel) { viewModel.cancelFinishEarly() }
             } message: {
-                Text("블록이 지금까지로 줄어들고, 집중한 시간도 그만큼 계산돼요.")
+                if viewModel.isFinishingLate {
+                    Text("블록이 지금까지로 늘어나고, 겹치는 뒤 블록은 그만큼 밀려요.")
+                } else {
+                    Text("블록이 지금까지로 줄어들고, 집중한 시간도 그만큼 계산돼요.")
+                }
             }
         }
         .overlay {

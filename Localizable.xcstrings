@@ -10010,6 +10010,16 @@
           }
         }
       }
+    },
+    "블록이 지금까지로 늘어나고, 겹치는 뒤 블록은 그만큼 밀려요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The block will extend to now, and overlapping blocks after it will move later."
+          }
+        }
+      }
     }
   },
   "version" : "1.2"
