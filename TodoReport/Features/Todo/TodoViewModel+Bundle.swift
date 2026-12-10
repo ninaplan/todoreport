@@ -91,10 +91,14 @@ extension TodoViewModel {
     /// 되돌리기는 흔들기·배너로 한 번에
     func moveBundle(_ bundle: TodoBundleInfo, to newDate: Date) {
         guard !isCurrentPlannerReadOnly else { showReadOnlyAlert = true; return }
+        guard !Calendar.current.isDate(newDate, inSameDayAs: selectedDate) else { return }
         let title = bundle.displayTitle
+        // 안 한 할 일은 바로 목록에서 뺀다 (잔상 방지)
+        removeFromListBeforeReload(ids: Set(bundle.todos.filter { !$0.isCompleted }.map(\.id)))
         Task { @MainActor in
             do {
                 guard let record = try await TodoBundleService.shared.moveIncompleteTodos(id: bundle.id, to: newDate) else {
+                    await fetchLocalTodos()
                     return
                 }
                 await fetchLocalTodos()
@@ -105,6 +109,10 @@ extension TodoViewModel {
                     confirmTitle: String(localized: "'\(title)' 날짜를 원래대로 되돌릴까요?"),
                     bannerMessage: String(localized: "할 일 \(count)개를 \(dateText)로 옮겼어요.")
                 ) { [weak self] in
+                    // 지금 보는 날이 원래 날이 아니면 되돌아간 할 일을 먼저 뺀다 (잔상 방지)
+                    if let self, !Calendar.current.isDate(record.bundle.day, inSameDayAs: self.selectedDate) {
+                        self.removeFromListBeforeReload(ids: Set(record.movedTodos.map(\.id)))
+                    }
                     await TodoBundleService.shared.undoMove(record)
                     await self?.fetchLocalTodos()
                     self?.refreshBundles()
@@ -112,6 +120,8 @@ extension TodoViewModel {
             } catch {
                 AppLogger.shared.error("TodoViewModel", "묶음 날짜 옮기기 실패 \(error.localizedDescription)")
                 showTodoSaveFailedAlert = true
+                // 먼저 뺀 할 일을 저장소 기준으로 되살림
+                await fetchLocalTodos()
                 refreshBundles()
             }
         }

@@ -890,6 +890,14 @@ final class TodoViewModel {
         notionSyncTask = nil
     }
 
+    /// 다른 날로 옮긴 할 일을 다시 불러오기 전에 목록에서 먼저 뺀다.
+    /// (다시 불러올 때 `TodoListDiff`가 최근 고친·로컬 할 일을 남겨 두기 때문에, 먼저 빼지 않으면 잔상이 남음 — `moveToTomorrow`와 같은 순서)
+    func removeFromListBeforeReload(ids: Set<String>) {
+        guard !ids.isEmpty else { return }
+        todos.removeAll { ids.contains($0.id) }
+        cancelInFlightFetches()
+    }
+
     @MainActor
     private func replaceTodosFromStore() async {
         await loadTodosFromStore(for: selectedDate, animated: false)
