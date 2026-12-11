@@ -13,7 +13,7 @@ struct TodoReportApp: App {
     @State private var showWhatsNewPopup: Bool = false
 
     init() {
-        // 실시간 현황 버튼(「10분 뒤에」)은 앱이 꺼져 있어도 앱을 뒤에서 깨워 실행 → 화면보다 먼저 등록
+        // 실시간 현황 버튼(지금은 화면에서 뺌, 코드만 남김)은 앱이 꺼져 있어도 앱을 뒤에서 깨워 실행 → 화면보다 먼저 등록
         TimeBlockActivityActions.handler = TimeBlockLiveActivityActionHandler.shared
     }
 

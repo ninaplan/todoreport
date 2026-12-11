@@ -2,10 +2,10 @@ import ActivityKit
 import Foundation
 
 /// 블록 진행 표시(Live Activity)를 예약·갱신·끝낸다. Pro 전용, 기본 켜짐(⋯ 메뉴 「잠금화면에 블록 표시」).
-/// - 시작 알림을 켠 블록 중 **가장 가까운 2개**(진행 중 + 다음)만 표시한다.
+/// - 블록 중 **가장 가까운 2개**(진행 중 + 다음)만 맡는다 (블록 알림 설정과 상관없음).
 ///   한 앱이 동시에 가질 수 있는 표시 수가 정해져 있고 예약한 것도 들어가서 (넘으면 `targetMaximumExceeded`)
-/// - 표시가 시작될 때 소리·배너를 내므로, 표시를 맡긴 블록은 블록 시작 알림을 생략한다
-///   (`TimeBlockNotificationManager`가 블록마다 `sync`를 부르고 결과로 판단). 예약이 실패하면 시작 알림으로 되돌린다
+/// - 알림과 따로 움직이고 **소리·배너 없이** 뜬다. 시작·끝 알림은 `TimeBlockNotificationManager`가 블록 설정대로 따로 보낸다 (니나 2026-12-11)
+/// - 실제 진행 중에만 보인다: 다음 블록은 시작 시각에 뜨도록 예약하고, 떠 있던 블록의 시작이 미래로 바뀌면 내리고 다시 예약한다
 /// - 끝내기·고치기·예약은 한 줄로 차례대로 처리한다 (끝내기가 끝나기 전에 예약하면 자리가 모자람)
 final class TimeBlockLiveActivityManager {
     static let shared = TimeBlockLiveActivityManager()
@@ -21,6 +21,8 @@ final class TimeBlockLiveActivityManager {
     /// 끝난 블록 표시를 남겨 두는 시간. 0 = 끝나면 바로 내림 (니나 2026-12-11).
     /// 앱이 완전히 꺼져 있으면 iOS가 앱을 깨우지 않아 「끝날 시간이에요」로 남았다가 앱을 열 때 사라진다
     private static let keepAfterEnd: TimeInterval = 0
+    /// 예약 시작 때 쓰는 무음 소리 (앱 번들의 `TimeBlockSilence.wav`)
+    private static let silentSoundName = "TimeBlockSilence.wav"
 
     struct Plan {
         let blockId: String
@@ -28,8 +30,6 @@ final class TimeBlockLiveActivityManager {
         let start: Date
         let end: Date
         let isBundle: Bool
-        /// 표시가 시작될 때 뜨는 알림 문구 (시작 알림과 같은 문장)
-        let alertBody: String
     }
 
     private enum Availability {
@@ -41,9 +41,9 @@ final class TimeBlockLiveActivityManager {
 
     /// 블록별로 지금 보여 주기로 한 내용 (요청을 줄에 넣은 시점 기준 — 같은 내용을 두 번 요청하지 않게)
     private var desired: [String: Attributes.ContentState] = [:]
-    /// 예약에 실패한 블록 → 시작 알림으로 알림. 다음 전체 맞추기 때 다시 시도
+    /// 예약에 실패한 블록 (같은 실패를 되풀이하지 않게). 다음 전체 맞추기 때 다시 시도
     private var failedBlockIds: Set<String> = []
-    /// 마지막으로 고른 블록. 바뀌면 전체를 다시 맞춘다 (빠진 블록은 시작 알림을 되살려야 해서)
+    /// 마지막으로 고른 블록. 바뀌면 전체를 다시 맞춘다 (새로 든 블록을 예약해야 해서)
     private var lastTargets: Set<String>?
     /// 끝내기·고치기·예약을 차례대로 처리하는 줄
     private var queue: Task<Void, Never>?
@@ -76,7 +76,7 @@ final class TimeBlockLiveActivityManager {
     }
 
     /// 이 블록의 표시를 맞춘다. `plan == nil`이면 표시 없음(있으면 끝냄).
-    /// - Returns: 블록 시작을 표시가 알려 주는지 (true면 시작 알림 생략)
+    /// - Returns: 이 블록을 표시가 맡는지 (알림과는 상관없음)
     @discardableResult
     func sync(blockId: String, plan: Plan?) -> Bool {
         let availability = availability
@@ -117,9 +117,8 @@ final class TimeBlockLiveActivityManager {
         }
         desired[blockId] = state
         scheduleEndTimer(blockId: blockId, endDate: state.endDate)
-        let alertBody = plan.alertBody
         enqueue { [weak self] in
-            await self?.apply(blockId: blockId, state: state, alertBody: alertBody)
+            await self?.apply(blockId: blockId, state: state)
         }
         return true
     }
@@ -168,7 +167,7 @@ final class TimeBlockLiveActivityManager {
     private func noteTargets(_ targets: Set<String>) {
         defer { lastTargets = targets }
         guard let lastTargets, lastTargets != targets else { return }
-        // 고른 블록이 바뀜 → 빠진 블록은 시작 알림을 되살리고, 새로 든 블록은 표시를 예약해야 해서 전체를 다시 맞춘다
+        // 고른 블록이 바뀜 → 새로 든 블록은 표시를 예약해야 해서 전체를 다시 맞춘다
         Task { @MainActor in
             TimeBlockService.shared.resyncAllUpcomingAlarms()
         }
@@ -199,16 +198,18 @@ final class TimeBlockLiveActivityManager {
         }
     }
 
-    /// 줄 차례가 왔을 때: 내용이 그새 또 바뀌었으면 건너뜀(뒤 요청이 처리), 이미 시작된 표시는 내용만 바꿈, 아니면 끝내고 다시 예약
-    private func apply(blockId: String, state: Attributes.ContentState, alertBody: String) async {
+    /// 줄 차례가 왔을 때: 내용이 그새 또 바뀌었으면 건너뜀(뒤 요청이 처리), 진행 중인 표시는 내용만 바꿈, 아니면 끝내고 다시 예약
+    private func apply(blockId: String, state: Attributes.ContentState) async {
         guard desired[blockId] == state else { return }
         let now = Date.now
         let existing = Activity<Attributes>.activities.filter {
             $0.attributes.blockId == blockId && $0.activityState != .ended && $0.activityState != .dismissed
         }
-        // 이미 시작된 표시는 끝내지 않고 내용만 바꾼다 ([시작]으로 시작 시각이 바뀌어도 — 앱이 뒤에 있으면 새로 띄울 수 없어서)
+        // 이미 떠 있고 지금도 진행 중이면 내용만 바꾼다 (끝 시각·제목 변경, 「지금 시작」 등).
+        // 시작이 미래로 밀렸으면 아래에서 내리고 새 시작 시각으로 다시 예약 — 실제 진행 중에만 보이게 (니나 2026-12-11).
+        // 앱이 뒤에 있어 다시 예약이 안 되면, 앱을 열 때(전체 맞추기) 다시 예약된다
         if let started = existing.first(where: { $0.activityState != .pending }),
-           existing.count == 1 {
+           existing.count == 1, state.startDate <= now {
             await started.update(ActivityContent(state: state, staleDate: state.endDate))
             return
         }
@@ -221,6 +222,9 @@ final class TimeBlockLiveActivityManager {
         let content = ActivityContent(state: state, staleDate: state.endDate)
         do {
             if state.startDate > now.addingTimeInterval(5) {
+                // 시작 시각에 조용히 뜨게 (알림은 따로 보냄). 예약 시작은 소리 설정이 꼭 필요해서 0.5초 무음 파일을 쓴다
+                let timeText = state.startDate.formatted(date: .omitted, time: .shortened)
+                    + " – " + state.endDate.formatted(date: .omitted, time: .shortened)
                 _ = try Activity.request(
                     attributes: attributes,
                     content: content,
@@ -228,8 +232,8 @@ final class TimeBlockLiveActivityManager {
                     style: .standard,
                     alertConfiguration: AlertConfiguration(
                         title: LocalizedStringResource(stringLiteral: state.title),
-                        body: LocalizedStringResource(stringLiteral: alertBody),
-                        sound: .default
+                        body: LocalizedStringResource(stringLiteral: timeText),
+                        sound: .named(Self.silentSoundName)
                     ),
                     start: state.startDate
                 )
@@ -240,10 +244,9 @@ final class TimeBlockLiveActivityManager {
             AppLogger.shared.log(.info, "LiveActivity", "블록 표시 예약 block=\(blockId) start=\(state.startDate)")
         } catch {
             AppLogger.shared.log(.warn, "LiveActivity", "블록 표시 예약 실패 block=\(blockId) error=\(error)")
-            // 실패한 블록은 시작 알림으로 알린다
+            // 알림은 블록 설정대로 따로 가므로 표시만 포기 (다음 전체 맞추기 때 다시 시도)
             desired.removeValue(forKey: blockId)
             failedBlockIds.insert(blockId)
-            TimeBlockService.shared.resyncAlarm(blockId: blockId)
         }
     }
 

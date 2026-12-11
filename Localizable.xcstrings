@@ -825,6 +825,16 @@
         }
       }
     },
+    "계획한 시간이 끝났어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planned time is over"
+          }
+        }
+      }
+    },
     "기본으로 되돌리기" : {
       "localizations" : {
         "en" : {
@@ -885,12 +895,32 @@
         }
       }
     },
+    "블록 알림" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Block Alerts"
+          }
+        }
+      }
+    },
     "색 바꾸기" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Change color"
+          }
+        }
+      }
+    },
+    "실시간 현황" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live Activities"
           }
         }
       }
@@ -3792,16 +3822,6 @@
         }
       }
     },
-    "새 블록 기본 알림" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New Block Alerts"
-          }
-        }
-      }
-    },
     "새 투두" : {
       "localizations" : {
         "en" : {
@@ -4147,7 +4167,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Start Alert"
+            "value" : "Start"
           }
         }
       }
@@ -5837,7 +5857,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Show Suggested Blocks"
+            "value" : "Suggested Blocks"
           }
         }
       }
@@ -5867,7 +5887,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "End Alert"
+            "value" : "End"
           }
         }
       }
@@ -6377,7 +6397,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Show Category Colors"
+            "value" : "Category Colors"
           }
         }
       }
@@ -10007,26 +10027,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Grouped into “%@”."
-          }
-        }
-      }
-    },
-    "끝날 시간이에요" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Time's Up"
-          }
-        }
-      }
-    },
-    "잠금화면에 블록 표시" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show Blocks on Lock Screen"
           }
         }
       }

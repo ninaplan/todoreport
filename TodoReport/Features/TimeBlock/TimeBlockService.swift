@@ -126,7 +126,8 @@ final class TimeBlockService {
     func createBlock(todoId: String, day: Date, startMinute: Int, endMinute: Int) throws {
         let dayStart = Calendar.current.startOfDay(for: day)
         try validate(day: dayStart, startMinute: startMinute, endMinute: endMinute, excludingId: nil)
-        // 알림은 메뉴 「새 블록 기본 알림」 값으로 시작 (블록마다 나중에 바꿀 수 있음)
+        // 블록 체크는 처음에 시작·종료 모두 켬. 실제로 울릴지는 메뉴 「블록 알림」 전체 스위치가 정한다
+        // (블록 체크는 「이 블록만 빼기」용 — 메뉴를 끈 동안 만든 블록이 나중에 안 울리는 일이 없게)
         let alarms = TimeBlockNotificationManager.shared
         let item = TimeBlockItem(
             plannerId: currentPlannerId,
@@ -134,12 +135,12 @@ final class TimeBlockService {
             day: dayStart,
             startMinute: startMinute,
             endMinute: endMinute,
-            alarmEnabled: alarms.isGloballyEnabled,
-            endAlarmEnabled: alarms.isEndGloballyEnabled
+            alarmEnabled: true,
+            endAlarmEnabled: true
         )
         context.insert(item)
         try saveContext()
-        if item.alarmEnabled || item.endAlarmEnabled {
+        if alarms.isGloballyEnabled || alarms.isEndGloballyEnabled {
             // 이미 허용·거부한 경우엔 다시 묻지 않는다 (시스템 동작)
             TodoNotificationManager.shared.requestPermission()
         }

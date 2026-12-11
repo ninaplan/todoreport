@@ -15,7 +15,7 @@ final class TimeBlockViewModel {
     private(set) var showDayRangeEditor = false
     /// 메뉴 「카테고리 색상 보기」. 끄면 모든 블록이 흰 블록.
     private(set) var showsCategoryColor: Bool
-    /// 메뉴 「새 블록 기본 알림」 시작·종료 (새 블록 기본값. 이미 있는 블록은 건드리지 않음)
+    /// 메뉴 「블록 알림」 시작·종료 전체 스위치 (바꾸면 예약된 블록 알림을 바로 다시 맞춤)
     private(set) var isStartAlarmEnabled: Bool = TimeBlockNotificationManager.shared.isGloballyEnabled
     private(set) var isEndAlarmEnabled: Bool = TimeBlockNotificationManager.shared.isEndGloballyEnabled
     /// 메뉴 「잠금화면에 블록 표시」 (기본 켜짐). 시작 알림을 켠 블록을 잠금화면·다이내믹 아일랜드·스탠바이에 보여 줌
@@ -307,9 +307,10 @@ final class TimeBlockViewModel {
         if enabled {
             TodoNotificationManager.shared.requestPermission()
         }
+        TimeBlockService.shared.resyncAllUpcomingAlarms()
     }
 
-    /// 켜고 끄면 지금 있는 블록 표시·시작 알림을 바로 다시 맞춘다
+    /// 켜고 끄면 지금 있는 블록 표시를 바로 다시 맞춘다 (알림과는 따로)
     func setLiveActivityEnabled(_ enabled: Bool) {
         isLiveActivityEnabled = enabled
         TimeBlockLiveActivityManager.shared.setEnabled(enabled)
@@ -322,6 +323,7 @@ final class TimeBlockViewModel {
         if enabled {
             TodoNotificationManager.shared.requestPermission()
         }
+        TimeBlockService.shared.resyncAllUpcomingAlarms()
     }
 
     func setShowsCategoryColor(_ shows: Bool) {

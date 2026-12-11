@@ -21,21 +21,31 @@ struct TimeBlockLiveActivity: Widget {
                         .padding(.leading, 4)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    TimeBlockRemainingText(state: state, isStale: context.isStale)
-                        .font(.title3.weight(.semibold).monospacedDigit())
-                        .padding(.trailing, 4)
+                    // 끝 시각이 지나면 비움 — 안내 문장은 아래 시간 줄 밑에 (좁은 자리에 긴 글을 안 넣으려고)
+                    if !context.isStale {
+                        TimeBlockRemainingText(state: state, isStale: false)
+                            .font(.title3.weight(.semibold).monospacedDigit())
+                            .padding(.trailing, 4)
+                    }
                 }
+                // 이름·시간 범위·끝 안내를 가운데에 한 덩어리로 (니나 2026-12-11 — 이름만 가운데, 시간은 왼쪽이라 따로 놀았음)
                 DynamicIslandExpandedRegion(.center) {
                     Text(state.title)
                         .font(.headline)
                         .lineLimit(1)
+                        .frame(maxWidth: .infinity, alignment: .center)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    Text(verbatim: TimeBlockActivityFormat.timeRange(state))
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 4)
+                    VStack(alignment: .center, spacing: 2) {
+                        Text(verbatim: TimeBlockActivityFormat.timeRange(state))
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                        if context.isStale {
+                            TimeBlockOverText()
+                        }
+                    }
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity, alignment: .center)
                 }
             } compactLeading: {
                 TimeBlockActivityIcon()
@@ -89,9 +99,7 @@ private struct TimeBlockLiveActivityView: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                 if isStale {
-                    Text("끝날 시간이에요")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Color.nockOrange)
+                    TimeBlockOverText()
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -159,8 +167,8 @@ private struct TimeBlockActivityIcon: View {
     }
 }
 
-/// 남은 시간을 분 단위로. 시작~끝 구간 안에서 거꾸로 세는 타이머라
-/// 시작 전(「10분 뒤에」로 미룬 동안)에는 블록 길이 그대로(「30분」), 시작부터 줄어든다 (고리와 같음).
+/// 남은 시간을 분 단위로(올림). 시작~끝 구간 안에서 거꾸로 세는 타이머.
+/// 표시는 블록이 시작된 뒤에만 뜨므로 보통 시작 전 모양은 안 보인다.
 /// iOS가 시각에 맞춰 바꿔 주므로 앱이 꺼져 있어도 줄어든다
 private struct TimeBlockMinutesLeftText: View {
     let state: TimeBlockActivityAttributes.ContentState
@@ -168,22 +176,35 @@ private struct TimeBlockMinutesLeftText: View {
     var body: some View {
         Text(
             .currentDate,
-            format: .timer(countingDownIn: state.startDate..<state.endDate, maxPrecision: .seconds(60))
+            // 분 아래는 버려지므로 끝을 59초 늦춰 세어 사실상 올림 — 남은 1~60초 = 「1분」 (니나 2026-12-11, 47:00에 「0분」으로 보였음).
+            // 고리는 정확한 끝 시각 그대로
+            format: .timer(countingDownIn: state.startDate..<state.endDate.addingTimeInterval(59), maxPrecision: .seconds(60))
         )
     }
 }
 
-/// 남은 시간 (끝 시각이 지나면 「끝날 시간이에요」)
+/// 끝 시각이 지났는데 표시가 남아 있을 때 (앱이 잠들어 있어 표시를 못 내림 — 앱을 열면 사라짐).
+/// 잠금화면·다이내믹 아일랜드 펼침에서 시간 줄 아래 (니나 2026-12-11)
+private struct TimeBlockOverText: View {
+    var body: some View {
+        Text("계획한 시간이 끝났어요")
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(Color.nockOrange)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+    }
+}
+
+/// 남은 시간 (끝 시각이 지나면 「끝」 — 다이내믹 아일랜드 작은 모양은 자리가 52pt라 짧게)
 private struct TimeBlockRemainingText: View {
     let state: TimeBlockActivityAttributes.ContentState
     let isStale: Bool
 
     var body: some View {
         if isStale {
-            Text("끝날 시간이에요")
+            Text("끝")
                 .foregroundStyle(Color.nockOrange)
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
         } else {
             TimeBlockMinutesLeftText(state: state)
                 .multilineTextAlignment(.trailing)

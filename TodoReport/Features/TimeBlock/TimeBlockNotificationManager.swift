@@ -9,14 +9,14 @@ final class TimeBlockNotificationManager {
     /// 알림을 탭했을 때 블록 알림인지 가리는 데도 씀 (`AppNotificationDelegate`)
     static let identifierPrefix = "timeblock-"
 
-    /// ⋯ 메뉴 「새 블록 기본 알림 › 시작 알림」 (기본 켜짐). 새로 만드는 블록의 기본값일 뿐, 이미 있는 블록은 블록 설정을 따른다
+    /// ⋯ 메뉴 「블록 알림 › 시작 알림」 (기본 켜짐). 전체 스위치 — 끄면 블록 체크와 상관없이 시작 알림 없음 (니나 2026-12-11)
     var isGloballyEnabled: Bool {
         let defaults = UserDefaults.standard
         guard defaults.object(forKey: TimeBlockLayout.startAlarmEnabledKey) != nil else { return true }
         return defaults.bool(forKey: TimeBlockLayout.startAlarmEnabledKey)
     }
 
-    /// ⋯ 메뉴 「새 블록 기본 알림 › 종료 알림」 (기본 꺼짐). 새 블록의 기본값
+    /// ⋯ 메뉴 「블록 알림 › 종료 알림」 (기본 꺼짐). 전체 스위치 — 끄면 블록 체크와 상관없이 종료 알림 없음
     var isEndGloballyEnabled: Bool {
         UserDefaults.standard.bool(forKey: TimeBlockLayout.endAlarmEnabledKey)
     }
@@ -50,16 +50,14 @@ final class TimeBlockNotificationManager {
         let endText = endDate.formatted(date: .omitted, time: .shortened)
         let startBody = String(localized: "\(startText) – \(endText) 블록을 시작할 시간이에요.")
 
-        // 시작 알림을 켠 블록은 잠금화면 표시로도 알려 준다 → 표시가 있으면 시작 알림은 생략 (두 번 울리지 않게)
-        let isShownOnLockScreen = liveActivity.sync(
+        // 잠금화면 표시는 알림과 따로 움직인다 (⋯ 「잠금화면에 블록 표시」만 봄, 소리 없음 — 니나 2026-12-11)
+        liveActivity.sync(
             blockId: block.id,
-            plan: block.alarmEnabled
-                ? .init(blockId: block.id, title: todo.title, start: startDate, end: endDate, isBundle: false, alertBody: startBody)
-                : nil
+            plan: .init(blockId: block.id, title: todo.title, start: startDate, end: endDate, isBundle: false)
         )
 
-        // 울릴지는 블록 설정만 본다 (메뉴는 새 블록 기본값이라 여기서 막지 않음)
-        if block.alarmEnabled, startDate > .now, !isShownOnLockScreen,
+        // 울리려면 메뉴 전체 스위치 + 블록 체크 둘 다 켜져 있어야 한다. 잠금화면 표시와 상관없이 보낸다
+        if isGloballyEnabled, block.alarmEnabled, startDate > .now,
            !isDuplicateOfTodoAlarm(todo: todo, fireDate: startDate) {
             add(
                 identifier: startId,
@@ -68,7 +66,7 @@ final class TimeBlockNotificationManager {
                 fireDate: startDate
             )
         }
-        if block.endAlarmEnabled, endDate > .now {
+        if isEndGloballyEnabled, block.endAlarmEnabled, endDate > .now {
             add(
                 identifier: endId,
                 title: todo.title,
@@ -93,13 +91,11 @@ final class TimeBlockNotificationManager {
         let startText = startDate.formatted(date: .omitted, time: .shortened)
         let endText = endDate.formatted(date: .omitted, time: .shortened)
         let startBody = String(localized: "\(startText) – \(endText) 블록을 시작할 시간이에요.")
-        let isShownOnLockScreen = liveActivity.sync(
+        liveActivity.sync(
             blockId: block.id,
-            plan: block.alarmEnabled
-                ? .init(blockId: block.id, title: title, start: startDate, end: endDate, isBundle: true, alertBody: startBody)
-                : nil
+            plan: .init(blockId: block.id, title: title, start: startDate, end: endDate, isBundle: true)
         )
-        if block.alarmEnabled, startDate > .now, !isShownOnLockScreen {
+        if isGloballyEnabled, block.alarmEnabled, startDate > .now {
             add(
                 identifier: startId,
                 title: title,
@@ -107,7 +103,7 @@ final class TimeBlockNotificationManager {
                 fireDate: startDate
             )
         }
-        if block.endAlarmEnabled, endDate > .now {
+        if isEndGloballyEnabled, block.endAlarmEnabled, endDate > .now {
             add(
                 identifier: endId,
                 title: title,

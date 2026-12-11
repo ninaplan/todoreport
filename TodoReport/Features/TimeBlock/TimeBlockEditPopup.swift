@@ -317,35 +317,43 @@ struct TimeBlockEditPopup: View {
         }
     }
 
-    /// 알약 앞 「지금 시작」(시작 줄) / 「지금 끝내기」(종료 줄). 누르면 바로 저장하고 팝업이 닫힌다
+    /// 알약 앞 「지금」 — 시작 줄은 지금 시작, 종료 줄은 지금 끝내기. 누르면 바로 저장하고 팝업이 닫힌다.
+    /// 화면 글자는 둘 다 「지금」(니나 2026-12-11), VoiceOver는 무엇을 하는지 읽게 원래 이름
     @ViewBuilder
     private func nowButton(for field: TimeField) -> some View {
         switch field {
         case .start where canStartNow:
-            nowCapsule("지금 시작") { onStartNow(pendingForNowAction) }
+            nowCapsule(accessibilityLabel: "지금 시작") { onStartNow(pendingForNowAction) }
         case .end where canFinishNow:
-            nowCapsule("지금 끝내기") { onFinishNow(pendingForNowAction) }
+            nowCapsule(accessibilityLabel: "지금 끝내기") { onFinishNow(pendingForNowAction) }
         default:
             EmptyView()
         }
     }
 
-    private func nowCapsule(_ label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+    /// 리포트 「Tap」 알약과 같은 모양: 기본 바탕 + 가는 진한 테두리 (다크 모드는 자동 반전)
+    private func nowCapsule(accessibilityLabel: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button {
             isMemoFocused = false
             expandedTime = nil
             action()
         } label: {
-            Text(label)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(accent)
+            // 시각 알약보다 작고 연하게 (니나 2026-12-11). 누르는 칸은 32pt 높이 그대로
+            Text("지금")
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(Color.primary.opacity(0.6))
                 .lineLimit(1)
-                .padding(.horizontal, 12)
+                .padding(.horizontal, 9)
+                .frame(height: 24)
+                .background(Color(.systemBackground), in: Capsule())
+                .overlay {
+                    Capsule().strokeBorder(Color.primary.opacity(0.45), lineWidth: 0.75)
+                }
                 .frame(height: 32)
-                .background(accent.opacity(0.15), in: Capsule())
-                .contentShape(Capsule())
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(Text(accessibilityLabel))
     }
 
     // MARK: - 삭제 (블록만 / 할 일까지)

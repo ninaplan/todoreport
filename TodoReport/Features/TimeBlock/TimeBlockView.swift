@@ -8,6 +8,10 @@ struct TimeBlockView: View {
     @State private var didInitialScroll = false
     @State private var showPlannerSheet = false
     @State private var daySlide = DaySlide.initial
+    /// 앱이 앞으로 오거나 탭으로 돌아온 시각. 1분 타이머는 뒤에 있는 동안 멈춰서, 돌아온 직후엔
+    /// 다음 분 0초까지 지금 점이 옛 자리에 남았다 → 이 값과 타이머 시각 중 늦은 쪽을 지금으로 쓴다
+    @State private var resumedAt = Date.now
+    @Environment(\.scenePhase) private var scenePhase
     /// 지금 스크롤 위치·보이는 높이 (핀치 기준점, 「하루 한눈에 보기」용)
     @State private var scrollOffsetY: CGFloat = 0
     @State private var viewportHeight: CGFloat = 0
@@ -128,7 +132,12 @@ struct TimeBlockView: View {
         }
         .onChange(of: tabCoordinator.selectedTab) { _, tab in
             guard tab == .timeline else { return }
+            resumedAt = .now
             Task { await viewModel.reload() }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active else { return }
+            resumedAt = .now
         }
         // 타임라인 탭을 다시 탭 → 오늘로 + 지금 시각으로
         .onChange(of: tabCoordinator.timelineReselectToken) { _, _ in
@@ -155,7 +164,7 @@ struct TimeBlockView: View {
     private var timelineContent: some View {
         ScrollView {
             TimelineView(.everyMinute) { context in
-                TimeBlockTimelineView(viewModel: viewModel, now: context.date)
+                TimeBlockTimelineView(viewModel: viewModel, now: max(context.date, resumedAt))
             }
             .daySlide(daySlide)
         }
@@ -380,14 +389,13 @@ struct TimeBlockView: View {
                             Text(TimeBlockDayRangePopup.compactSummary(of: viewModel.dayRange))
                         }
                     }
-                    // 새로 만드는 블록의 기본값. 이미 있는 블록은 블록 팝업의 종으로 따로 켜고 끈다
-                    Section("새 블록 기본 알림") {
+                    // 시작·종료는 전체 스위치. 블록마다 팝업의 종으로 그 블록만 뺄 수 있다 (둘 다 켜져야 울림)
+                    // 실시간 현황: 블록을 진행하는 동안 잠금화면·다이내믹 아일랜드·스탠바이에 띄움
+                    // (알림과 따로 움직이고 소리 없음. 이름은 iOS 설정의 공식 이름 「실시간 현황」/Live Activities)
+                    Section("블록 알림") {
                         Toggle("시작 알림", isOn: startAlarmBinding)
                         Toggle("종료 알림", isOn: endAlarmBinding)
-                    }
-                    // 시작 알림을 켠 블록을 시작 시각에 잠금화면·다이내믹 아일랜드·스탠바이에 띄움
-                    Section {
-                        Toggle("잠금화면에 블록 표시", isOn: liveActivityBinding)
+                        Toggle("실시간 현황", isOn: liveActivityBinding)
                     }
                 } label: {
                     Image(systemName: "ellipsis")
