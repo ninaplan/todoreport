@@ -1,4 +1,5 @@
 import ActivityKit
+import AppIntents
 import SwiftUI
 import WidgetKit
 
@@ -7,7 +8,7 @@ import WidgetKit
 struct TimeBlockLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: TimeBlockActivityAttributes.self) { context in
-            TimeBlockLiveActivityView(state: context.state, isStale: context.isStale)
+            TimeBlockLiveActivityView(state: context.state, isStale: context.isStale, blockId: context.attributes.blockId)
                 .activitySystemActionForegroundColor(Color.nockOrange)
                 // 탭하면 앱의 타임블록 탭 (오늘·지금 시각)
                 .widgetURL(TimeBlockActivityFormat.openURL)
@@ -33,6 +34,8 @@ struct TimeBlockLiveActivity: Widget {
                     Text(verbatim: TimeBlockActivityFormat.timeRange(state))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 4)
                 }
             } compactLeading: {
                 TimeBlockActivityIcon()
@@ -57,6 +60,7 @@ struct TimeBlockLiveActivity: Widget {
 private struct TimeBlockLiveActivityView: View {
     let state: TimeBlockActivityAttributes.ContentState
     let isStale: Bool
+    let blockId: String
 
     var body: some View {
         HStack(alignment: .center, spacing: 16) {
@@ -83,15 +87,55 @@ private struct TimeBlockLiveActivityView: View {
                 Text(verbatim: TimeBlockActivityFormat.timeRange(state))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+                    .lineLimit(1)
                 if isStale {
                     Text("끝날 시간이에요")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Color.nockOrange)
                 }
             }
-            Spacer(minLength: 0)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(16)
+    }
+}
+
+/// [시작] [끝] — 2026-12-11 니나 결정으로 화면에서 뺌 (시작·끝은 앱 블록 팝업 「지금 시작」·「지금 끝내기」로).
+/// 다시 넣을 수 있게 남겨 둠 (버튼 동작 `TimeBlockStartIntent`·`TimeBlockFinishIntent`도 그대로)
+private struct TimeBlockActionButtons: View {
+    let blockId: String
+    let showsStart: Bool
+
+    var body: some View {
+        HStack(spacing: 8) {
+            if showsStart {
+                Button(intent: TimeBlockStartIntent(blockId: blockId)) {
+                    TimeBlockActionIcon(systemName: "play.fill")
+                }
+                .buttonStyle(.plain)
+                // 「시작」 키는 다른 곳에서 Starts로 번역돼 있어서 버튼용 키를 따로 둠
+                .accessibilityLabel(Text(String(localized: "liveActivity.startButton", defaultValue: "시작")))
+            }
+            Button(intent: TimeBlockFinishIntent(blockId: blockId)) {
+                TimeBlockActionIcon(systemName: "checkmark")
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("끝"))
+        }
+    }
+}
+
+private struct TimeBlockActionIcon: View {
+    let systemName: String
+
+    var body: some View {
+        Image(systemName: systemName)
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .frame(width: 28, height: 28)
+            .background(Circle().fill(Color.secondary.opacity(0.15)))
+            .overlay(Circle().strokeBorder(Color.secondary.opacity(0.5), lineWidth: 1))
+            .contentShape(Circle())
     }
 }
 
@@ -115,8 +159,8 @@ private struct TimeBlockActivityIcon: View {
     }
 }
 
-/// 남은 시간을 분 단위로 (「24분」, 「1시간 5분」).
-/// 끝 시각까지의 차이라 기본은 앞에 −가 붙어서 `sign: .never`로 뺀다.
+/// 남은 시간을 분 단위로. 시작~끝 구간 안에서 거꾸로 세는 타이머라
+/// 시작 전(「10분 뒤에」로 미룬 동안)에는 블록 길이 그대로(「30분」), 시작부터 줄어든다 (고리와 같음).
 /// iOS가 시각에 맞춰 바꿔 주므로 앱이 꺼져 있어도 줄어든다
 private struct TimeBlockMinutesLeftText: View {
     let state: TimeBlockActivityAttributes.ContentState
@@ -124,7 +168,7 @@ private struct TimeBlockMinutesLeftText: View {
     var body: some View {
         Text(
             .currentDate,
-            format: .offset(to: state.endDate, allowedFields: [.hour, .minute], maxFieldCount: 2, sign: .never)
+            format: .timer(countingDownIn: state.startDate..<state.endDate, maxPrecision: .seconds(60))
         )
     }
 }

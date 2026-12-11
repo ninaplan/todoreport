@@ -6022,6 +6022,26 @@
         }
       }
     },
+    "지금 끝내기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finish Now"
+          }
+        }
+      }
+    },
+    "지금 시작" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start Now"
+          }
+        }
+      }
+    },
     "지금으로 바꾸기" : {
       "localizations" : {
         "en" : {
@@ -10017,6 +10037,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The block will extend to now, and overlapping blocks after it will move later."
+          }
+        }
+      }
+    },
+    "블록" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Block"
+          }
+        }
+      }
+    },
+    "블록 시작" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start Block"
+          }
+        }
+      }
+    },
+    "블록 끝내기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finish Block"
+          }
+        }
+      }
+    },
+    "끝" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        }
+      }
+    },
+    "liveActivity.startButton" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시작"
           }
         }
       }

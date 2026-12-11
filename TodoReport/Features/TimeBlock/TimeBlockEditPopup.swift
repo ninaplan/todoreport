@@ -34,6 +34,12 @@ struct TimeBlockEditPopup: View {
     let onAddTodoToSingle: (String, TimeBlockEditResult?) -> Void
     /// 일반 블록에 새 할 일을 만들어 묶음 블록으로 (제목, 고치던 내용)
     let onAddNewTodoToSingle: (String, TimeBlockEditResult?) -> Void
+    /// 시작 줄 「지금 시작」을 보일지 / 종료 줄 「지금 끝내기」를 보일지
+    var canStartNow: Bool = false
+    var canFinishNow: Bool = false
+    /// 「지금 시작」·「지금 끝내기」 (고치던 내용 — 먼저 저장)
+    let onStartNow: (TimeBlockEditResult?) -> Void
+    let onFinishNow: (TimeBlockEditResult?) -> Void
     let onClose: () -> Void
 
     @State private var start: Date
@@ -77,6 +83,10 @@ struct TimeBlockEditPopup: View {
         onAddTodoToSingle: @escaping (String, TimeBlockEditResult?) -> Void = { _, _ in },
         onAddNewTodoToSingle: @escaping (String, TimeBlockEditResult?) -> Void = { _, _ in },
         startsWithBundleAdd: Bool = false,
+        canStartNow: Bool = false,
+        canFinishNow: Bool = false,
+        onStartNow: @escaping (TimeBlockEditResult?) -> Void = { _ in },
+        onFinishNow: @escaping (TimeBlockEditResult?) -> Void = { _ in },
         onClose: @escaping () -> Void
     ) {
         self.entry = entry
@@ -95,6 +105,10 @@ struct TimeBlockEditPopup: View {
         self.onRemoveBundleTodo = onRemoveBundleTodo
         self.onAddTodoToSingle = onAddTodoToSingle
         self.onAddNewTodoToSingle = onAddNewTodoToSingle
+        self.canStartNow = canStartNow
+        self.canFinishNow = canFinishNow
+        self.onStartNow = onStartNow
+        self.onFinishNow = onFinishNow
         self.onClose = onClose
         _showsBundleAdd = State(initialValue: startsWithBundleAdd)
         // 일반 블록에 할 일을 더해 묶음으로 바뀌며 새로 그린 팝업이면 이미 바뀐 것
@@ -139,6 +153,21 @@ struct TimeBlockEditPopup: View {
     /// 일반 블록에서 할 일을 더해 묶기 전에 먼저 저장할 고치던 내용 (안 고쳤거나 이름이 비었으면 nil)
     private var pendingEdit: TimeBlockEditResult? {
         guard hasChanges, !trimmedTitle.isEmpty else { return nil }
+        return TimeBlockEditResult(
+            start: start,
+            end: end,
+            startAlarm: startAlarm,
+            endAlarm: endAlarm,
+            title: trimmedTitle,
+            categoryId: categoryId,
+            memo: trimmedMemo
+        )
+    }
+
+    /// 「지금 시작」·「지금 끝내기」 전에 먼저 저장할 고치던 내용 (안 고쳤거나 저장할 수 없는 값이면 nil).
+    /// 묶음도 포함 (이름을 비워도 됨)
+    private var pendingForNowAction: TimeBlockEditResult? {
+        guard hasChanges, isValid else { return nil }
         return TimeBlockEditResult(
             start: start,
             end: end,
@@ -263,9 +292,10 @@ struct TimeBlockEditPopup: View {
     ) -> some View {
         let isExpanded = expandedTime == field
         VStack(spacing: 4) {
-            HStack {
+            HStack(spacing: 8) {
                 Text(title)
                 Spacer()
+                nowButton(for: field)
                 TimeBlockTimePill(
                     time: selection.wrappedValue,
                     isAlarmOn: alarm,
@@ -285,6 +315,37 @@ struct TimeBlockEditPopup: View {
                     .transition(.opacity)
             }
         }
+    }
+
+    /// 알약 앞 「지금 시작」(시작 줄) / 「지금 끝내기」(종료 줄). 누르면 바로 저장하고 팝업이 닫힌다
+    @ViewBuilder
+    private func nowButton(for field: TimeField) -> some View {
+        switch field {
+        case .start where canStartNow:
+            nowCapsule("지금 시작") { onStartNow(pendingForNowAction) }
+        case .end where canFinishNow:
+            nowCapsule("지금 끝내기") { onFinishNow(pendingForNowAction) }
+        default:
+            EmptyView()
+        }
+    }
+
+    private func nowCapsule(_ label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+        Button {
+            isMemoFocused = false
+            expandedTime = nil
+            action()
+        } label: {
+            Text(label)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(accent)
+                .lineLimit(1)
+                .padding(.horizontal, 12)
+                .frame(height: 32)
+                .background(accent.opacity(0.15), in: Capsule())
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
     }
 
     // MARK: - 삭제 (블록만 / 할 일까지)

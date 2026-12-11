@@ -90,6 +90,10 @@ struct TimeBlockView: View {
                     onAddTodoToSingle: { viewModel.addTodoToEditingSingleBlock(todoId: $0, pending: $1) },
                     onAddNewTodoToSingle: { viewModel.addNewTodoToEditingSingleBlock(title: $0, pending: $1) },
                     startsWithBundleAdd: viewModel.editorShowsBundleAdd,
+                    canStartNow: viewModel.canStartNow(entry),
+                    canFinishNow: viewModel.canFinishNow(entry),
+                    onStartNow: { viewModel.startEditingBlockNow(pending: $0) },
+                    onFinishNow: { viewModel.finishEditingBlockNow(pending: $0) },
                     onClose: { viewModel.dismissEditor() }
                 )
                 // 일반 블록이 묶음 블록이 되면 팝업을 새로 그린다 (칸이 묶음 기준으로 바뀜)
@@ -135,6 +139,10 @@ struct TimeBlockView: View {
             daySlide = daySlide.next(forward: newDay > oldDay)
         }
         .onChange(of: tabCoordinator.foregroundRefreshToken) { _, _ in
+            Task { await viewModel.reload() }
+        }
+        // 잠금화면 [시작]·[끝]으로 블록이 바뀜
+        .onChange(of: tabCoordinator.localDataChangedToken) { _, _ in
             Task { await viewModel.reload() }
         }
         .onChange(of: PlannerService.shared.selectedPlannerId) { _, _ in

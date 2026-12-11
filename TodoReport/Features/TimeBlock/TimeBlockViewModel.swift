@@ -747,6 +747,82 @@ final class TimeBlockViewModel {
         }
     }
 
+    // MARK: - 블록 팝업 「지금 시작」·「지금 끝내기」
+
+    /// 「지금 시작」을 보일지: 오늘 블록, 완료 전, 이미 시작을 누른 진행 중 블록이 아님 (시각 제한 없음 — 니나 결정)
+    func canStartNow(_ entry: TimeBlockEntry, now: Date = .now) -> Bool {
+        guard !entry.isCompleted, Calendar.current.isDate(entry.block.day, inSameDayAs: now) else { return false }
+        let nowMinute = TimeBlockLayout.minutesSince(day: entry.block.day, until: now)
+        guard nowMinute != entry.block.startMinute else { return false }
+        if entry.status(now: now) == .current, TimeBlockStartConfirmStore.contains(entry.id) { return false }
+        return true
+    }
+
+    /// 「지금 끝내기」를 보일지: 체크 원이 「지금으로 바꾸기」를 묻는 때와 같음 (진행 중, 끝난 뒤 3시간 안)
+    func canFinishNow(_ entry: TimeBlockEntry, now: Date = .now) -> Bool {
+        entry.status(now: now) == .current || isLateFinish(entry, now: now)
+    }
+
+    /// 「지금 시작」: 고치던 내용 먼저 저장 → 시작을 지금으로(길이 그대로, 겹치는 뒤 블록은 밂) → 팝업 닫기. 흔들어 되돌리기
+    func startEditingBlockNow(pending: TimeBlockEditResult?) {
+        guard let entry = editingEntry else { return }
+        let now = Date.now
+        Task {
+            if let pending { await applyPendingEditForAction(pending, to: entry) }
+            do {
+                let changes = try service.startBlockNow(blockId: entry.id, now: now)
+                dismissEditor()
+                if !changes.isEmpty {
+                    registerUndoForPush(changes, title: entry.title)
+                }
+            } catch {
+                presentError(error)
+            }
+            await reload()
+        }
+    }
+
+    /// 「지금 끝내기」: 체크 원의 「지금으로 바꾸기」와 같음 (버튼이 곧 확인이라 창은 안 띄움)
+    func finishEditingBlockNow(pending: TimeBlockEditResult?) {
+        guard let entry = editingEntry else { return }
+        let now = Date.now
+        Task {
+            if let pending { await applyPendingEditForAction(pending, to: entry) }
+            do {
+                let changes = try await service.finishBlockEarly(blockId: entry.id, now: now)
+                dismissEditor()
+                if changes.count > 1 {
+                    registerUndoForPush(changes, title: entry.title)
+                }
+            } catch {
+                presentError(error)
+            }
+            await reload()
+        }
+    }
+
+    /// 버튼 동작 전에 팝업에서 고치던 내용 저장. 묶음은 이름·카테고리가 묶음 것
+    private func applyPendingEditForAction(_ result: TimeBlockEditResult, to entry: TimeBlockEntry) async {
+        guard entry.bundle != nil else {
+            await applyPendingEdit(result, to: entry)
+            return
+        }
+        let startMinute = dayRange.pageMinute(of: result.start)
+        let endMinute = dayRange.pageEndMinute(of: result.end, start: startMinute)
+        do {
+            if endMinute > startMinute,
+               startMinute != entry.block.startMinute || endMinute != entry.block.endMinute {
+                try service.updateBlockTime(id: entry.id, startMinute: startMinute, endMinute: endMinute)
+            }
+            if result.startAlarm != entry.block.alarmEnabled || result.endAlarm != entry.block.endAlarmEnabled {
+                try service.setAlarms(id: entry.id, startEnabled: result.startAlarm, endEnabled: result.endAlarm)
+            }
+            try service.updateBundleDetails(blockId: entry.id, title: result.title, categoryId: result.categoryId)
+        } catch {
+            presentError(error)
+        }
+    }
+
     /// 「그대로 두기」: 길이는 그대로 두고 완료만
     func cancelFinishEarly() {
         guard let entry = finishEarlyEntry else {

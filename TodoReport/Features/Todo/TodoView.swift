@@ -340,6 +340,11 @@ struct TodoView: View {
         .onChange(of: lastSeenWhatsNewVersion) { _, _ in
             presentInlineEditHintIfNeeded()
         }
+        // 잠금화면 [끝] 등 앱 밖에서 할 일 완료가 바뀜 → 기기 저장소만 다시 읽음
+        // (목록 쪽 수정자 줄은 이미 길어서 컴파일러가 형식 계산을 못 끝냄 → 이쪽에 붙임)
+        .onChange(of: tabCoordinator.localDataChangedToken) { _, _ in
+            reloadAfterOutsideChange()
+        }
         .onChange(of: tabCoordinator.isWhatsNewPopupPresented) { _, presented in
             guard !presented else { return }
             presentTodoHintsIfNeeded()
@@ -680,6 +685,19 @@ struct TodoView: View {
     }
 
     // MARK: - 투두 행 빌더 (공통 스와이프 액션 포함)
+
+    /// 잠금화면 [끝] 등 앱 밖에서 바뀐 것 → 기기 저장소만 다시 읽음 (노션 받아오기 없음).
+    /// 수정자 줄 안에 두면 컴파일러가 형식 계산을 못 끝내서 함수로 뺌
+    private func reloadAfterOutsideChange() {
+        Task {
+            viewModel.refreshBundles()
+            await viewModel.fetchLocalTodos()
+            await dailyReportViewModel.fetchReport(
+                for: viewModel.selectedDate,
+                completionRate: viewModel.completionRate
+            )
+        }
+    }
 
     private func resetTodoNavigationToRoot() {
         // 탭은 시작 화면 설정을 따른다 (타임블록으로 정했으면 타임블록)

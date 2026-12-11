@@ -34,6 +34,8 @@ final class MainTabCoordinator {
     private(set) var expandDailyReportToken: Int = 0
     /// 포그라운드 복귀 시 데이터 갱신 트리거
     private(set) var foregroundRefreshToken: Int = 0
+    /// 앱 화면 밖(잠금화면 버튼 등)에서 기기 데이터가 바뀜 → 열려 있던 화면이 기기 저장소를 다시 읽는다 (노션 받아오기 없음)
+    private(set) var localDataChangedToken: Int = 0
     /// 이미 선택된 탭을 다시 탭했을 때 증가 → 각 탭이 「현재로 돌아오기」
     private(set) var todoReselectToken: Int = 0
     private(set) var timelineReselectToken: Int = 0
@@ -131,5 +133,9 @@ final class MainTabCoordinator {
 
     func triggerForegroundRefresh() {
         foregroundRefreshToken += 1
+    }
+
+    func notifyLocalDataChangedOutside() {
+        localDataChangedToken += 1
     }
 }

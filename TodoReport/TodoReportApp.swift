@@ -12,6 +12,11 @@ struct TodoReportApp: App {
     @State private var showPaywall: Bool = false
     @State private var showWhatsNewPopup: Bool = false
 
+    init() {
+        // 실시간 현황 버튼(「10분 뒤에」)은 앱이 꺼져 있어도 앱을 뒤에서 깨워 실행 → 화면보다 먼저 등록
+        TimeBlockActivityActions.handler = TimeBlockLiveActivityActionHandler.shared
+    }
+
     var body: some Scene {
         WindowGroup {
             Group {

@@ -11,6 +11,8 @@ nonisolated struct TimeBlockActivityAttributes: ActivityAttributes {
         var startDate: Date
         var endDate: Date
         var isBundle: Bool
+        /// 잠금화면 [시작]을 눌렀으면 true → [시작] 버튼 숨김 (예전 표시에는 없는 칸이라 옵셔널)
+        var isStartConfirmed: Bool?
     }
 
     /// `TimeBlockItem.id`

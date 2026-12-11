@@ -18,8 +18,9 @@ final class TimeBlockLiveActivityManager {
     private static let scheduleWindow: TimeInterval = 12 * 60 * 60
     /// 동시에 맡길 블록 수 (진행 중 + 다음)
     private static let maxActivities = 2
-    /// 끝난 블록 표시를 「끝날 시간이에요」로 남겨 두는 시간. 늦게 끝내기 확인(3시간)과 같게
-    private static let keepAfterEnd: TimeInterval = 3 * 60 * 60
+    /// 끝난 블록 표시를 남겨 두는 시간. 0 = 끝나면 바로 내림 (니나 2026-12-11).
+    /// 앱이 완전히 꺼져 있으면 iOS가 앱을 깨우지 않아 「끝날 시간이에요」로 남았다가 앱을 열 때 사라진다
+    private static let keepAfterEnd: TimeInterval = 0
 
     struct Plan {
         let blockId: String
@@ -46,6 +47,8 @@ final class TimeBlockLiveActivityManager {
     private var lastTargets: Set<String>?
     /// 끝내기·고치기·예약을 차례대로 처리하는 줄
     private var queue: Task<Void, Never>?
+    /// 블록별 「끝 시각에 표시 내리기」 예약 (앱이 살아 있는 동안만 동작 — 앱이 잠들면 깨어날 때 바로 실행)
+    private var endTimers: [String: Task<Void, Never>] = [:]
 
     var isEnabled: Bool {
         let defaults = UserDefaults.standard
@@ -94,7 +97,8 @@ final class TimeBlockLiveActivityManager {
             title: plan.title,
             startDate: plan.start,
             endDate: max(plan.end, plan.start.addingTimeInterval(60)),
-            isBundle: plan.isBundle
+            isBundle: plan.isBundle,
+            isStartConfirmed: TimeBlockStartConfirmStore.contains(blockId) ? true : nil
         )
         if desired[blockId] == state { return true }
         // 끝난 블록은 새로 띄우지 않고, 이미 떠 있는 것만 「끝날 시간이에요」로 남긴다
@@ -112,11 +116,17 @@ final class TimeBlockLiveActivityManager {
             return true
         }
         desired[blockId] = state
+        scheduleEndTimer(blockId: blockId, endDate: state.endDate)
         let alertBody = plan.alertBody
         enqueue { [weak self] in
             await self?.apply(blockId: blockId, state: state, alertBody: alertBody)
         }
         return true
+    }
+
+    /// 줄에 쌓인 끝내기·바꾸기·예약이 다 끝날 때까지 (버튼처럼 앱이 뒤에서 잠깐 깨어 있을 때)
+    func waitUntilIdle() async {
+        await queue?.value
     }
 
     /// 블록이 지워졌을 때
@@ -164,7 +174,22 @@ final class TimeBlockLiveActivityManager {
         }
     }
 
+    /// 끝 시각이 되면 그 블록 표시를 내린다 (같은 블록이 그새 다른 끝 시각으로 바뀌었으면 건너뜀)
+    private func scheduleEndTimer(blockId: String, endDate: Date) {
+        endTimers[blockId]?.cancel()
+        endTimers[blockId] = Task { @MainActor [weak self] in
+            let delay = endDate.timeIntervalSinceNow
+            if delay > 0 {
+                try? await Task.sleep(for: .seconds(delay))
+            }
+            guard !Task.isCancelled, let self, self.desired[blockId]?.endDate == endDate else { return }
+            self.endTimers[blockId] = nil
+            self.stop(blockId: blockId)
+        }
+    }
+
     private func stop(blockId: String) {
+        endTimers.removeValue(forKey: blockId)?.cancel()
         let hadDesired = desired.removeValue(forKey: blockId) != nil
         guard hadDesired || activity(for: blockId) != nil else { return }
         enqueue {
@@ -181,9 +206,9 @@ final class TimeBlockLiveActivityManager {
         let existing = Activity<Attributes>.activities.filter {
             $0.attributes.blockId == blockId && $0.activityState != .ended && $0.activityState != .dismissed
         }
+        // 이미 시작된 표시는 끝내지 않고 내용만 바꾼다 ([시작]으로 시작 시각이 바뀌어도 — 앱이 뒤에 있으면 새로 띄울 수 없어서)
         if let started = existing.first(where: { $0.activityState != .pending }),
-           existing.count == 1,
-           state.startDate <= now {
+           existing.count == 1 {
             await started.update(ActivityContent(state: state, staleDate: state.endDate))
             return
         }
