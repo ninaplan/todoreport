@@ -18,9 +18,9 @@ final class TimeBlockLiveActivityManager {
     private static let scheduleWindow: TimeInterval = 12 * 60 * 60
     /// 동시에 맡길 블록 수 (진행 중 + 다음)
     private static let maxActivities = 2
-    /// 끝난 블록 표시를 남겨 두는 시간. 0 = 끝나면 바로 내림 (니나 2026-12-11).
-    /// 앱이 완전히 꺼져 있으면 iOS가 앱을 깨우지 않아 「끝날 시간이에요」로 남았다가 앱을 열 때 사라진다
-    private static let keepAfterEnd: TimeInterval = 0
+    // 끝난 블록 표시는 바로 내리지 않고 ✓로 남긴다 (니나 2026-12-13).
+    // 표시를 탭해 앱에 들어오거나(`dismissFinished`) 다음 블록이 시작되면 내림.
+    // 앱이 잠들어 있으면 iOS가 깨우지 않아, 다음 블록이 시작돼도 ✓ 표시가 그 아래 남았다가 앱을 열 때 정리된다
     /// 예약 시작 때 쓰는 무음 소리 (앱 번들의 `TimeBlockSilence.wav`)
     private static let silentSoundName = "TimeBlockSilence.wav"
 
@@ -47,8 +47,8 @@ final class TimeBlockLiveActivityManager {
     private var lastTargets: Set<String>?
     /// 끝내기·고치기·예약을 차례대로 처리하는 줄
     private var queue: Task<Void, Never>?
-    /// 블록별 「끝 시각에 표시 내리기」 예약 (앱이 살아 있는 동안만 동작 — 앱이 잠들면 깨어날 때 바로 실행)
-    private var endTimers: [String: Task<Void, Never>] = [:]
+    /// 블록별 「시작 시각에 끝난 표시 정리」 예약 (앱이 살아 있는 동안만 동작 — 앱이 잠들면 깨어날 때 전체 맞추기로 정리)
+    private var startTimers: [String: Task<Void, Never>] = [:]
 
     var isEnabled: Bool {
         let defaults = UserDefaults.standard
@@ -101,7 +101,7 @@ final class TimeBlockLiveActivityManager {
             isStartConfirmed: TimeBlockStartConfirmStore.contains(blockId) ? true : nil
         )
         if desired[blockId] == state { return true }
-        // 끝난 블록은 새로 띄우지 않고, 이미 떠 있는 것만 「끝날 시간이에요」로 남긴다
+        // 끝난 블록은 새로 띄우지 않고, 이미 떠 있는 것만 ✓로 남긴다
         if state.endDate <= now {
             guard activity(for: blockId) != nil else {
                 desired.removeValue(forKey: blockId)
@@ -116,7 +116,7 @@ final class TimeBlockLiveActivityManager {
             return true
         }
         desired[blockId] = state
-        scheduleEndTimer(blockId: blockId, endDate: state.endDate)
+        scheduleStartTimer(blockId: blockId, startDate: state.startDate)
         enqueue { [weak self] in
             await self?.apply(blockId: blockId, state: state)
         }
@@ -131,6 +131,22 @@ final class TimeBlockLiveActivityManager {
     /// 블록이 지워졌을 때
     func end(blockIds: [String]) {
         blockIds.forEach { stop(blockId: $0) }
+    }
+
+    /// 잠금화면 표시를 탭해 앱에 들어왔을 때 — 끝난(✓) 표시를 내린다. 진행 중인 표시는 그대로.
+    /// 자리가 비면 다음 블록을 예약해야 해서 내린 뒤 전체를 다시 맞춘다
+    func dismissFinished() {
+        let now = Date.now
+        let finished = Activity<Attributes>.activities.filter {
+            $0.content.state.endDate <= now && ($0.activityState == .active || $0.activityState == .stale)
+        }
+        guard !finished.isEmpty else { return }
+        finished.forEach { stop(blockId: $0.attributes.blockId) }
+        enqueue {
+            await MainActor.run {
+                TimeBlockService.shared.resyncAllUpcomingAlarms()
+            }
+        }
     }
 
     /// 계정 삭제 등
@@ -159,7 +175,7 @@ final class TimeBlockLiveActivityManager {
         TimeBlockService.shared.liveActivityTargetIds(
             now: now,
             window: Self.scheduleWindow,
-            keepAfterEnd: Self.keepAfterEnd,
+            keepingEndedIds: Self.shownEndedIds(now: now),
             limit: Self.maxActivities
         )
     }
@@ -173,22 +189,32 @@ final class TimeBlockLiveActivityManager {
         }
     }
 
-    /// 끝 시각이 되면 그 블록 표시를 내린다 (같은 블록이 그새 다른 끝 시각으로 바뀌었으면 건너뜀)
-    private func scheduleEndTimer(blockId: String, endDate: Date) {
-        endTimers[blockId]?.cancel()
-        endTimers[blockId] = Task { @MainActor [weak self] in
-            let delay = endDate.timeIntervalSinceNow
-            if delay > 0 {
-                try? await Task.sleep(for: .seconds(delay))
-            }
-            guard !Task.isCancelled, let self, self.desired[blockId]?.endDate == endDate else { return }
-            self.endTimers[blockId] = nil
-            self.stop(blockId: blockId)
+    /// 지금 떠 있는 끝난(✓) 표시의 블록 — 다음 블록이 시작하기 전까지 고른 블록에 남긴다
+    private static func shownEndedIds(now: Date) -> Set<String> {
+        Set(Activity<Attributes>.activities.filter {
+            $0.content.state.endDate <= now && ($0.activityState == .active || $0.activityState == .stale)
+        }.map(\.attributes.blockId))
+    }
+
+    /// 블록이 시작되면 앞 블록의 끝난(✓) 표시를 내린다 (같은 블록이 그새 다른 시작 시각으로 바뀌었으면 건너뜀).
+    /// 끝난 표시가 있을 때만 전체를 다시 맞춘다 — 그 블록은 다음 블록이 시작해 고른 블록에서 빠지므로 정리된다
+    private func scheduleStartTimer(blockId: String, startDate: Date) {
+        startTimers[blockId]?.cancel()
+        guard startDate > .now else {
+            startTimers[blockId] = nil
+            return
+        }
+        startTimers[blockId] = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(startDate.timeIntervalSinceNow))
+            guard !Task.isCancelled, let self, self.desired[blockId]?.startDate == startDate else { return }
+            self.startTimers[blockId] = nil
+            guard !Self.shownEndedIds(now: .now).isEmpty else { return }
+            TimeBlockService.shared.resyncAllUpcomingAlarms()
         }
     }
 
     private func stop(blockId: String) {
-        endTimers.removeValue(forKey: blockId)?.cancel()
+        startTimers.removeValue(forKey: blockId)?.cancel()
         let hadDesired = desired.removeValue(forKey: blockId) != nil
         guard hadDesired || activity(for: blockId) != nil else { return }
         enqueue {

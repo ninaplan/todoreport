@@ -7,8 +7,8 @@ import SwiftData
 extension TimeBlockService {
     /// 지금 보고 있는 플래너에서, 체크 안 한 블록 중 시작이 가까운 순서로 `limit`개 (알림 설정과 상관없음).
     /// 다른 플래너 블록은 표시 안 함 (다른 플래너 블록이 자리를 차지하지 않게).
-    /// 끝난 지 `keepAfterEnd` 안인 체크 안 한 블록도 넣는다 (「끝날 시간이에요」로 남김) — 단 다음 블록이 이미 시작했으면 뺀다
-    func liveActivityTargetIds(now: Date, window: TimeInterval, keepAfterEnd: TimeInterval, limit: Int) -> Set<String> {
+    /// 끝난 블록은 `keepingEndedIds`(지금 ✓로 떠 있는 표시)에 있을 때만 넣는다 — 단 다음 블록이 이미 시작했으면 뺀다
+    func liveActivityTargetIds(now: Date, window: TimeInterval, keepingEndedIds: Set<String>, limit: Int) -> Set<String> {
         guard let plannerId = currentPlannerId else { return [] }
         let calendar = Calendar.current
         let todayStart = calendar.startOfDay(for: now)
@@ -24,7 +24,7 @@ extension TimeBlockService {
         let candidates = ((try? context.fetch(descriptor)) ?? []).compactMap { item -> (id: String, start: Date, end: Date)? in
             let start = TimeBlockLayout.date(day: item.day, minute: item.startMinute)
             let end = TimeBlockLayout.date(day: item.day, minute: item.endMinute)
-            guard end > now.addingTimeInterval(-keepAfterEnd), start <= latestStart else { return nil }
+            guard end > now || keepingEndedIds.contains(item.id), start <= latestStart else { return nil }
             return (item.id, start, end)
         }
         let started = candidates.filter { $0.start <= now }

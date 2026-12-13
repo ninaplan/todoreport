@@ -298,6 +298,16 @@
         }
       }
     },
+    "%@ 집중" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ focused"
+          }
+        }
+      }
+    },
     "%@ 단위" : {
       "localizations" : {
         "en" : {
@@ -821,16 +831,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "+%lld"
-          }
-        }
-      }
-    },
-    "계획한 시간이 끝났어요" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planned time is over"
           }
         }
       }

@@ -79,8 +79,9 @@ struct TodoReportApp: App {
                 } else if url.scheme == "todoreport" && url.host == "todo" {
                     MainTabCoordinator.shared.openTodoTabFromWidget()
                 } else if url.scheme == "todoreport" && url.host == "timeblock" {
-                    // 잠금화면 블록 표시(Live Activity)를 탭
+                    // 잠금화면 블록 표시(Live Activity)를 탭 — 끝난(✓) 표시는 내림 (니나 2026-12-13)
                     MainTabCoordinator.shared.openTimeBlockFromOutside()
+                    TimeBlockLiveActivityManager.shared.dismissFinished()
                 } else {
                     Task { @MainActor in
                         NotionAuthManager.shared.handleCallback(url: url)
