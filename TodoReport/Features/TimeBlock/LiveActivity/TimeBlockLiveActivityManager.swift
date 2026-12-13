@@ -210,7 +210,7 @@ final class TimeBlockLiveActivityManager {
         // 앱이 뒤에 있어 다시 예약이 안 되면, 앱을 열 때(전체 맞추기) 다시 예약된다
         if let started = existing.first(where: { $0.activityState != .pending }),
            existing.count == 1, state.startDate <= now {
-            await started.update(ActivityContent(state: state, staleDate: state.endDate))
+            await started.update(ActivityContent(state: state, staleDate: state.endDate, relevanceScore: Self.relevanceScore(for: state)))
             return
         }
         for activity in existing {
@@ -219,7 +219,7 @@ final class TimeBlockLiveActivityManager {
         guard state.endDate > now else { return }
 
         let attributes = Attributes(blockId: blockId)
-        let content = ActivityContent(state: state, staleDate: state.endDate)
+        let content = ActivityContent(state: state, staleDate: state.endDate, relevanceScore: Self.relevanceScore(for: state))
         do {
             if state.startDate > now.addingTimeInterval(5) {
                 // 시작 시각에 조용히 뜨게 (알림은 따로 보냄). 예약 시작은 소리 설정이 꼭 필요해서 0.5초 무음 파일을 쓴다
@@ -248,6 +248,12 @@ final class TimeBlockLiveActivityManager {
             desired.removeValue(forKey: blockId)
             failedBlockIds.insert(blockId)
         }
+    }
+
+    /// 두 블록 표시가 같이 떠 있을 때 위(다이내믹 아일랜드·잠금화면 맨 위)에 올 순서.
+    /// 시작이 늦은 블록일수록 큰 값 → 앱이 잠들어 앞 블록 표시를 못 내려도 다음 블록이 위로 온다 (니나 2026-12-13)
+    private static func relevanceScore(for state: Attributes.ContentState) -> Double {
+        state.startDate.timeIntervalSinceReferenceDate / 60
     }
 
     private func activity(for blockId: String) -> Activity<Attributes>? {
