@@ -69,7 +69,11 @@ struct TodoView: View {
         @Bindable var vm = viewModel
         NavigationStack {
             todoRootContent
-                .background(Color(.systemGroupedBackground))
+                // 키보드 영역까지 회색 — 안 깔리면 키보드 위 줄 뒤로 앱 기본 흰 배경이 보였음 (니나 2026-12-13)
+                .background {
+                    Color(.systemGroupedBackground)
+                        .ignoresSafeArea()
+                }
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar { todoToolbar(vm: vm) }
                 .modifier(TodoViewSheetsModifier(
