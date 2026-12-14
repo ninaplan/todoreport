@@ -4,9 +4,10 @@ import SwiftUI
 import WidgetKit
 
 /// 블록 진행 표시 — 잠금화면·다이내믹 아일랜드·스탠바이.
-/// 위: 앱 아이콘 | 이름 / 시간 범위 + 「집중한 시간」 알약. 아래: 비어서 시작해 끝 시각에 꽉 차는 바.
-/// 바·알약 시간은 iOS가 시각에 맞춰 그려서 앱이 꺼져 있어도 움직인다.
-/// 끝 시각이 지나면(`isStale`) 바 오른쪽 ✓ + 알약 「N분 집중」 — 앱 없이도 iOS가 바꿔 그림 (니나 2026-12-13)
+/// 위: 앱 아이콘 | 이름 / 시간 범위. 아래: 비어서 시작해 끝 시각에 꽉 차는 바 + 오른쪽에 남은 시간 「12:34」.
+/// 바·남은 시간은 iOS가 시각에 맞춰 그려서 앱이 꺼져 있어도 움직인다.
+/// 끝 시각이 지나면(`isStale`) 남은 시간 자리에 블록 길이 「30분 ✓」 — 앱 없이도 iOS가 바꿔 그림
+/// (2026-12-14 니나: 집중 알약 없앰, 숫자는 남은 시간 — 바가 이미 진행 정도를 보여 주므로 「언제 끝나?」에 답하게)
 ///
 /// ⚠️ 타이머 글자(`Text(timerInterval:)`)는 원하는 폭이 끝없이 크다. `.fixedSize()`를 붙이면 위젯이 멈추고,
 /// 폭을 안 정하면 옆 자리를 다 차지한다 → 항상 `.frame(width:)`로 폭을 숫자로 정할 것 (2026-12-13 미리보기 크래시)
@@ -25,8 +26,7 @@ struct TimeBlockLiveActivity: Widget {
                 DynamicIslandExpandedRegion(.center) {
                     HStack(alignment: .center, spacing: 12) {
                         TimeBlockActivityIcon(size: TimeBlockActivityIcon.largeSize)
-                        // 아일랜드는 알약에 「집중」 글자 없이 시간만 (니나 2026-12-13)
-                        TimeBlockTitleBlock(state: state, isStale: isStale, showsFocusLabel: false)
+                        TimeBlockTitleBlock(state: state)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 4)
@@ -70,7 +70,7 @@ private struct TimeBlockLiveActivityView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .center, spacing: 12) {
                 TimeBlockActivityIcon(size: TimeBlockActivityIcon.largeSize)
-                TimeBlockTitleBlock(state: state, isStale: isStale)
+                TimeBlockTitleBlock(state: state)
             }
             TimeBlockProgressRow(isStale: isStale, state: state)
         }
@@ -79,76 +79,21 @@ private struct TimeBlockLiveActivityView: View {
     }
 }
 
-/// 이름 / 시간 범위 + 집중 알약 (두 줄)
+/// 이름 / 시간 범위 (두 줄)
 private struct TimeBlockTitleBlock: View {
     let state: TimeBlockActivityAttributes.ContentState
-    let isStale: Bool
-    var showsFocusLabel = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(state.title)
                 .font(.headline)
                 .lineLimit(1)
-            HStack(spacing: 8) {
-                // 자리가 모자라면 시간 범위가 작아지고 알약은 그대로 (알약 「집중」 글자가 잘려 안 보였음)
-                Text(verbatim: TimeBlockActivityFormat.timeRange(state))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                TimeBlockFocusPill(state: state, isStale: isStale, showsLabel: showsFocusLabel)
-                    .layoutPriority(1)
-            }
+            Text(verbatim: TimeBlockActivityFormat.timeRange(state))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
         }
-    }
-}
-
-/// 「1시간 30분 집중」 알약 — 시간 범위와 같은 크기, 테두리만 (니나 2026-12-13).
-/// 끝나면 블록 길이로 계산한 고정 글자. `showsLabel == false`(다이내믹 아일랜드)면 「집중」 없이 시간만
-private struct TimeBlockFocusPill: View {
-    let state: TimeBlockActivityAttributes.ContentState
-    let isStale: Bool
-    var showsLabel = true
-
-    var body: some View {
-        Group {
-            if isStale {
-                labeled(Text(verbatim: TimeBlockActivityFormat.durationText(state)))
-            } else {
-                // 타이머 글자는 폭을 스스로 못 정해서(위 ⚠️), 이 블록에서 나올 수 있는 가장 긴 글자를
-                // 안 보이게 깔아 폭을 정하고 그 위에 타이머를 가운데 정렬로 얹는다 — 알약이 글자에 딱 맞게
-                labeled(Text(verbatim: TimeBlockActivityFormat.longestElapsedText(state)))
-                    .hidden()
-                    .overlay {
-                        labeled(TimeBlockElapsedMinutesText.text(state))
-                            .lineLimit(1)
-                    }
-            }
-        }
-        .font(.subheadline.monospacedDigit())
-        // 시간 범위(.secondary)보다 살짝 밝게 (니나 2026-12-13)
-        .foregroundStyle(Color.primary.opacity(0.75))
-        .lineLimit(1)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 2)
-        .overlay(Capsule().strokeBorder(Color.primary.opacity(0.5), lineWidth: 1))
-    }
-
-    /// 「집중」을 붙인 한 덩어리 글자 — 시간과 「집중」이 같은 크기로
-    private func labeled(_ time: Text) -> Text {
-        showsLabel ? Text("\(time) 집중") : time
-    }
-}
-
-/// 집중한 시간 「1시간 30분」 — 초 없이 1분마다 올라가고 끝 시각에서 멈춘다 (분 아래는 버림).
-/// iOS가 시각에 맞춰 바꿔 주므로 앱이 꺼져 있어도 올라간다. 폭은 쓰는 쪽에서 정함 (위 ⚠️)
-private enum TimeBlockElapsedMinutesText {
-    static func text(_ state: TimeBlockActivityAttributes.ContentState) -> Text {
-        Text(
-            .currentDate,
-            format: .timer(countingUpIn: state.startDate..<state.endDate, maxPrecision: .seconds(60))
-        )
     }
 }
 
@@ -171,7 +116,7 @@ private struct TimeBlockElapsedTimer: View {
     }
 }
 
-/// 집중 바 + 끝나면 ✓ (잠금화면·다이내믹 아일랜드 펼침 공용)
+/// 집중 바 + 오른쪽 남은 시간, 끝나면 블록 길이 + ✓ (잠금화면·다이내믹 아일랜드 펼침 공용)
 private struct TimeBlockProgressRow: View {
     let isStale: Bool
     let state: TimeBlockActivityAttributes.ContentState
@@ -179,9 +124,38 @@ private struct TimeBlockProgressRow: View {
     var body: some View {
         HStack(spacing: 10) {
             TimeBlockProgressBar(state: state)
-            // 바 끝이 어디인지 보이게 진행 중에도 흐린 ✓, 끝나면 진하게 (니나 2026-12-13 — 다크 모드에서 바 끝이 안 보였음)
-            TimeBlockDoneMark(isActive: isStale)
+            Group {
+                if isStale {
+                    HStack(spacing: 4) {
+                        Text(verbatim: TimeBlockActivityFormat.durationText(state))
+                            .lineLimit(1)
+                        TimeBlockDoneMark()
+                    }
+                } else {
+                    TimeBlockRemainingTimer(state: state)
+                }
+            }
+            .font(.subheadline.monospacedDigit())
+            .foregroundStyle(Color.primary.opacity(0.75))
         }
+    }
+}
+
+/// 남은 시간 「12:34」(1시간 넘으면 「1:05:12」) — 줄어들어 끝 시각에 0:00. 폭을 숫자로 정함 (위 ⚠️)
+private struct TimeBlockRemainingTimer: View {
+    let state: TimeBlockActivityAttributes.ContentState
+
+    var body: some View {
+        Text(timerInterval: state.startDate...state.endDate, countsDown: true, showsHours: true)
+            .multilineTextAlignment(.trailing)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .frame(width: width, alignment: .trailing)
+    }
+
+    /// 숫자 칸 수에 맞춘 폭 (subheadline) — 「53:12」 / 「1:05:12」
+    private var width: CGFloat {
+        state.endDate.timeIntervalSince(state.startDate) >= 3600 ? 62 : 46
     }
 }
 
@@ -232,17 +206,10 @@ private enum TimeBlockActivityFormat {
         return "\(start) – \(end)"
     }
 
-    /// 블록 길이 「1시간 30분」 / 「45분」 (en 「1 hr, 30 min」) — 끝난 뒤 알약
+    /// 블록 길이 「1시간 30분」 / 「45분」 (en 「1 hr, 30 min」) — 끝난 뒤 바 오른쪽
     static func durationText(_ state: TimeBlockActivityAttributes.ContentState) -> String {
         let minutes = max(1, Int((state.endDate.timeIntervalSince(state.startDate) / 60).rounded()))
         return minutesText(minutes)
-    }
-
-    /// 이 블록에서 집중 시간이 가질 수 있는 가장 긴 글자 (알약 폭 정하기용) — 1시간 이상이면 「N시간 58분」, 아니면 「58분」
-    static func longestElapsedText(_ state: TimeBlockActivityAttributes.ContentState) -> String {
-        let total = Int(state.endDate.timeIntervalSince(state.startDate) / 60)
-        let hours = total / 60
-        return minutesText(hours > 0 ? hours * 60 + 58 : 58)
     }
 
     private static func minutesText(_ minutes: Int) -> String {
