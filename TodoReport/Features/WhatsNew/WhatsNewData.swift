@@ -5,7 +5,7 @@ let whatsNewReleases: [WhatsNewRelease] = [
         id: "2.4.0",
         symbolName: "lock.iphone",
         items: [
-            String(localized: "잠금화면에서 진행 중인 블록 보기"),
+            String(localized: "잠금화면에서 실시간 블록 보기"),
             String(localized: "블록 지금 시작·끝내기"),
             String(localized: "타임블록 쉽게 묶기"),
             String(localized: "들여쓰기로 묶기")
@@ -16,7 +16,7 @@ let whatsNewReleases: [WhatsNewRelease] = [
         popupItems: [
             WhatsNewRelease.PopupItem(
                 symbolName: "lock.iphone",
-                title: String(localized: "잠금화면에서 진행 중인 블록 보기"),
+                title: String(localized: "잠금화면에서 실시간 블록 보기"),
                 description: String(localized: "진행 중인 타임블록과 남은 시간을 잠금화면·다이내믹 아일랜드에서 바로 볼 수 있어요. 타임블록 ⋯(메뉴)의 「실시간 현황」에서 켜고 끌 수 있어요. (Pro)")
             ),
             WhatsNewRelease.PopupItem(
