@@ -5,8 +5,9 @@ let whatsNewReleases: [WhatsNewRelease] = [
         id: "2.4.0",
         symbolName: "lock.iphone",
         items: [
-            String(localized: "잠금화면에서 블록 보기"),
+            String(localized: "잠금화면에서 진행 중인 블록 보기"),
             String(localized: "블록 지금 시작·끝내기"),
+            String(localized: "타임블록 쉽게 묶기"),
             String(localized: "들여쓰기로 묶기")
         ],
         showsPopup: true,
@@ -15,13 +16,18 @@ let whatsNewReleases: [WhatsNewRelease] = [
         popupItems: [
             WhatsNewRelease.PopupItem(
                 symbolName: "lock.iphone",
-                title: String(localized: "잠금화면에서 블록 보기"),
+                title: String(localized: "잠금화면에서 진행 중인 블록 보기"),
                 description: String(localized: "진행 중인 타임블록과 남은 시간을 잠금화면·다이내믹 아일랜드에서 바로 볼 수 있어요. 타임블록 ⋯(메뉴)의 「실시간 현황」에서 켜고 끌 수 있어요. (Pro)")
             ),
             WhatsNewRelease.PopupItem(
                 symbolName: "play.circle",
                 title: String(localized: "블록 지금 시작·끝내기"),
-                description: String(localized: "블록을 눌러 「지금 시작」·「지금 끝내기」로 실제 시간에 맞춰요. 늦게 끝나면 겹치는 뒤 블록이 그만큼 밀려요. 블록을 다른 블록 위에 잠깐 두면 묶음이 돼요.")
+                description: String(localized: "블록을 눌러 「지금 시작」·「지금 끝내기」로 실제 시간에 맞춰요. 늦게 끝나면 겹치는 뒤 블록이 그만큼 밀려요.")
+            ),
+            WhatsNewRelease.PopupItem(
+                symbolName: "square.stack",
+                title: String(localized: "타임블록 쉽게 묶기"),
+                description: String(localized: "블록을 다른 블록 위에 잠깐 두면 묶음이 돼요. 혼자 있는 블록도 눌러서 「할 일 추가」로 묶을 수 있어요. (Pro)")
             ),
             WhatsNewRelease.PopupItem(
                 symbolName: "increase.indent",
