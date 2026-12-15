@@ -39,11 +39,11 @@ struct TimeBlockLiveActivity: Widget {
             } compactLeading: {
                 TimeBlockActivityIcon(size: TimeBlockActivityIcon.smallSize)
             } compactTrailing: {
-                // 집중한 시간 (끝나면 ✓)
+                // 남은 시간 (끝나면 ✓) — 잠금화면과 같게 (니나 2026-12-14)
                 if isStale {
                     TimeBlockDoneMark()
                 } else {
-                    TimeBlockElapsedTimer(state: state)
+                    TimeBlockCompactRemainingTimer(state: state)
                         .font(.caption.weight(.semibold).monospacedDigit())
                 }
             } minimal: {
@@ -97,13 +97,13 @@ private struct TimeBlockTitleBlock: View {
     }
 }
 
-/// 집중한 시간 「53:12」(1시간 넘으면 「1:05:12」) — 아일랜드 작은 모양용 (자리가 좁아서).
-/// 시작부터 올라가고 끝 시각에서 멈춘다. 폭을 숫자로 정함 (위 ⚠️)
-private struct TimeBlockElapsedTimer: View {
+/// 남은 시간 「53:12」(1시간 넘으면 「1:05:12」) — 아일랜드 작은 모양용 (자리가 좁아서 caption).
+/// 줄어들어 끝 시각에 0:00. 폭을 숫자로 정함 (위 ⚠️)
+private struct TimeBlockCompactRemainingTimer: View {
     let state: TimeBlockActivityAttributes.ContentState
 
     var body: some View {
-        Text(timerInterval: state.startDate...state.endDate, countsDown: false, showsHours: true)
+        Text(timerInterval: state.startDate...state.endDate, countsDown: true, showsHours: true)
             .multilineTextAlignment(.trailing)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
