@@ -190,11 +190,12 @@ private struct AutoFocusSingleLineTextFieldRepresentable: UIViewRepresentable {
         applyAccessory(to: tf, context: context)
     }
 
-    /// 키보드 위 막대: 왼쪽 [→][←] (들여쓰기 있을 때) + 오른쪽 제목 버튼 (있을 때).
+    /// 키보드 위 막대 (`KeyboardAccessoryBar`): 왼쪽 [→][←] (들여쓰기 있을 때) + 오른쪽 제목 버튼 (있을 때) | 키보드 내리기.
     /// 구성(제목·들여쓰기 유무)이 바뀔 때만 새로 만들고, 평소엔 버튼 켜짐·꺼짐만 바꾼다
     private func applyAccessory(to tf: AutoFocusUITextField, context: Context) {
         let coordinator = context.coordinator
         coordinator.indentControls = indentControls
+        coordinator.textField = tf
         guard keyboardAccessoryTitle != nil || indentControls != nil else {
             tf.inputAccessoryView = nil
             coordinator.accessoryKey = nil
@@ -204,43 +205,19 @@ private struct AutoFocusSingleLineTextFieldRepresentable: UIViewRepresentable {
         }
         let key = "\(keyboardAccessoryTitle ?? "")|\(indentControls != nil)"
         if coordinator.accessoryKey != key || tf.inputAccessoryView == nil {
-            let toolbar = UIToolbar()
-            toolbar.sizeToFit()
-            var items: [UIBarButtonItem] = []
-            if indentControls != nil {
-                let indent = UIBarButtonItem(
-                    image: UIImage(systemName: "increase.indent"),
-                    style: .plain,
-                    target: coordinator,
-                    action: #selector(Coordinator.indentTapped)
-                )
-                indent.accessibilityLabel = String(localized: "들여쓰기")
-                let outdent = UIBarButtonItem(
-                    image: UIImage(systemName: "decrease.indent"),
-                    style: .plain,
-                    target: coordinator,
-                    action: #selector(Coordinator.outdentTapped)
-                )
-                outdent.accessibilityLabel = String(localized: "내어쓰기")
-                items.append(contentsOf: [indent, outdent])
-                coordinator.indentButton = indent
-                coordinator.outdentButton = outdent
-            } else {
-                coordinator.indentButton = nil
-                coordinator.outdentButton = nil
-            }
-            items.append(UIBarButtonItem(barButtonSystemItem: .flexibleSpace, target: nil, action: nil))
-            if let keyboardAccessoryTitle {
-                items.append(UIBarButtonItem(
-                    title: keyboardAccessoryTitle,
-                    style: .plain,
-                    target: coordinator,
-                    action: #selector(Coordinator.accessoryTapped)
-                ))
-            }
-            toolbar.items = items
+            let bar = KeyboardAccessoryBar(
+                showsIndent: indentControls != nil,
+                title: keyboardAccessoryTitle,
+                target: coordinator,
+                indentAction: #selector(Coordinator.indentTapped),
+                outdentAction: #selector(Coordinator.outdentTapped),
+                titleAction: #selector(Coordinator.accessoryTapped),
+                dismissAction: #selector(Coordinator.dismissKeyboardTapped)
+            )
+            coordinator.indentButton = bar.indentButton
+            coordinator.outdentButton = bar.outdentButton
             coordinator.accessoryKey = key
-            tf.inputAccessoryView = toolbar
+            tf.inputAccessoryView = bar
             if tf.isFirstResponder { tf.reloadInputViews() }
         }
         coordinator.indentButton?.isEnabled = indentControls?.canIndent ?? false
@@ -271,8 +248,10 @@ private struct AutoFocusSingleLineTextFieldRepresentable: UIViewRepresentable {
         var indentControls: KeyboardIndentControls?
         /// 지금 키보드 위 막대 구성 (제목|들여쓰기 유무)
         var accessoryKey: String?
-        weak var indentButton: UIBarButtonItem?
-        weak var outdentButton: UIBarButtonItem?
+        weak var indentButton: UIButton?
+        weak var outdentButton: UIButton?
+        /// 키보드 내리기 버튼용
+        weak var textField: UITextField?
         private var didDismiss = false
 
         init(
@@ -297,6 +276,11 @@ private struct AutoFocusSingleLineTextFieldRepresentable: UIViewRepresentable {
 
         @objc func accessoryTapped() {
             onKeyboardAccessory?()
+        }
+
+        /// 빈 곳 탭과 같음 — 포커스가 빠지며 didEndEditing → onDismiss(쓰던 글 저장)
+        @objc func dismissKeyboardTapped() {
+            textField?.resignFirstResponder()
         }
 
         @objc func indentTapped() {

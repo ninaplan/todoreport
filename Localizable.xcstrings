@@ -9991,6 +9991,16 @@
         }
       }
     },
+    "키보드 내리기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide Keyboard"
+          }
+        }
+      }
+    },
     "'%@'에 묶기" : {
       "localizations" : {
         "en" : {
