@@ -133,6 +133,16 @@ struct PaywallView: View {
             proFeatureDivider
 
             ProFeatureRow(
+                title: "잠금화면에서 블록 보기",
+                description: "진행 중인 블록과 남은 시간을 잠금화면·다이내믹 아일랜드에서 바로 봐요.",
+                isComingSoon: false,
+                primaryText: primaryText,
+                secondaryText: secondaryText
+            )
+
+            proFeatureDivider
+
+            ProFeatureRow(
                 title: "루틴 기록",
                 description: "반복 할 일을 루틴으로 기록하고, 지킨 날을 리포트에서 한눈에 봐요.",
                 isComingSoon: false,

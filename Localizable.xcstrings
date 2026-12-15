@@ -10096,6 +10096,86 @@
           }
         }
       }
+    },
+    "잠금화면에서 블록 보기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time Blocks on Lock Screen"
+          }
+        }
+      }
+    },
+    "블록 지금 시작·끝내기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start or Finish Blocks Now"
+          }
+        }
+      }
+    },
+    "들여쓰기로 묶기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bundle with Indent"
+          }
+        }
+      }
+    },
+    "잠금화면에서 블록을 확인해 보세요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check your blocks from the Lock Screen"
+          }
+        }
+      }
+    },
+    "진행 중인 타임블록과 남은 시간을 잠금화면·다이내믹 아일랜드에서 바로 볼 수 있어요. 타임블록 ⋯(메뉴)의 「실시간 현황」에서 켜고 끌 수 있어요. (Pro)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See your current time block and time left on the Lock Screen and Dynamic Island. Turn it on or off with Live Activities in the ⋯ menu on the Time Blocks tab. (Pro)"
+          }
+        }
+      }
+    },
+    "블록을 눌러 「지금 시작」·「지금 끝내기」로 실제 시간에 맞춰요. 늦게 끝나면 겹치는 뒤 블록이 그만큼 밀려요. 블록을 다른 블록 위에 잠깐 두면 묶음이 돼요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a block, then Start Now or Finish Now to match the real time. If you finish late, overlapping blocks move back. Hold a block over another for a moment to bundle them."
+          }
+        }
+      }
+    },
+    "할 일을 쓰다가 키보드 위 →를 누르면 바로 위 할 일과 묶여요. ←를 누르면 묶음에서 빠져요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "While typing a to-do, tap → above the keyboard to bundle it with the one above. Tap ← to take it out."
+          }
+        }
+      }
+    },
+    "진행 중인 블록과 남은 시간을 잠금화면·다이내믹 아일랜드에서 바로 봐요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See your current block and time left on the Lock Screen and Dynamic Island."
+          }
+        }
+      }
     }
   },
   "version" : "1.2"

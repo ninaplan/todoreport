@@ -1,5 +1,29 @@
 # Changelog
 
+## [2.4.0] - 2026-12-15
+
+### 새 기능
+- 잠금화면에서 블록 보기 (Pro): 진행 중인 타임블록과 남은 시간을 잠금화면·다이내믹 아일랜드·스탠바이에 보여 줍니다. 타임블록 ⋯ 「실시간 현황」으로 켜고 끕니다
+- Time Blocks on Lock Screen (Pro): see your current time block and time left on the Lock Screen, Dynamic Island, and StandBy. Turn it on or off with Live Activities in the ⋯ menu on the Time Blocks tab
+- 블록 지금 시작·끝내기 (Pro): 블록 팝업에서 「지금 시작」·「지금 끝내기」로 실제 시간에 맞춥니다. 늦게 끝나면 겹치는 뒤 블록이 그만큼 밀립니다
+- Start or Finish Blocks Now (Pro): tap Start Now or Finish Now in a block to match the real time. If you finish late, overlapping blocks move back
+- 블록 위에 머물러 묶기 (Pro): 블록을 다른 블록 위에 잠깐 두면 묶음 블록이 됩니다. 혼자 있는 블록에서도 「할 일 추가」로 묶을 수 있습니다
+- Bundle blocks by holding (Pro): hold a block over another for a moment to make a bundle block. You can also add a to-do to a single block to bundle it
+- 들여쓰기로 묶기: 할 일을 쓰다가 키보드 위 →를 누르면 바로 위 할 일과 묶이고, ←를 누르면 묶음에서 빠집니다
+- Bundle with Indent: while typing a to-do, tap → above the keyboard to bundle it with the one above, or ← to take it out
+
+### 개선
+- 키보드 위 막대를 키보드에서 띄운 작은 막대로 바꾸고, 키보드 내리기 버튼을 넣었습니다
+- The bar above the keyboard is now smaller and floats above it, with a Hide Keyboard button
+- 노션에 만드는 할 일 아이콘이 할 일 DB 기본 템플릿 아이콘을 따릅니다
+- To-dos created in Notion now use the default template icon of your To-Do database
+
+### 버그 수정
+- 묶음을 다른 날로 옮긴 뒤 할 일 줄이 남아 보이던 문제
+- Fixed to-do rows that stayed visible after moving a bundle to another day
+- 잠금화면에 블록 두 개가 겹쳐 보일 때 다음 블록이 위에 오도록 수정
+- When two blocks show on the Lock Screen, the next block now appears on top
+
 ## [2.3.0] - 2026-12-08
 
 ### 새 기능

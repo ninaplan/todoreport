@@ -2,6 +2,36 @@ import Foundation
 
 let whatsNewReleases: [WhatsNewRelease] = [
     WhatsNewRelease(
+        id: "2.4.0",
+        symbolName: "lock.iphone",
+        items: [
+            String(localized: "잠금화면에서 블록 보기"),
+            String(localized: "블록 지금 시작·끝내기"),
+            String(localized: "들여쓰기로 묶기")
+        ],
+        showsPopup: true,
+        popupTitle: String(localized: "새로 추가된 기능"),
+        popupSubtitle: String(localized: "잠금화면에서 블록을 확인해 보세요"),
+        popupItems: [
+            WhatsNewRelease.PopupItem(
+                symbolName: "lock.iphone",
+                title: String(localized: "잠금화면에서 블록 보기"),
+                description: String(localized: "진행 중인 타임블록과 남은 시간을 잠금화면·다이내믹 아일랜드에서 바로 볼 수 있어요. 타임블록 ⋯(메뉴)의 「실시간 현황」에서 켜고 끌 수 있어요. (Pro)")
+            ),
+            WhatsNewRelease.PopupItem(
+                symbolName: "play.circle",
+                title: String(localized: "블록 지금 시작·끝내기"),
+                description: String(localized: "블록을 눌러 「지금 시작」·「지금 끝내기」로 실제 시간에 맞춰요. 늦게 끝나면 겹치는 뒤 블록이 그만큼 밀려요. 블록을 다른 블록 위에 잠깐 두면 묶음이 돼요.")
+            ),
+            WhatsNewRelease.PopupItem(
+                symbolName: "increase.indent",
+                title: String(localized: "들여쓰기로 묶기"),
+                description: String(localized: "할 일을 쓰다가 키보드 위 →를 누르면 바로 위 할 일과 묶여요. ←를 누르면 묶음에서 빠져요.")
+            )
+        ],
+        popupButtonTitle: String(localized: "시작하기")
+    ),
+    WhatsNewRelease(
         id: "2.3.0",
         symbolName: "square.stack",
         items: [
